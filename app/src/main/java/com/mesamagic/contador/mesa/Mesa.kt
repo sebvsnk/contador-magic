@@ -1,5 +1,7 @@
 package com.mesamagic.contador.mesa
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,8 +61,9 @@ import kotlinx.coroutines.delay
 private const val REPASO_MS = 300L
 private const val MENSAJE_MS = 3000L
 
+/** Con [enciende], los cristales se iluminan uno a uno al aparecer. */
 @Composable
-fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel) {
+fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, enciende: Boolean) {
     val estado = remember(partida) { partida.estado() }
     val sitios = remember(estado.jugadores.size) { sitios(estado.jugadores.size) }
     val avisos = avisos(partida, vm)
@@ -71,7 +74,7 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel) {
         val jugador = estado.jugadores[i]
         val nombre = partida.config.nombre(i)
         val activo = estado.turno == i && jugador.causa == null
-        Panel(sitio, jugador, activo, nombre, avisos[i], { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
+        Panel(sitio, jugador, activo, nombre, avisos[i], enciende, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
             val suyo = abierto?.takeIf { it.first == i }?.second
             // El aviso de radiación puede desaparecer con la pregunta abierta, por ejemplo al deshacer.
             val vigente = suyo.takeUnless { it == Abierto.Moler && estado.muele == 0 }
@@ -168,6 +171,7 @@ private val MICROFONO = camino("M80 60a7 7 0 0 1 7 7v12a7 7 0 0 1-14 0V67a7 7 0 
 @Composable
 private fun Roseton(estado: Estado, alPulsar: () -> Unit) {
     val petalos = remember(estado.jugadores.size, estado.turno) { petalos(estado.jugadores.size, estado.turno) }
+    val colores = petalos.map { animateColorAsState(Color(it.color), tween(500, easing = SUAVE)) }
     Canvas(
         Modifier
             .offset(560.dp, 320.dp)
@@ -179,8 +183,8 @@ private fun Roseton(estado: Estado, alPulsar: () -> Unit) {
     ) {
         enUnidades {
             val plomo = Color(PLOMO)
-            for (p in petalos) {
-                drawPath(p.camino, Color(p.color))
+            petalos.forEachIndexed { i, p ->
+                drawPath(p.camino, colores[i].value)
                 drawPath(p.camino, plomo, style = Stroke(5f, join = StrokeJoin.Miter))
             }
             drawCircle(Color(CREMA), 37f, Offset(80f, 80f))

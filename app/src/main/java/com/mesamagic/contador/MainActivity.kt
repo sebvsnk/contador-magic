@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mesamagic.contador.guardado.Almacen
+import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.mesa.Mesa
 import com.mesamagic.contador.mesa.Nueva
 import com.mesamagic.contador.mesa.Registro
@@ -69,18 +72,26 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** La última partida que se ha enseñado en la mesa. */
+private class Vista(var config: Config?)
+
 @Composable
 fun App(vm: MesaViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     BackHandler(ui.partida != null && ui.pantalla != Pantalla.MESA) {
         if (ui.confirmar) vm.cancelarEmpezar() else vm.ir(Pantalla.MESA)
     }
+    val vista = remember { Vista(ui.partida?.config) }
     Lienzo {
         val partida = ui.partida
         when {
             partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm)
             ui.pantalla == Pantalla.HISTORIAL -> Registro(partida, vm)
-            else -> Mesa(partida, ui, vm)
+            else -> {
+                // Solo se enciende una partida recién puesta, no la que ya había al abrir la app ni al volver a la mesa.
+                Mesa(partida, ui, vm, enciende = remember(partida.config) { vista.config !== partida.config })
+                SideEffect { vista.config = partida.config }
+            }
         }
     }
 }
