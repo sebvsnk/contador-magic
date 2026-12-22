@@ -1,0 +1,63 @@
+# Contador Magic
+
+App Android para llevar las vidas de una partida de Magic: The Gathering de 2 a 6 jugadores con una sola tablet en el centro de la mesa. Funciona sin internet y todo cambio queda apuntado, también los que se deshacen.
+
+En la tablet aparece con el nombre **Mesa Magic**.
+
+![La mesa con seis jugadores: cada uno tiene su vidriera de color, sus vidas y sus contadores](docs/capturas/mesa.png)
+
+## Qué hace
+
+- **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
+- **Cinco contadores:** vidas, daño de comandante por rival, veneno, radiación e impuesto de comandante.
+- **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
+- **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
+- **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
+- **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
+
+| Formato | Vidas | Contadores, además de las vidas |
+| --- | --- | --- |
+| Commander | 40 | Daño de comandante, veneno, radiación e impuesto |
+| Brawl | 30 (25 si son 2) | Veneno e impuesto |
+| Estándar, Modern y Pauper | 20 | Veneno |
+| A tu medida | 30 | Todos |
+
+Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato.
+
+![El historial: cada cambio con su hora, los deshechos tachados y la tabla de daño de comandante](docs/capturas/historial.png)
+
+## Estado
+
+- El contador está completo y probado en un emulador. **Falta probarlo en una tablet de verdad.**
+- El micrófono del centro todavía solo muestra un aviso. Será un árbitro por voz que resuelva dudas citando las reglas oficiales. Está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
+- Está pensada para una Galaxy Tab S10 FE (10,9", horizontal). En otros tamaños se ve, pero no está ajustada.
+
+## Instalarla
+
+Necesita Android 13 o posterior. No está en Google Play y aquí no hay un APK para descargar, así que hay que crearlo:
+
+1. Instala [Android Studio](https://developer.android.com/studio) con la plataforma Android 37.
+2. Abre la carpeta del proyecto en Android Studio y, en su terminal, ejecuta `./gradlew assembleRelease` (en Windows, `.\gradlew assembleRelease`).
+3. Copia `app/build/outputs/apk/release/app-release.apk` a la tablet y sigue la [guía de instalación](docs/instalar.md).
+
+El APK se firma con la clave de depuración del ordenador que lo crea. Para actualizar la app sin perder la partida, usa siempre el mismo.
+
+## Para desarrollar
+
+Kotlin y Jetpack Compose, en un solo módulo:
+
+| Carpeta | Contenido |
+| --- | --- |
+| [`juego`](app/src/main/java/com/mesamagic/contador/juego) | Reglas, turnos, deshacer e historial. No depende de Android |
+| [`guardado`](app/src/main/java/com/mesamagic/contador/guardado) | La partida en curso y la anterior |
+| [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida e historial |
+| [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, iconos y colores |
+
+- `./gradlew testDebugUnitTest` ejecuta las pruebas que no necesitan tablet.
+- Las de pantalla están en [`app/src/androidTest`](app/src/androidTest/java/com/mesamagic/contador). Lánzalas en un emulador, porque **borran la partida guardada** en el aparato donde se ejecutan.
+
+## Licencias y marcas
+
+- Proyecto de aficionados, sin relación con Wizards of the Coast ni aprobado por ellos. Magic: The Gathering es una marca de Wizards of the Coast LLC.
+- Tipografías [Grenze Gotisch](docs/licencias/OFL-grenze-gotisch.txt) y [Alegreya Sans](docs/licencias/OFL-alegreya-sans.txt), con licencia SIL Open Font License.
+- El código no tiene todavía una licencia que permita reutilizarlo.
