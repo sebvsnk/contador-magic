@@ -78,6 +78,8 @@ class MesaViewModel(
         ui = _ui.asStateFlow()
     }
 
+    fun ahora(): Long = reloj()
+
     fun tocar(jugador: Int, contador: Contador, cantidad: Int, origen: Int? = null) =
         cambiar { it.ajustar(jugador, contador, cantidad, reloj(), origen) }
 

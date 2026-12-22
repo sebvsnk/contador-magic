@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,16 +24,36 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.mesamagic.contador.guardado.Almacen
+import com.mesamagic.contador.mesa.Mesa
+import kotlinx.coroutines.Dispatchers
+import kotlin.random.Random
 
 const val ANCHO = 1280
 const val ALTO = 800
 
 class MainActivity : ComponentActivity() {
+    private val vm by viewModels<MesaViewModel> {
+        viewModelFactory {
+            initializer {
+                MesaViewModel(
+                    Almacen(applicationContext.filesDir),
+                    System::currentTimeMillis,
+                    Random.Default,
+                    Dispatchers.IO.limitedParallelism(1),
+                )
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(FLAG_KEEP_SCREEN_ON)
-        setContent { Lienzo {} }
+        setContent { App(vm) }
     }
 
     // Las barras vuelven tras el teclado o al cambiar de app: se ocultan cada vez que se recupera el foco.
@@ -41,6 +63,15 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
+    }
+}
+
+@Composable
+fun App(vm: MesaViewModel) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    Lienzo {
+        val partida = ui.partida
+        if (ui.pantalla == Pantalla.MESA && partida != null) Mesa(partida, ui, vm)
     }
 }
 
