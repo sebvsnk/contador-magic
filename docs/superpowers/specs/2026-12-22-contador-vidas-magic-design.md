@@ -41,7 +41,7 @@ El motivo es que **no haya trampas**: ni en las cuentas ni en cómo se aplican l
 | Android | Mínimo 13 (nivel 33), que es donde se puede orientar el dictado hacia nombres concretos. Se compila con el nivel 37, ya instalado en el PC, y se declara para el 35: desde el 36, las tablets ignoran el bloqueo en horizontal |
 | Idioma | Todo en español. Las reglas oficiales solo existen en inglés |
 | Instalación | Archivo APK copiado a la tablet, sin tienda |
-| Internet | Solo para el árbitro |
+| Internet | Para el árbitro y para las ilustraciones de los comandantes. Contar vidas nunca la necesita ni la espera |
 
 ## 3. Enfoques
 
@@ -80,7 +80,24 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mí
 
 - Cada panel tiene su campo de nombre, opcional, de hasta 16 letras. Sin nombre es «Jugador 1», «Jugador 2»…
 - En Commander y Brawl hay un segundo campo, también opcional, para el comandante. Va debajo del nombre, dentro del mismo panel.
+- Al escribir el comandante, la columna izquierda enseña los candidatos de Scryfall con su miniatura. Se toca el propio y su nombre pasa al campo. No se elige ninguno por su cuenta, tampoco si solo hay uno.
+- Sin elegir carta vale lo escrito, sin ilustración. Si después se cambia el nombre, la ilustración se quita.
+- Bajo «Vidas iniciales», **«Ilustraciones: Sí / No»** las quita o las devuelve. Cambia la mesa al momento, también con una partida en curso, y se recuerda.
 - Aquí está también el botón **«Ajustes»**, junto a «Volver».
+
+### Ilustración del comandante
+
+Solo en Commander y Brawl, que son los formatos con campo de comandante.
+
+- Llena la zona de sumar y restar, sin deformar. La repisa de abajo conserva el color del jugador.
+- El encuadre es igual para todas: centrado y con la cara supuesta al 20 % desde arriba. La app no sabe dónde está la cara, así que en algunas queda algo baja.
+- El número va en crema con borde de plomo, un 20 % más pequeño. El aviso «+1» lleva los mismos colores.
+- Quien no tiene el turno la ve atenuada con plomo al 30 %, no con el color del jugador, que la teñiría.
+- El nombre del artista sale en pequeño en la esquina inferior izquierda.
+- Al quedar eliminado vuelve el cristal roto, sin ilustración. Al deshacer, regresa.
+- Sin comandante, sin descargar o con las ilustraciones quitadas, se ve el cristal de siempre. Si llega tarde, aparece cuando llega.
+- Cada una se descarga una vez y se guarda dentro de la app.
+- Reglas de Scryfall: no deformar, no desenfocar, no cambiar el color y nombrar al artista.
 
 ### Sitios y turnos
 
@@ -220,7 +237,7 @@ La seguridad del veredicto la decide **la app**, no la IA:
 
 - La clave la creas y la escribes **tú** en Ajustes. Se guarda cifrada con el almacén seguro de Android y fuera de las copias de seguridad. Nunca va dentro del APK.
 - **A Anthropic** llegan la pregunta escrita, las cartas y los contadores. Con este modelo se conservan 30 días. No llegan el audio ni los nombres.
-- **A Scryfall** llegan solo nombres de cartas.
+- **A Scryfall** llegan nombres de cartas y lo que se escribe como comandante. Nunca los nombres de los jugadores.
 - **El audio** se procesa en la tablet si admite dictado en español sin conexión. Si no, lo procesa el servicio de voz de Android, y la app lo avisa la primera vez.
 
 ## 6. Cuando algo falla
@@ -228,6 +245,8 @@ La seguridad del veredicto la decide **la app**, no la IA:
 | Situación | Qué hace la app |
 | --- | --- |
 | Sin internet | El contador sigue igual. El micrófono explica que el árbitro necesita conexión |
+| Sin internet al escribir el comandante | Lo dice donde irían los candidatos. Se puede empezar igualmente |
+| La ilustración no se descarga | Se ve el cristal de siempre y se reintenta cada 30 segundos mientras la mesa está abierta |
 | Sin clave, o clave rechazada | Lleva a Ajustes con una frase clara |
 | Sin saldo o límite alcanzado | Lo dice tal cual, sin reintentar |
 | No se concede el micrófono | Abre directamente «Escribir» |
@@ -240,7 +259,7 @@ Scryfall admite 2 búsquedas por segundo. La app las espacia y guarda cada carta
 
 ## 7. Aspecto y movimiento
 
-La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vidriera, iconos, grietas, geometría y tiempos.
+La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vidriera, iconos, grietas, geometría y tiempos. La de las ilustraciones es la versión 2 de [su maqueta](https://claude.ai/artifact/8uuC4iv7v9zvy77EQ1ztHS); no se copia aquí porque contiene ilustraciones con derechos.
 
 - La maqueta mide 1280 × 800. En la app, una unidad es el ancho de la pantalla dividido entre 1280. Las casillas más estrechas miden 40 unidades, unos 7 mm en esta tablet.
 - Tipografías: Grenze Gotisch para números y títulos, Alegreya Sans para el resto. Van dentro de la app.
@@ -255,6 +274,7 @@ La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vid
 | Cerrar el árbitro | Vuelve al micrófono | 0,28 s |
 | Veredicto | Aparece paso a paso | 0,22 s por paso |
 | Nueva partida | Los cristales se encienden uno a uno | 0,48 s por panel |
+| Llega una ilustración | Aparece sobre el cristal | 0,5 s |
 
 Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desactivadas, no se reproducen.
 
@@ -264,9 +284,9 @@ Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desact
 | --- | --- | --- |
 | `juego` | Formatos, cambios y cálculo del estado. Sin pantalla ni Android | Nada |
 | `guardado` | Partida, cartas y consultas en la tablet | `juego` |
-| `mesa` | Pantallas de mesa, nueva partida e historial | `juego`, `guardado` |
+| `mesa` | Pantallas de mesa, nueva partida e historial | `juego`, `guardado`, `cartas` |
 | `voz` | Dictado y lectura en voz alta | Android |
-| `cartas` | Buscar en Scryfall y recordar | `guardado` |
+| `cartas` | Buscar en Scryfall, y descargar y recordar ilustraciones | `juego` |
 | `reglas` | Reglamento y buscador | Nada |
 | `arbitro` | Pasos de la consulta, herramientas y nivel de seguridad | `voz`, `cartas`, `reglas`, `juego` |
 | `ajustes` | Clave, gasto y edición del reglamento | `guardado` |
@@ -325,12 +345,15 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 10. El botón de Ajustes va en «Nueva partida».
 11. El árbitro se da por bueno con 18 aciertos de 20 y ningún error marcado como «Seguro».
 
+Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
+
 ## 13. Lo que no está comprobado
 
 - Dictado en español sin conexión en vuestra tablet.
 - Librería de Anthropic dentro de Android.
 - Coste, espera y acierto reales del árbitro.
-- Fluidez de las animaciones en la tablet.
+- Fluidez de las animaciones en la tablet, también con seis ilustraciones.
+- Que los números se lean sobre las ilustraciones desde los seis sitios.
 - Versión de Android que tiene instalada.
 
 ## Fuentes
