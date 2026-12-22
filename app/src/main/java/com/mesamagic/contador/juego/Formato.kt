@@ -18,3 +18,6 @@ enum class Formato(val titulo: String, val vidas: Int, val contadores: List<Cont
 }
 
 fun Formato.vidasIniciales(jugadores: Int): Int = if (this == Formato.BRAWL && jugadores == 2) 25 else vidas
+
+/** En estos formatos se puede anotar qué comandante lleva cada uno. */
+val Formato.tieneComandante: Boolean get() = this == Formato.COMMANDER || this == Formato.BRAWL

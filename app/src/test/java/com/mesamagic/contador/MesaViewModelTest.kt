@@ -1,0 +1,144 @@
+package com.mesamagic.contador
+
+import com.mesamagic.contador.guardado.Almacen
+import com.mesamagic.contador.juego.Contador.RADIACION
+import com.mesamagic.contador.juego.Contador.VIDA
+import com.mesamagic.contador.juego.Formato.BRAWL
+import com.mesamagic.contador.juego.Formato.MODERN
+import com.mesamagic.contador.juego.Jugador
+import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.estado
+import com.mesamagic.contador.juego.mesa
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import kotlin.random.Random
+
+class MesaViewModelTest {
+    @get:Rule val carpeta = TemporaryFolder()
+    private val almacen by lazy { Almacen(carpeta.root) }
+    private var ahora = 0L
+
+    private fun TestScope.vm(almacen: Almacen = this@MesaViewModelTest.almacen) =
+        MesaViewModel(almacen, { ahora }, Random(1), StandardTestDispatcher(testScheduler))
+
+    private val MesaViewModel.partida get() = ui.value.partida!!
+
+    @Test fun sinPartidaAbreNueva() = runTest { assertEquals(Pantalla.NUEVA, vm().ui.value.pantalla) }
+
+    @Test fun conPartidaGuardadaAbreLaMesa() = runTest {
+        almacen.guardar(mesa(3))
+        assertEquals(Pantalla.MESA to mesa(3), vm().ui.value.run { pantalla to partida })
+    }
+
+    @Test fun seisJugadoresTocandoALaVezNoPierdenToques() = runTest {
+        almacen.guardar(mesa(6))
+        val vm = vm()
+        repeat(600) { vm.tocar(it % 6, VIDA, -1); ahora += 5 }
+        advanceUntilIdle()
+        assertEquals(List(6) { -60 }, vm.partida.estado().jugadores.map { it.vida })
+        assertEquals(vm.partida, almacen.leer())
+    }
+
+    @Test fun cambiarFormatoOJugadoresPoneSusVidas() = runTest {
+        val vm = vm()
+        vm.editar(vm.ui.value.borrador.copy(formato = BRAWL, n = 2))
+        assertEquals(25, vm.ui.value.borrador.vidas)
+        vm.editar(vm.ui.value.borrador.copy(n = 3))
+        assertEquals(30, vm.ui.value.borrador.vidas)
+        vm.editar(vm.ui.value.borrador.copy(vidas = 35))
+        assertEquals(35, vm.ui.value.borrador.vidas)
+    }
+
+    @Test fun quitarJugadoresDesmarcaAQuienYaNoEsta() = runTest {
+        val vm = vm()
+        vm.editar(vm.ui.value.borrador.copy(empieza = 3))
+        vm.editar(vm.ui.value.borrador.copy(n = 3))
+        assertEquals(null, vm.ui.value.borrador.empieza)
+    }
+
+    @Test fun empezarSorteaSiNadieEstaMarcado() = runTest {
+        val vm = vm()
+        fun empieza(marcado: Int?): Int {
+            vm.editar(vm.ui.value.borrador.copy(n = 3, empieza = marcado))
+            vm.empezar()
+            return vm.partida.config.empieza
+        }
+        assertEquals(setOf(0, 1, 2), (1..200).map { empieza(null) }.toSet())
+        assertEquals(setOf(2), (1..20).map { empieza(2) }.toSet())
+    }
+
+    @Test fun empezarConUnaEnCursoPideConfirmar() = runTest {
+        almacen.guardar(mesa())
+        val vm = vm()
+        vm.tocar(0, VIDA, -1)
+        val enCurso = vm.partida
+        vm.empezar()
+        assertTrue(vm.ui.value.confirmar)
+        assertEquals(enCurso, vm.partida)
+        vm.confirmarEmpezar()
+        advanceUntilIdle()
+        assertFalse(vm.ui.value.confirmar)
+        assertEquals(emptyList<Any>(), vm.partida.cambios)
+        assertTrue(vm.ui.value.hayAnterior)
+        vm.recuperarAnterior()
+        advanceUntilIdle()
+        assertEquals(enCurso, vm.partida)
+        assertEquals(enCurso, almacen.leer())
+    }
+
+    @Test fun sinCambiosOTerminadaNoPregunta() = runTest {
+        almacen.guardar(mesa(2))
+        val vm = vm()
+        vm.empezar()
+        assertFalse(vm.ui.value.confirmar)
+        assertFalse("Una partida sin tocar no sustituye a la anterior", vm.ui.value.hayAnterior)
+        repeat(vm.partida.config.jugadores.size - 1) { vm.tocar(it, VIDA, -40) }
+        vm.empezar()
+        assertFalse(vm.ui.value.confirmar)
+        assertTrue(vm.ui.value.hayAnterior)
+    }
+
+    @Test fun losNombresPasanALaSiguiente() = runTest {
+        val vm = vm()
+        val ana = Jugador("Ana", "Atraxa")
+        vm.editar(vm.ui.value.borrador.run { copy(jugadores = jugadores.toMutableList().also { it[0] = ana }) })
+        vm.empezar()
+        assertEquals(ana, vm.ui.value.borrador.jugadores[0])
+        assertEquals(ana, vm.partida.config.jugadores[0])
+        advanceUntilIdle()
+        assertEquals("También tras cerrar la app", ana, vm().ui.value.borrador.jugadores[0])
+        vm.editar(vm.ui.value.borrador.copy(formato = MODERN))
+        vm.empezar()
+        assertEquals("Modern no tiene comandante", Jugador("Ana"), vm.partida.config.jugadores[0])
+    }
+
+    @Test fun molerNuncaPasaDeLoQueQueda() = runTest {
+        almacen.guardar(mesa().ajustar(1, RADIACION, 2, 0))
+        val vm = vm()
+        vm.pasarTurno()
+        vm.moler(5)
+        assertEquals(38 to 0, vm.partida.estado().jugadores[1].run { vida to radiacion })
+    }
+
+    @Test fun siNoSePuedeGuardarSeAvisaYSeReintenta() = runTest {
+        val carpetaQueFalta = File(carpeta.root, "partidas")
+        val vm = vm(Almacen(carpetaQueFalta))
+        vm.empezar()
+        advanceUntilIdle()
+        assertTrue(vm.ui.value.sinGuardar)
+        carpetaQueFalta.mkdir()
+        vm.tocar(0, VIDA, -1)
+        advanceUntilIdle()
+        assertFalse(vm.ui.value.sinGuardar)
+        assertEquals(vm.partida, Almacen(carpetaQueFalta).leer())
+    }
+}
