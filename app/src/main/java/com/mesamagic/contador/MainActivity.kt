@@ -3,6 +3,7 @@ package com.mesamagic.contador
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -29,6 +30,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.mesa.Mesa
+import com.mesamagic.contador.mesa.Nueva
 import kotlinx.coroutines.Dispatchers
 import kotlin.random.Random
 
@@ -69,9 +71,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(vm: MesaViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    BackHandler(ui.partida != null && ui.pantalla != Pantalla.MESA) {
+        if (ui.confirmar) vm.cancelarEmpezar() else vm.ir(Pantalla.MESA)
+    }
     Lienzo {
         val partida = ui.partida
-        if (ui.pantalla == Pantalla.MESA && partida != null) Mesa(partida, ui, vm)
+        when {
+            partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm)
+            else -> Mesa(partida, ui, vm)
+        }
     }
 }
 
