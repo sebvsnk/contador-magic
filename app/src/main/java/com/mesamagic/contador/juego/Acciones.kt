@@ -26,3 +26,36 @@ fun Partida.ajustar(jugador: Int, contador: Contador, cantidad: Int, hora: Long,
 /** Ajustes a los que todavía se puede sumar un toque: los posteriores a cualquier otro tipo de cambio. */
 internal fun Partida.ajustesAbiertos(): List<Ajuste> =
     cambios.takeLastWhile { it is Ajuste }.filterIsInstance<Ajuste>()
+
+fun Partida.pasarTurno(hora: Long): Partida {
+    val e = estado()
+    if (e.terminada) return this
+    val n = e.jugadores.size
+    val siguiente = (1..n).map { (e.turno + it) % n }.first { e.jugadores[it].causa == null }
+    return copy(cambios = cambios + Turno(siguienteId(), hora, siguiente))
+}
+
+/** Resuelve la radiación de quien tiene el turno. Con 0 cartas que no eran tierra, solo apaga el aviso. */
+fun Partida.moler(noTierras: Int, hora: Long): Partida {
+    val e = estado()
+    require(noTierras in 0..e.muele) { "Se muelen ${e.muele}, no pueden ser $noTierras" }
+    if (e.muele == 0) return this
+    return copy(cambios = cambios + Molida(siguienteId(), hora, e.turno, e.muele, noTierras))
+}
+
+fun Partida.marcar(jugador: Int, marca: Marca?, hora: Long): Partida =
+    if (estado().jugadores[jugador].marca == marca) this
+    else copy(cambios = cambios + Marcado(siguienteId(), hora, jugador, marca))
+
+fun Partida.deshacer(hora: Long): Partida {
+    val ultimo = vigentes().lastOrNull() ?: return this
+    return copy(cambios = cambios + Deshacer(siguienteId(), hora, ultimo.id))
+}
+
+fun Partida.anulados(): Set<Int> = cambios.filterIsInstance<Deshacer>().mapTo(HashSet()) { it.anula }
+
+/** Los cambios que cuentan: ni los anulados ni las propias anulaciones. */
+internal fun Partida.vigentes(): List<Cambio> {
+    val anulados = anulados()
+    return cambios.filter { it !is Deshacer && it.id !in anulados }
+}

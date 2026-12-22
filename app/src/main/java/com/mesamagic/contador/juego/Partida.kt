@@ -33,3 +33,32 @@ data class Ajuste(
 /** La partida es la lista de lo que ha pasado; todo lo demás se calcula a partir de ella. */
 @Serializable
 data class Partida(val config: Config, val cambios: List<Cambio> = emptyList())
+
+/** SIGUE evita la eliminación (Ángel de platino); SALE elimina a quien se rinde o pierde por otra causa. */
+enum class Marca { SIGUE, SALE }
+
+/** El turno pasa a [jugador]. */
+@Serializable
+@SerialName("turno")
+data class Turno(override val id: Int, override val hora: Long, val jugador: Int) : Cambio
+
+/** Radiación resuelta al empezar el turno: cada carta que no era tierra quita una vida y un punto. */
+@Serializable
+@SerialName("molida")
+data class Molida(
+    override val id: Int,
+    override val hora: Long,
+    val jugador: Int,
+    val molidas: Int,
+    val noTierras: Int,
+) : Cambio
+
+/** [marca] nula: vuelve a contar como los demás. */
+@Serializable
+@SerialName("marca")
+data class Marcado(override val id: Int, override val hora: Long, val jugador: Int, val marca: Marca?) : Cambio
+
+/** Anula otro cambio, que sigue en la lista para que se vea tachado. */
+@Serializable
+@SerialName("deshacer")
+data class Deshacer(override val id: Int, override val hora: Long, val anula: Int) : Cambio
