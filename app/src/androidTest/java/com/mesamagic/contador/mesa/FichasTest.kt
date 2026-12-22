@@ -3,20 +3,25 @@ package com.mesamagic.contador.mesa
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import com.mesamagic.contador.juego.Contador.RADIACION
+import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.PAUPER
 import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.pasarTurno
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -79,6 +84,53 @@ class FichasTest {
         app.vidas(2, "38")
         ver("Radiación de Jugador 2: 1")
         texto("Muele 1 por radiación").assertDoesNotExist()
+    }
+
+    @Test fun pasarElTurnoNoDesviaLosToquesDeOtroJugador() {
+        val vm = app.mesa(partida())
+        app.tocarEn("Daño de comandante de Jugador 2 a Jugador 1: 0")
+        app.waitForIdle()
+        val mas = app.onNodeWithContentDescription("Añadir uno").fetchSemanticsNode().boundsInRoot.center -
+            app.onNodeWithTag("lienzo").fetchSemanticsNode().boundsInRoot.topLeft
+        app.enMesa { click(mas) }
+        vm.pasarTurno()
+        app.waitForIdle()
+        repeat(2) { app.enMesa { click(mas) } }
+        app.waitForIdle()
+        val jugador = vm.ui.value.partida!!.estado().jugadores[0]
+        assertEquals("daño y veneno", 3 to 0, jugador.dano[1] to jugador.valor(VENENO))
+    }
+
+    @Test fun cadaJugadorTieneSuTiraAbierta() {
+        app.mesa(partida())
+        app.tocarEn("Veneno de Jugador 1: 0")
+        app.tocarEn("Veneno de Jugador 2: 0")
+        app.onAllNodesWithContentDescription("Añadir uno").assertCountEquals(2)
+    }
+
+    @Test fun laPreguntaDeEliminadoSeVaSiElJugadorRevive() {
+        val vm = app.mesa(partida().ajustar(0, VIDA, -39, 0))
+        app.tocarEn("Restar 1 vida a Jugador 1")
+        app.tocarEn("Eliminado sin vidas")
+        texto("Sigue en juego").assertIsDisplayed()
+        vm.deshacer()
+        app.waitForIdle()
+        texto("Sigue en juego").assertDoesNotExist()
+        app.tocarEn("Restar 1 vida a Jugador 1")
+        ver("Eliminado sin vidas")
+        texto("Sigue en juego").assertDoesNotExist()
+    }
+
+    @Test fun laPreguntaDeRadiacionNoVuelveEnOtraRonda() {
+        val vm = app.mesa(partida(2).ajustar(1, RADIACION, 3, 0).pasarTurno(1))
+        app.tocarEn(texto("Muele 3 por radiación"))
+        texto("¿Cuántas no eran tierra?").assertIsDisplayed()
+        repeat(2) {
+            vm.pasarTurno()
+            app.waitForIdle()
+            texto("¿Cuántas no eran tierra?").assertDoesNotExist()
+        }
+        texto("Muele 3 por radiación").assertIsDisplayed()
     }
 
     @Test fun eliminadoYSigueEnJuego() {

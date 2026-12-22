@@ -504,7 +504,7 @@ class VidrioTest {
 - Test: `androidTest/…/mesa/FichasTest.kt`
 
 **Interfaces:**
-- Produces: `sealed interface Abierto { data class Contar(val contador: Contador, val origen: Int?); data object Moler; data object Eliminado; data object Nombre }` y `@Composable fun Fichas(sitio: Sitio, partida: Partida, estado: Estado, abierto: Abierto?, abrir: (Abierto?) -> Unit, vm: MesaViewModel)`. Solo puede haber uno abierto en toda la mesa.
+- Produces: `sealed interface Abierto { data class Contar(val contador: Contador, val origen: Int?); data object Moler; data object Eliminado; data object Nombre }` y `@Composable fun Fichas(sitio: Sitio, partida: Partida, estado: Estado, abierto: Abierto?, abrir: (Abierto?) -> Unit, vm: MesaViewModel)`. Cada jugador puede tener uno abierto y nadie más se lo cierra (corregido tras la revisión final: con uno solo para toda la mesa, los toques siguientes caían en otro contador).
 
 - [ ] **Step 1: Pruebas que fallan**
   - `veneno`: tocar «Veneno de Jugador 1: 0», «Añadir uno» dos veces y «Listo» → existe «Veneno de Jugador 1: 2».

@@ -8,7 +8,8 @@ El archivo que se instala es `app/build/outputs/apk/release/app-release.apk`.
 2. En la tablet, ábrelo desde **Mis archivos**.
 3. Android avisará de que no permite instalar apps de esa fuente. Toca **Ajustes**, activa **Permitir desde esta fuente** y vuelve atrás.
 4. Toca **Instalar**. Si Play Protect avisa de que no conoce la app, es normal: no viene de la tienda. Elige **Más detalles** y luego **Instalar de todos modos**.
-5. Vuelve a quitar el permiso de instalar desde esa fuente. No hace falta para usar la app.
+5. Si aun así no deja instalarla, puede ser el **Bloqueador automático** de Samsung, que impide instalar apps de fuera de las tiendas. Ve a Ajustes › Seguridad y privacidad › Bloqueador automático, desactívalo e instala la app.
+6. Al terminar, **vuelve a activar el Bloqueador automático** si lo quitaste y retira el permiso de instalar desde esa fuente. Mientras están así, la tablet acepta apps de cualquier origen. Ninguno de los dos hace falta para usar la app.
 
 Necesita Android 13 o posterior.
 

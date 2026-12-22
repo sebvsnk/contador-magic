@@ -61,6 +61,9 @@ class MesaViewModel(
     // No se cancela al cerrar la pantalla: lo último que se tocó tiene que llegar al disco.
     private val disco = CoroutineScope(SupervisorJob() + disco)
     private var guardada: Partida? = null
+
+    /** La que hay que apartar antes de escribir la nueva encima. Solo se usa desde el disco, igual que [guardada]. */
+    private var porArchivar: Partida? = null
     private val _ui: MutableStateFlow<Ui>
     val ui: StateFlow<Ui>
 
@@ -113,12 +116,10 @@ class MesaViewModel(
     fun cancelarEmpezar() = _ui.update { it.copy(confirmar = false) }
 
     fun confirmarEmpezar() {
-        val vieja = _ui.value.partida?.takeIf { it.cambios.isNotEmpty() }
+        val vieja = _ui.value.partida?.takeIf { it.vigentes().isNotEmpty() }
         if (vieja != null) enDisco {
-            // Puede tener toques sin escribir: los guardados pendientes ya verán la partida nueva.
-            almacen.guardar(vieja)
-            almacen.archivar()
-            guardada = null
+            porArchivar = vieja
+            archivarPendiente()
         }
         _ui.update {
             it.copy(
@@ -133,6 +134,7 @@ class MesaViewModel(
     }
 
     fun recuperarAnterior() = enDisco {
+        archivarPendiente()
         val recuperada = almacen.recuperarAnterior()
         if (recuperada != null) guardada = recuperada
         _ui.update {
@@ -152,11 +154,25 @@ class MesaViewModel(
 
     /** Se pide tras cada toque; si llegan varios seguidos, el primero escribe ya lo último y los demás no hacen nada. */
     private fun guardar() = enDisco {
+        archivarPendiente()
         val partida = _ui.value.partida
         if (partida != null && partida != guardada) {
             almacen.guardar(partida)
             guardada = partida
         }
+    }
+
+    /** Si falla, se vuelve a intentar con el siguiente toque, y hasta entonces la nueva no se escribe encima. */
+    private fun archivarPendiente() {
+        val vieja = porArchivar ?: return
+        // Puede tener toques sin escribir: los guardados pendientes ya verán la partida nueva.
+        if (vieja != guardada) {
+            almacen.guardar(vieja)
+            guardada = vieja
+        }
+        almacen.archivar()
+        guardada = null
+        porArchivar = null
     }
 
     private fun enDisco(que: () -> Unit) {

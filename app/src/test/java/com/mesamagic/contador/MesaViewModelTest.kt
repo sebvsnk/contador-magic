@@ -141,4 +141,41 @@ class MesaViewModelTest {
         assertFalse(vm.ui.value.sinGuardar)
         assertEquals(vm.partida, Almacen(carpetaQueFalta).leer())
     }
+
+    @Test fun unaPartidaConTodoDeshechoNoSustituyeALaAnterior() = runTest {
+        val larga = mesa(2).ajustar(0, VIDA, -7, 0)
+        almacen.guardar(larga)
+        almacen.archivar()
+        almacen.guardar(mesa(3))
+        val vm = vm()
+        vm.tocar(0, VIDA, 1)
+        vm.deshacer()
+        vm.empezar()
+        advanceUntilIdle()
+        assertFalse(vm.ui.value.confirmar)
+        vm.recuperarAnterior()
+        advanceUntilIdle()
+        assertEquals(larga, vm.partida)
+    }
+
+    @Test fun siNoSePuedeArchivarLaPartidaViejaSigueEnElDisco() = runTest {
+        val vieja = mesa(2).ajustar(0, VIDA, -7, 0)
+        almacen.guardar(vieja)
+        val vm = vm()
+        val estorbo = File(carpeta.root, "anterior.json").apply { mkdir() }
+        val dentro = File(estorbo, "algo").apply { writeText("x") }
+        vm.confirmarEmpezar()
+        vm.tocar(0, VIDA, -1)
+        advanceUntilIdle()
+        assertEquals(vieja, Almacen(carpeta.root).leer())
+        assertTrue(vm.ui.value.sinGuardar)
+
+        dentro.delete()
+        estorbo.delete()
+        vm.tocar(0, VIDA, -1)
+        advanceUntilIdle()
+        assertFalse(vm.ui.value.sinGuardar)
+        assertEquals(vm.partida, almacen.leer())
+        assertEquals(vieja, almacen.recuperarAnterior())
+    }
 }

@@ -69,4 +69,31 @@ class AlmacenTest {
         assertEquals(a, almacen.leer())
         assertEquals(b, almacen.recuperarAnterior())
     }
+
+    /** Con una carpeta en el sitio del archivo, la escritura falla como con el almacenamiento lleno. */
+    @Test fun unFalloAlIntercambiarNoPierdeNingunaPartida() {
+        val a = mesa(2).ajustar(0, VIDA, -1, 0)
+        val b = mesa(3).ajustar(1, VIDA, -2, 0)
+        for (estorbo in listOf("partida.json.tmp", "anterior.json.tmp", "cambio.json.tmp")) {
+            almacen.guardar(a)
+            almacen.archivar()
+            almacen.guardar(b)
+            archivo(estorbo).mkdir()
+            runCatching { almacen.recuperarAnterior() }
+            archivo(estorbo).delete()
+            val despues = Almacen(carpeta.root)
+            assertEquals(estorbo, setOf(a, b), setOf(despues.leer(), despues.recuperarAnterior()))
+        }
+    }
+
+    @Test fun unIntercambioCortadoSeTerminaAlAbrir() {
+        val a = mesa(2).ajustar(0, VIDA, -1, 0)
+        val b = mesa(3).ajustar(1, VIDA, -2, 0)
+        almacen.guardar(b)
+        archivo("partida.json").renameTo(archivo("cambio.json"))
+        almacen.guardar(a)
+        assertEquals(a, almacen.leer())
+        assertTrue(almacen.hayAnterior())
+        assertEquals(b, almacen.recuperarAnterior())
+    }
 }

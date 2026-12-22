@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -21,7 +22,14 @@ class Almacen(private val carpeta: File) {
     private val actual = File(carpeta, "partida.json")
     private val anterior = File(carpeta, "anterior.json")
 
-    fun leer(): Partida? = leer(actual)
+    /** Solo existe a mitad de un intercambio: la partida que va a pasar a ser la anterior. */
+    private val cambio = File(carpeta, "cambio.json")
+
+    /** Se llama al abrir la app. */
+    fun leer(): Partida? {
+        terminarCambio()
+        return leer(actual)
+    }
 
     fun guardar(p: Partida) = escribir(actual, p)
 
@@ -32,13 +40,28 @@ class Almacen(private val carpeta: File) {
 
     fun hayAnterior(): Boolean = anterior.exists()
 
-    /** Intercambia las dos partidas y devuelve la recuperada. */
+    /** Intercambia las dos partidas y devuelve la recuperada. En todo momento las dos están enteras en el disco. */
     fun recuperarAnterior(): Partida? {
         val recuperada = leer(anterior) ?: return null
         val enCurso = leer(actual)
-        if (enCurso == null) anterior.delete() else escribir(anterior, enCurso)
-        escribir(actual, recuperada)
+        if (enCurso != null) escribir(cambio, enCurso)
+        mover(anterior, actual)
+        terminarCambio()
         return recuperada
+    }
+
+    /** Si aún hay una anterior, el intercambio no llegó a hacerse y la copia sobra. */
+    private fun terminarCambio() {
+        if (!cambio.exists()) return
+        if (anterior.exists()) {
+            cambio.delete()
+            return
+        }
+        try {
+            mover(cambio, anterior)
+        } catch (_: IOException) {
+            // La recuperada ya está en su sitio. La otra sigue en su copia y se colocará al volver a abrir.
+        }
     }
 
     /** Un archivo que no se entiende se aparta con otro nombre: la app debe abrir igualmente. */

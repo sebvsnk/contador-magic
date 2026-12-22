@@ -16,8 +16,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,21 +69,30 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, enciende: Boolean) {
     val estado = remember(partida) { partida.estado() }
     val sitios = remember(estado.jugadores.size) { sitios(estado.jugadores.size) }
     val avisos = avisos(partida, vm)
-    // Al pasar el turno se cierra lo que estuviera abierto.
-    var abierto by remember(partida.config, estado.turno) { mutableStateOf<Pair<Int, Abierto>?>(null) }
+    // Cada jugador tiene lo suyo abierto. Nadie más se lo cierra: los toques que siguieran caerían en otro contador.
+    val abiertos = remember(partida.config) { mutableStateMapOf<Int, Abierto>() }
     for (sitio in sitios) {
         val i = sitio.jugador
         val jugador = estado.jugadores[i]
         val nombre = partida.config.nombre(i)
         val activo = estado.turno == i && jugador.causa == null
         Panel(sitio, jugador, activo, nombre, avisos[i], enciende, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
-            val suyo = abierto?.takeIf { it.first == i }?.second
-            // El aviso de radiación puede desaparecer con la pregunta abierta, por ejemplo al deshacer.
-            val vigente = suyo.takeUnless { it == Abierto.Moler && estado.muele == 0 }
-            Fichas(sitio, partida, estado, vigente, { abierto = it?.let { que -> i to que } }, vm, tinta)
+            val suyo = abiertos[i]
+            val vigente = suyo?.takeIf { it.tieneSentido(i, estado) }
+            // Se quita, no solo se esconde: si no, volvería a salir más adelante sin que nadie la pidiera.
+            if (suyo != vigente) SideEffect { abiertos.remove(i) }
+            val abrir: (Abierto?) -> Unit = { que -> if (que == null) abiertos.remove(i) else abiertos[i] = que }
+            Fichas(sitio, partida, estado, vigente, abrir, vm, tinta)
         }
     }
-    Barra(partida, estado, ui, vm) { abierto = estado.turno to Abierto.Moler }
+    Barra(partida, estado, ui, vm) { abiertos[estado.turno] = Abierto.Moler }
+}
+
+/** Una pregunta puede quedarse sin motivo estando abierta: al deshacer, al pasar el turno o si el jugador revive. */
+private fun Abierto.tieneSentido(jugador: Int, estado: Estado): Boolean = when (this) {
+    is Abierto.Contar, Abierto.Nombre -> true
+    Abierto.Moler -> estado.turno == jugador && estado.muele > 0
+    Abierto.Eliminado -> estado.jugadores[jugador].let { it.causa != null || it.marca != null }
 }
 
 /** El «+5» de cada jugador, mientras se pueda seguir sumando al mismo cambio. */
