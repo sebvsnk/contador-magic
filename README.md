@@ -13,6 +13,7 @@ En la tablet aparece con el nombre **Mesa Magic**.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
+- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Es lo único que usa internet: sin conexión, el contador funciona igual.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
 
 | Formato | Vidas | Contadores, además de las vidas |
@@ -50,6 +51,7 @@ Kotlin y Jetpack Compose, en un solo módulo:
 | --- | --- |
 | [`juego`](app/src/main/java/com/mesamagic/contador/juego) | Reglas, turnos, deshacer e historial. No depende de Android |
 | [`guardado`](app/src/main/java/com/mesamagic/contador/guardado) | La partida en curso y la anterior |
+| [`cartas`](app/src/main/java/com/mesamagic/contador/cartas) | Buscar comandantes en Scryfall y guardar sus ilustraciones |
 | [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida e historial |
 | [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, iconos y colores |
 
@@ -59,5 +61,6 @@ Kotlin y Jetpack Compose, en un solo módulo:
 ## Licencias y marcas
 
 - Proyecto de aficionados, sin relación con Wizards of the Coast ni aprobado por ellos. Magic: The Gathering es una marca de Wizards of the Coast LLC.
+- Las cartas y sus ilustraciones vienen de [Scryfall](https://scryfall.com) mientras se usa la app, que nombra a cada artista. Son de Wizards of the Coast y de sus autores, y no están en este repositorio. Las pruebas usan cartas inventadas.
 - Tipografías [Grenze Gotisch](docs/licencias/OFL-grenze-gotisch.txt) y [Alegreya Sans](docs/licencias/OFL-alegreya-sans.txt), con licencia SIL Open Font License.
 - El código no tiene todavía una licencia que permita reutilizarlo.

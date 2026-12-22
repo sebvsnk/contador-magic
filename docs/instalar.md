@@ -29,5 +29,5 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\gradlew assemb
 
 ## Qué guarda y qué no
 
-- La app no tiene permiso para usar internet, el micrófono ni tus archivos.
+- La app usa internet solo para las ilustraciones de los comandantes: envía a Scryfall lo que se escribe en el campo «Comandante», nunca los nombres de los jugadores. Con «Ilustraciones: No», en «Nueva partida», no envía nada. No tiene permiso para usar el micrófono ni tus archivos.
 - Guarda la partida en curso y la anterior dentro de la propia tablet. Al desinstalarla se borran.

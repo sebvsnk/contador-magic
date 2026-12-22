@@ -8,14 +8,16 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Bloqueador automático:** si hubo que desactivarlo para instalar, vuelve a estar activado.
 - [ ] La app ocupa toda la pantalla, sin barras de Android ni franjas.
 - [ ] En «Nueva partida», al escribir un nombre de los de abajo con el teclado de Samsung, el campo se ve entero.
+- [ ] En «Nueva partida», al escribir un comandante con el teclado de Samsung, se ven al menos tres cartas de la lista.
 
 ## En la mesa
 
 - [ ] **Se lee desde los seis sitios**, sentados y con la luz habitual. Fíjate en el nombre, el comandante y el veneno, que son lo más pequeño.
+- [ ] **Con ilustraciones, los números se leen igual** desde los seis sitios, también sobre las más claras. Si molestan, se quitan en «Nueva partida» sin perder la partida.
 - [ ] **Seis personas tocando a la vez:** ningún toque se pierde ni va al panel de al lado. Probad también a pasar turno mientras otro suma daño de comandante.
 - [ ] **Gestos de Samsung.** Con varios dedos en la pantalla no salta la captura con la palma, la pantalla dividida ni el cambio de app. Si salta alguno, se quita en Ajustes › Funciones avanzadas › Movimientos y gestos.
 - [ ] Apoyar la mano o una carta en el borde no cambia las vidas.
-- [ ] **Fluidez:** los números, el destello y el estallido se mueven sin tirones con seis jugadores.
+- [ ] **Fluidez:** los números, el destello y el estallido se mueven sin tirones con seis jugadores, también con seis ilustraciones.
 - [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.
 
 ## Al acabar
