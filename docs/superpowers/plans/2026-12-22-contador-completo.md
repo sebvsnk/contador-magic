@@ -6,7 +6,7 @@
 
 **Architecture:** La partida es una lista de cambios que solo crece; el estado, el historial y los avisos se calculan a partir de ella en Kotlin puro. Un único `ViewModel` recibe las acciones, guarda en disco tras cada una y alimenta tres pantallas en Compose. El dibujo se copia de la maqueta: mismas medidas, mismos trazados.
 
-**Tech Stack:** Kotlin 2.4.21, Jetpack Compose (BOM 2026.12.00), kotlinx.serialization 1.13.0, AGP 9.5.3, Gradle 9.6.0, JUnit 4.13.2.
+**Tech Stack:** Kotlin 2.4.21, Jetpack Compose (BOM 2026.09.00), kotlinx.serialization 1.13.0, AGP 9.5.3, Gradle 9.6.0, JUnit 4.13.2.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md`. Referencia visual: `docs/maqueta/Main.dc.html`.
 
