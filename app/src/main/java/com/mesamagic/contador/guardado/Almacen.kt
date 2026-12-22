@@ -1,0 +1,71 @@
+package com.mesamagic.contador.guardado
+
+import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.estado
+import com.mesamagic.contador.juego.historial
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+
+private const val VERSION = 1
+
+@Serializable
+private data class Sobre(val version: Int, val partida: Partida)
+
+/** La partida en curso y la anterior, cada una en su archivo. Debe usarse desde un solo hilo. */
+class Almacen(private val carpeta: File) {
+    private val actual = File(carpeta, "partida.json")
+    private val anterior = File(carpeta, "anterior.json")
+
+    fun leer(): Partida? = leer(actual)
+
+    fun guardar(p: Partida) = escribir(actual, p)
+
+    /** La partida en curso pasa a ser la anterior. */
+    fun archivar() {
+        if (actual.exists()) mover(actual, anterior)
+    }
+
+    fun hayAnterior(): Boolean = anterior.exists()
+
+    /** Intercambia las dos partidas y devuelve la recuperada. */
+    fun recuperarAnterior(): Partida? {
+        val recuperada = leer(anterior) ?: return null
+        val enCurso = leer(actual)
+        if (enCurso == null) anterior.delete() else escribir(anterior, enCurso)
+        escribir(actual, recuperada)
+        return recuperada
+    }
+
+    /** Un archivo que no se entiende se aparta con otro nombre: la app debe abrir igualmente. */
+    private fun leer(archivo: File): Partida? {
+        if (!archivo.exists()) return null
+        return try {
+            val sobre = Json.decodeFromString<Sobre>(archivo.readText())
+            require(sobre.version == VERSION) { "Versión ${sobre.version} desconocida" }
+            // Calcularla entera descarta también las que están bien escritas pero son imposibles.
+            sobre.partida.also { it.estado(); it.historial() }
+        } catch (_: RuntimeException) {
+            mover(archivo, File(carpeta, "${archivo.nameWithoutExtension}-rota.json"))
+            null
+        }
+    }
+
+    /** Se escribe aparte y se cambia de golpe: un corte de batería deja la versión vieja o la nueva entera. */
+    private fun escribir(archivo: File, p: Partida) {
+        val temporal = File(carpeta, "${archivo.name}.tmp")
+        FileOutputStream(temporal).use {
+            it.write(Json.encodeToString(Sobre(VERSION, p)).toByteArray())
+            it.fd.sync()
+        }
+        mover(temporal, archivo)
+    }
+
+    private fun mover(de: File, a: File) {
+        Files.move(de.toPath(), a.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+    }
+}
