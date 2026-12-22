@@ -31,6 +31,11 @@ android {
         }
     }
 
+    // Las cartas inventadas de las pruebas con y sin tablet.
+    sourceSets {
+        for (pruebas in listOf("test", "androidTest")) getByName(pruebas).kotlin.directories.add("src/comun/java")
+    }
+
     buildFeatures {
         compose = true
     }

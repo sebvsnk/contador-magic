@@ -1,0 +1,31 @@
+package com.mesamagic.contador.cartas
+
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+private const val ESPERA_MS = 8000
+
+/** [cuerpo] solo viene con el código 200. */
+class Respuesta(val codigo: Int, val cuerpo: ByteArray = ByteArray(0))
+
+/** Lo que la app pide por internet. */
+fun interface Red {
+    @Throws(IOException::class)
+    fun pedir(url: String): Respuesta
+}
+
+object Internet : Red {
+    override fun pedir(url: String): Respuesta {
+        val conexion = URL(url).openConnection() as HttpURLConnection
+        // Scryfall lo exige, y el que Android pone por su cuenta lleva el modelo de la tablet.
+        conexion.setRequestProperty("User-Agent", "LifeCounter/1.0")
+        conexion.setRequestProperty("Accept", "application/json, image/jpeg")
+        conexion.connectTimeout = ESPERA_MS
+        conexion.readTimeout = ESPERA_MS
+        val codigo = conexion.responseCode
+        if (codigo == 200) return Respuesta(codigo, conexion.inputStream.use { it.readBytes() })
+        conexion.disconnect()
+        return Respuesta(codigo)
+    }
+}

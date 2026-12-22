@@ -3,6 +3,10 @@ package com.mesamagic.contador.juego
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** La ilustración de una carta. [id] es el de la carta en Scryfall. */
+@Serializable
+data class Arte(val id: String, val url: String, val artista: String)
+
 @Serializable
 data class Jugador(val nombre: String = "", val comandante: String = "")
 
