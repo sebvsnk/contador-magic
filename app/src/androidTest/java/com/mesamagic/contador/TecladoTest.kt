@@ -36,10 +36,11 @@ class TecladoTest {
             val campo = app.onNodeWithContentDescription(que)
             campo.performTouchInput { click() }
             app.waitUntil("$que: no sale el teclado", 8000) { teclado() > 200 }
-            app.waitForIdle()
-            val libre = app.activity.window.decorView.height - teclado()
-            val pie = campo.fetchSemanticsNode().boundsInRoot.bottom
-            assertTrue("$que acaba en $pie y el teclado empieza en $libre", pie <= libre)
+            // Android da la altura final desde el principio, pero la pantalla sube a la vez que el teclado.
+            val libre = { app.activity.window.decorView.height - teclado() }
+            val pie = { campo.fetchSemanticsNode().boundsInRoot.bottom }
+            runCatching { app.waitUntil(5000) { pie() <= libre() } }
+            assertTrue("$que acaba en ${pie()} y el teclado empieza en ${libre()}", pie() <= libre())
         }
         app.runOnUiThread {
             WindowCompat.getInsetsController(app.activity.window, app.activity.window.decorView)
