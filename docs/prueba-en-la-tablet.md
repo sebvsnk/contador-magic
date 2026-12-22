@@ -1,0 +1,25 @@
+# Prueba en la Galaxy Tab S10 FE
+
+Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se puede comprobar en la tablet, a ser posible en una partida de verdad.
+
+## Antes de jugar
+
+- [ ] **Versión de Android** (Ajustes › Información del software): 13 o posterior. Anótala.
+- [ ] La app ocupa toda la pantalla, sin barras de Android ni franjas.
+- [ ] En «Nueva partida», al escribir un nombre de los de abajo con el teclado de Samsung, el campo se ve entero.
+
+## En la mesa
+
+- [ ] **Se lee desde los seis sitios**, sentados y con la luz habitual. Fíjate en el nombre, el comandante y el veneno, que son lo más pequeño.
+- [ ] **Seis personas tocando a la vez:** ningún toque se pierde ni va al panel de al lado.
+- [ ] **Gestos de Samsung.** Con varios dedos en la pantalla no salta la captura con la palma, la pantalla dividida ni el cambio de app. Si salta alguno, se quita en Ajustes › Funciones avanzadas › Movimientos y gestos.
+- [ ] Apoyar la mano o una carta en el borde no cambia las vidas.
+- [ ] **Fluidez:** los números, el destello y el estallido se mueven sin tirones con seis jugadores.
+- [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.
+
+## Al acabar
+
+- [ ] **Batería:** cuánto baja en una hora con la pantalla encendida.
+- [ ] Al cerrar la app y volver a abrirla, la partida sigue donde estaba.
+
+Si algo falla, apunta qué estabais haciendo y haz una captura del historial: ahí queda cada cambio con su hora.

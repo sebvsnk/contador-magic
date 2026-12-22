@@ -23,6 +23,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildTypes {
+        release {
+            // Es la que se instala en la tablet: las de depuración de Compose van a tirones. Va firmada con la
+            // clave de depuración de este PC, así que solo se puede actualizar desde él.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures {
         compose = true
     }

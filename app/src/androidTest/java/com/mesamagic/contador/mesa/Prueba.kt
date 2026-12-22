@@ -7,6 +7,7 @@ import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -52,3 +53,14 @@ fun SemanticsNodeInteractionsProvider.pulsar(descripcion: String): SemanticsNode
 fun SemanticsNodeInteractionsProvider.vidas(jugador: Int, esperadas: String) {
     onNodeWithTag("vida$jugador").assertTextEquals(esperadas)
 }
+
+/** Toca un nodo por el sitio que ocupa en la pantalla: en los paneles girados, hacerlo desde el nodo falla el punto. */
+fun ComposeContentTestRule.tocarEn(nodo: SemanticsNodeInteraction, mantener: Boolean = false) {
+    waitForIdle()
+    val lienzo = onNodeWithTag("lienzo").fetchSemanticsNode().boundsInRoot
+    val sitio = nodo.fetchSemanticsNode().boundsInRoot.center - lienzo.topLeft
+    enMesa { if (mantener) longClick(sitio, 700) else click(sitio) }
+}
+
+fun ComposeContentTestRule.tocarEn(descripcion: String, mantener: Boolean = false) =
+    tocarEn(onNodeWithContentDescription(descripcion), mantener)
