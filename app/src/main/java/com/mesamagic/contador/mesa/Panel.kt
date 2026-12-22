@@ -2,14 +2,10 @@ package com.mesamagic.contador.mesa
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.BasicText
@@ -67,6 +63,13 @@ fun contorno(s: Sitio) = GenericShape { tamano, _ ->
     close()
 }
 
+/** Tamaño de las vidas para que quepan entre los botones − y +, que en los paneles centrales están muy juntos. */
+private fun cuerpo(vida: String, hueco: Float): Int {
+    if (vida.length <= 2) return 214
+    val ancho = vida.sumOf { if (it.isDigit()) 0.504 else 0.606 }
+    return minOf(150, ((hueco - 10) / ancho).toInt())
+}
+
 fun signo(n: Int): String = if (n < 0) "−${abs(n)}" else "$n"
 
 /** El sitio de un jugador, girado hacia él. [pie] es lo que va bajo la repisa: contadores y nombre. */
@@ -78,17 +81,15 @@ fun Panel(
     nombre: String,
     aviso: Int?,
     alTocar: (Int) -> Unit,
-    pie: @Composable BoxScope.() -> Unit,
+    pie: @Composable BoxScope.(tinta: Long) -> Unit,
 ) {
     val caido = jugador.causa != null
     val (fondo, tinta) = if (caido) FONDO_CAIDO to TINTA_CAIDO else COLORES[sitio.jugador]
     val vida = signo(jugador.vida)
-    val cuerpo = when (vida.length) {
-        1, 2 -> 214
-        3 -> 150
-        else -> 112
-    }
     val medio = sitio.medio
+    val signoIzq = maxOf(sitio.izquierda(138f) + 10, medio - 290)
+    val signoDer = minOf(sitio.derecha(138f) - 10, medio + 290) - LADO_SIGNO
+    val cuerpo = cuerpo(vida, hueco = 2 * minOf(medio - signoIzq - LADO_SIGNO, signoDer - medio))
     Box(
         Modifier
             .offset(sitio.x.dp, sitio.y.dp)
@@ -124,11 +125,9 @@ fun Panel(
                 letra(26, FontWeight.ExtraBold, tinta, 26, alinear = TextAlign.Center),
             )
         }
-        val signoIzq = maxOf(sitio.izquierda(138f) + 10, medio - 290)
-        val signoDer = minOf(sitio.derecha(138f) - 10, medio + 290) - LADO_SIGNO
-        Mitad(0f, medio, signoIzq, "Restar 1 vida a $nombre", { alTocar(-1) }, { alTocar(-10) }, suma = false)
-        Mitad(medio, sitio.ancho, signoDer, "Sumar 1 vida a $nombre", { alTocar(1) }, { alTocar(10) }, suma = true)
-        pie()
+        Mitad(0f, medio, signoIzq, "Restar 1 vida a $nombre", { alTocar(-1) }, { alTocar(-10) }, "menos${sitio.jugador + 1}", suma = false)
+        Mitad(medio, sitio.ancho, signoDer, "Sumar 1 vida a $nombre", { alTocar(1) }, { alTocar(10) }, "mas${sitio.jugador + 1}", suma = true)
+        pie(tinta)
     }
 }
 
@@ -140,6 +139,7 @@ private fun Mitad(
     descripcion: String,
     alTocar: () -> Unit,
     alMantener: () -> Unit,
+    marca: String,
     suma: Boolean,
 ) {
     Box(
@@ -152,7 +152,7 @@ private fun Mitad(
             Modifier
                 .offset((xSigno - desde).dp, 112.dp)
                 .size(LADO_SIGNO.dp)
-                .testTag(if (suma) "mas" else "menos"),
+                .testTag(marca),
         ) {
             enUnidades {
                 drawCircle(Color(PLOMO), 24f, Offset(26f, 26f))
@@ -207,28 +207,3 @@ private fun DrawScope.facetas(v: Vidrio) {
     drawRect(plomo, Offset(-900f, 212f), Size(1800f, 170f), style = Stroke(5f))
     drawLine(brillo, Offset(-900f, 216.5f), Offset(900f, 216.5f), 1.5f)
 }
-
-/** Nombre, comandante y, si le toca, «Su turno». */
-@Composable
-fun BoxScope.Rotulo(sitio: Sitio, nombre: String, comandante: String, tinta: Long, etiqueta: @Composable () -> Unit) {
-    Row(
-        Modifier.offset(sitio.xFichas.dp, 304.dp).size(sitio.anchoFichas.dp, 52.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Linea(nombre, letra(26, FontWeight.ExtraBold, tinta, 29))
-            if (comandante.isNotEmpty()) Linea(comandante, letra(18, color = tinta, linea = 20))
-        }
-        etiqueta()
-    }
-}
-
-/** Etiqueta pequeña a la derecha del nombre. */
-@Composable
-fun Etiqueta(texto: String, fondo: Long, tinta: Long, modifier: Modifier = Modifier) = BasicText(
-    texto,
-    modifier.clip(Esquina).background(Color(fondo)).padding(horizontal = 12.dp, vertical = 6.dp),
-    letra(19, FontWeight.ExtraBold, tinta),
-    maxLines = 1,
-)

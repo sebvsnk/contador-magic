@@ -40,8 +40,10 @@ import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.Pantalla
 import com.mesamagic.contador.Ui
 import com.mesamagic.contador.dibujo.AMARILLO
-import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.CREMA
+import com.mesamagic.contador.dibujo.DORADO
+import com.mesamagic.contador.dibujo.Dibujo
+import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.camino
 import com.mesamagic.contador.dibujo.petalos
@@ -62,18 +64,21 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel) {
     val estado = remember(partida) { partida.estado() }
     val sitios = remember(estado.jugadores.size) { sitios(estado.jugadores.size) }
     val avisos = avisos(partida, vm)
+    // Al pasar el turno se cierra lo que estuviera abierto.
+    var abierto by remember(partida.config, estado.turno) { mutableStateOf<Pair<Int, Abierto>?>(null) }
     for (sitio in sitios) {
         val i = sitio.jugador
         val jugador = estado.jugadores[i]
         val nombre = partida.config.nombre(i)
         val activo = estado.turno == i && jugador.causa == null
-        Panel(sitio, jugador, activo, nombre, avisos[i], { vm.tocar(i, Contador.VIDA, it) }) {
-            Rotulo(sitio, nombre, partida.config.jugadores[i].comandante, COLORES[i].second) {
-                if (activo) Etiqueta("Su turno", CREMA, PLOMO)
-            }
+        Panel(sitio, jugador, activo, nombre, avisos[i], { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
+            val suyo = abierto?.takeIf { it.first == i }?.second
+            // El aviso de radiación puede desaparecer con la pregunta abierta, por ejemplo al deshacer.
+            val vigente = suyo.takeUnless { it == Abierto.Moler && estado.muele == 0 }
+            Fichas(sitio, partida, estado, vigente, { abierto = it?.let { que -> i to que } }, vm, tinta)
         }
     }
-    Barra(partida, estado, ui, vm)
+    Barra(partida, estado, ui, vm) { abierto = estado.turno to Abierto.Moler }
 }
 
 /** El «+5» de cada jugador, mientras se pueda seguir sumando al mismo cambio. */
@@ -94,7 +99,7 @@ private fun avisos(partida: Partida, vm: MesaViewModel): List<Int?> {
 }
 
 @Composable
-private fun Barra(partida: Partida, estado: Estado, ui: Ui, vm: MesaViewModel) {
+private fun Barra(partida: Partida, estado: Estado, ui: Ui, vm: MesaViewModel, preguntarRadiacion: () -> Unit) {
     var arbitro by remember { mutableStateOf(false) }
     if (arbitro) {
         LaunchedEffect(Unit) {
@@ -123,13 +128,29 @@ private fun Barra(partida: Partida, estado: Estado, ui: Ui, vm: MesaViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-            if (arbitro) BasicText("El árbitro llegará en la próxima versión", style = letra(20, linea = 23))
-            else Linea("Turno de ${partida.config.nombre(estado.turno)}", letra(20, linea = 23))
+            val ganador = estado.ganador
+            when {
+                arbitro -> BasicText("El árbitro llegará en la próxima versión", style = letra(20, linea = 23))
+                ganador != null -> Linea("Gana ${partida.config.nombre(ganador)}", letra(26, FontWeight.ExtraBold))
+                estado.terminada -> Linea("Nadie queda en pie", letra(26, FontWeight.ExtraBold))
+                else -> Linea("Turno de ${partida.config.nombre(estado.turno)}", letra(20, linea = 23))
+            }
+            if (estado.muele > 0 && !estado.terminada && !arbitro) AvisoRadiacion(estado.muele, preguntarRadiacion)
         }
-        Boton("Pasar turno", vm::pasarTurno, fondo = CREMA, margen = 18)
-        Boton("Nueva partida", { vm.ir(Pantalla.NUEVA) })
+        if (!estado.terminada) Boton("Pasar turno", vm::pasarTurno, fondo = CREMA, margen = 18)
+        Boton("Nueva partida", { vm.ir(Pantalla.NUEVA) }, fondo = if (estado.terminada) DORADO else null)
     }
     Roseton(estado) { arbitro = true }
+}
+
+@Composable
+private fun AvisoRadiacion(muele: Int, alPulsar: () -> Unit) = Row(
+    Modifier.clickable(role = Role.Button, onClick = alPulsar),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Icono(Dibujo.RADIACION, 20.dp)
+    Linea("Muele $muele por radiación", letra(19, FontWeight.ExtraBold, AMARILLO, 25))
 }
 
 private fun aLaDerecha(color: Long) = letra(20, FontWeight.Medium, color, alinear = TextAlign.End)

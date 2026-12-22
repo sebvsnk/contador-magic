@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.mesamagic.contador.dibujo.Alegreya
 import com.mesamagic.contador.dibujo.BORDE
@@ -75,10 +77,20 @@ fun letra(
 fun cifra(tamano: Int, linea: Int, color: Long = CREMA) =
     letra(tamano, FontWeight.Bold, color, linea, Grenze, TextAlign.Center)
 
-/** Una sola línea; si no cabe, acaba en puntos suspensivos. */
+/**
+ * Una sola línea; si no cabe, acaba en puntos suspensivos. Ocupa justo el interlineado del estilo:
+ * por su cuenta, Compose lo ignora cuando es menor que la altura natural de la letra.
+ */
 @Composable
-fun Linea(texto: String, estilo: TextStyle, modifier: Modifier = Modifier) =
-    BasicText(texto, modifier, estilo, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1)
+fun Linea(texto: String, estilo: TextStyle, modifier: Modifier = Modifier) = BasicText(
+    texto,
+    if (estilo.lineHeight.isSpecified) modifier.height(estilo.lineHeight.value.dp).wrapContentHeight(unbounded = true)
+    else modifier,
+    estilo,
+    overflow = TextOverflow.Ellipsis,
+    softWrap = false,
+    maxLines = 1,
+)
 
 /** Botón de texto: relleno con [fondo], o solo con borde si es nulo. */
 @Composable

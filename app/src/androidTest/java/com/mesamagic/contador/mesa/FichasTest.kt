@@ -1,0 +1,145 @@
+package com.mesamagic.contador.mesa
+
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import com.mesamagic.contador.juego.Contador.RADIACION
+import com.mesamagic.contador.juego.Contador.VIDA
+import com.mesamagic.contador.juego.Formato.PAUPER
+import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.pasarTurno
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class FichasTest {
+    @get:Rule val app = createComposeRule()
+
+    private fun ver(descripcion: String) = app.onNodeWithContentDescription(descripcion).assertIsDisplayed()
+    private fun noEsta(descripcion: String) = app.onNodeWithContentDescription(descripcion).assertDoesNotExist()
+    private fun texto(texto: String) = app.onNodeWithText(texto)
+    private fun pulsarTexto(texto: String) = texto(texto).performTouchInput { click() }
+
+    @Test fun veneno() {
+        app.mesa(partida())
+        app.pulsar("Veneno de Jugador 1: 0")
+        app.pulsar("Añadir uno")
+        app.pulsar("Añadir uno")
+        pulsarTexto("Listo")
+        ver("Veneno de Jugador 1: 2")
+        noEsta("Añadir uno")
+    }
+
+    @Test fun danoDeComandante() {
+        app.mesa(partida())
+        app.pulsar("Daño de comandante de Jugador 2 a Jugador 1: 0")
+        app.pulsar("Añadir uno")
+        app.vidas(1, "39")
+        texto("De Jugador 2").assertIsDisplayed()
+        app.pulsar("Quitar uno")
+        app.vidas(1, "40")
+    }
+
+    @Test fun impuesto() {
+        app.mesa(partida())
+        app.pulsar("Impuesto de comandante de Jugador 1: 0")
+        app.pulsar("Añadir uno")
+        pulsarTexto("Listo")
+        ver("Impuesto de comandante de Jugador 1: 2")
+    }
+
+    @Test fun cadaFormatoEnsenaSusContadores() {
+        app.mesa(partida(3, PAUPER))
+        ver("Veneno de Jugador 1: 0")
+        noEsta("Radiación de Jugador 1: 0")
+        noEsta("Impuesto de comandante de Jugador 1: 0")
+        noEsta("Daño de comandante de Jugador 2 a Jugador 1: 0")
+        texto("Daño de comandante").assertDoesNotExist()
+    }
+
+    @Test fun molerDesdeElAviso() {
+        app.mesa(partida().ajustar(1, RADIACION, 3, 0).pasarTurno(1))
+        pulsarTexto("Muele 3 por radiación")
+        texto("¿Cuántas no eran tierra?").assertIsDisplayed()
+        app.onNodeWithTag("molidas").assertTextEquals("0")
+        repeat(4) { app.pulsar("Añadir uno") }
+        app.onNodeWithTag("molidas").assertTextEquals("3")
+        app.pulsar("Quitar uno")
+        pulsarTexto("Listo")
+        app.vidas(2, "38")
+        ver("Radiación de Jugador 2: 1")
+        texto("Muele 1 por radiación").assertDoesNotExist()
+    }
+
+    @Test fun eliminadoYSigueEnJuego() {
+        app.mesa(partida().ajustar(2, VIDA, -40, 0))
+        app.pulsar("Eliminado sin vidas")
+        pulsarTexto("Sigue en juego")
+        noEsta("Eliminado sin vidas")
+        pulsarTexto("Sigue en juego")
+        pulsarTexto("Vuelve a contar")
+        ver("Eliminado sin vidas")
+    }
+
+    @Test fun saleDeLaPartida() {
+        app.mesa(partida())
+        app.onNodeWithContentDescription("Nombre de Jugador 3")
+            .performTouchInput { down(center); advanceEventTime(600); up() }
+        pulsarTexto("Sale de la partida")
+        ver("Eliminado porque sale")
+    }
+
+    @Test fun finDePartida() {
+        app.mesa(partida(2).ajustar(0, VIDA, -39, 0))
+        app.pulsar("Restar 1 vida a Jugador 1")
+        texto("Gana Jugador 2").assertIsDisplayed()
+        texto("Pasar turno").assertDoesNotExist()
+        repeat(4) {
+            app.onNodeWithContentDescription("Restar 1 vida a Jugador 2")
+                .performTouchInput { down(center); advanceEventTime(600); up() }
+        }
+        texto("Nadie queda en pie").assertIsDisplayed()
+    }
+
+    @Test fun nombresLargosYVidasDeCuatroCifras() {
+        app.mesa(partida(nombres = List(6) { "W".repeat(16) }).ajustar(1, VIDA, -140, 0))
+        fun caja(tag: String): Rect = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        app.vidas(2, "−100")
+        assertFalse(caja("nombre2").overlaps(caja("etiqueta2")))
+        assertTrue(caja("nombre2").width > 100)
+        for (signo in listOf("menos2", "mas2")) assertFalse(signo, caja("vida2").overlaps(caja(signo)))
+    }
+
+    @Test fun lasVidasDeTresCifrasNoTapanLosSignos() {
+
+        val vm = app.mesa(partida().ajustar(1, VIDA, 60, 0))
+        fun caja(tag: String): Rect = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        app.vidas(2, "100")
+        for (signo in listOf("menos2", "mas2")) assertFalse("100 y $signo", caja("vida2").overlaps(caja(signo)))
+        vm.tocar(1, VIDA, -120)
+        app.vidas(2, "−20")
+        for (signo in listOf("menos2", "mas2")) assertFalse("−20 y $signo", caja("vida2").overlaps(caja(signo)))
+    }
+
+    @Test fun lasCifrasDeLosContadoresCabenEnSuFicha() {
+        app.mesa(partida())
+        val ficha = app.onNodeWithContentDescription("Veneno de Jugador 1: 0", useUnmergedTree = true)
+            .fetchSemanticsNode()
+        val cifra = ficha.children.single { it.config.contains(SemanticsProperties.Text) }
+        val medidas = mutableListOf<TextLayoutResult>()
+        cifra.config[SemanticsActions.GetTextLayoutResult].action!!(medidas)
+        // Las cifras se apoyan en la línea base: si se acerca al borde, salen cortadas.
+        val pie = cifra.positionInRoot.y + medidas.single().firstBaseline
+        assertTrue("$pie en ${ficha.boundsInRoot}", pie < ficha.boundsInRoot.bottom - 8)
+    }
+}
