@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La mesa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div ref="{{ raiz }}" style="position: relative; width: 1280px; height: 800px; overflow: hidden; background: #0E1013; color: #F0EBDF; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; font-size: 18px; line-height: 1.3; font-variant-numeric: lining-nums; user-select: none; touch-action: manipulation">
+
+<sc-if value="{{ enMesa }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ sitios }}" as="p" hint-placeholder-count="6">
+<section aria-label="{{ p.nombre }}" style="position: absolute; left: {{ p.x }}px; top: {{ p.y }}px; width: {{ p.w }}px; height: 368px; clip-path: {{ p.clip }}; transform: {{ p.giro }}; background: {{ p.color }}; color: {{ p.tinta }}">
+<svg aria-hidden="true" width="{{ p.w }}" height="368" viewBox="{{ p.vb }}" style="position: absolute; left: 0; top: 0; display: block">
+<g stroke="#0E1013" stroke-width="4" stroke-linejoin="round">
+<sc-for list="{{ p.facetas }}" as="f" hint-placeholder-count="16"><path d="{{ f.d }}" fill="{{ f.c }}"></path></sc-for>
+<path d="{{ p.forma }}" fill="{{ p.formaC }}" stroke-width="5"></path>
+<path d="{{ p.forma2 }}" fill="{{ p.forma2C }}" stroke-width="4"></path>
+</g>
+<path d="{{ p.forma }}" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" transform="translate(0 4)"></path>
+<rect x="-900" y="212" width="1800" height="170" fill="{{ p.repisa }}" stroke="#0E1013" stroke-width="5"></rect>
+<path d="M-900 216.500h1800" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"></path>
+<rect data-velo="{{ p.i }}" x="-900" y="0" width="1800" height="368" fill="{{ p.veloC }}" style="opacity: {{ p.velo }}; transition: opacity 0.5s cubic-bezier(0.45, 0, 0.55, 1)"></rect>
+<path d="{{ p.astilla }}" fill="#ffffff" fill-opacity="0.26" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"></path>
+<g data-grieta="{{ p.i }}" fill="none" stroke-linejoin="bevel">
+<path d="{{ p.grieta }}" pathLength="1" stroke-dasharray="1" stroke="#0E1013" stroke-opacity="0.6" stroke-width="5"></path>
+<path d="{{ p.grieta }}" pathLength="1" stroke-dasharray="1" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.800"></path>
+</g>
+<polygon data-brillo="{{ p.i }}" points="-60,-10 60,-10 -40,380 -160,380" fill="#ffffff" style="opacity: 0"></polygon>
+<g data-esquirlas="{{ p.i }}" stroke="#0E1013" stroke-width="2"><sc-for list="{{ p.esquirlas }}" as="e" hint-placeholder-count="8"><path d="{{ e.d }}" fill="{{ e.c }}" style="opacity: 0; transform-box: fill-box; transform-origin: center"></path></sc-for></g>
+</svg>
+<div data-num="{{ p.i }}" style="position: absolute; left: {{ p.numx }}px; top: {{ p.numy }}px; width: 260px; text-align: center; pointer-events: none; opacity: {{ p.numo }}; font-family: 'Grenze Gotisch', serif; font-weight: 700; font-size: {{ p.cuerpo }}px; line-height: 144px">{{ p.vida }}</div>
+<div aria-live="polite" style="position: absolute; left: {{ p.numx }}px; top: 47px; width: 260px; text-align: center; pointer-events: none; font-weight: 800; font-size: 26px; line-height: 26px">{{ p.aviso }}</div>
+<button type="button" aria-label="{{ p.ariaMenos }}" onClick="{{ p.menos }}" onPointerDown="{{ p.menosHold }}" onPointerUp="{{ suelta }}" onPointerLeave="{{ suelta }}" style="position: absolute; left: 0; top: 0; width: {{ p.mid }}px; height: 212px; border: 0; background: transparent; cursor: pointer; touch-action: manipulation">
+<svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52" style="position: absolute; left: {{ p.gi }}px; top: 112px"><circle cx="26" cy="26" r="24" fill="#0E1013"></circle><path d="M15 26h22" stroke="#F0EBDF" stroke-width="5"></path></svg>
+</button>
+<button type="button" aria-label="{{ p.ariaMas }}" onClick="{{ p.mas }}" onPointerDown="{{ p.masHold }}" onPointerUp="{{ suelta }}" onPointerLeave="{{ suelta }}" style="position: absolute; left: {{ p.mid }}px; top: 0; width: {{ p.resto }}px; height: 212px; border: 0; background: transparent; cursor: pointer; touch-action: manipulation">
+<svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52" style="position: absolute; right: {{ p.gd }}px; top: 112px"><circle cx="26" cy="26" r="24" fill="#0E1013"></circle><path d="M15 26h22M26 15v22" stroke="#F0EBDF" stroke-width="5"></path></svg>
+</button>
+
+<div style="position: absolute; left: {{ p.fx }}px; top: 224px; width: {{ p.fw }}px; height: 74px">
+<sc-if value="{{ p.verFichas }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px">
+<sc-if value="{{ conCmd }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; display: flex; gap: 3px">
+<div style="position: absolute; left: 0; top: 0; height: 24px; display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 18px; font-weight: 800; white-space: nowrap; pointer-events: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ ico.cmd }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg>Daño de comandante</div>
+<sc-for list="{{ p.rivales }}" as="r" hint-placeholder-count="5">
+<button type="button" aria-label="{{ r.aria }}" onClick="{{ r.abrir }}" style="width: {{ p.wr }}px; height: 74px; padding: 28px 0 0; border: 0; background: transparent; cursor: pointer"><span style="display: block; height: 42px; border: 2px solid #0E1013; border-radius: 3px; background: {{ r.color }}; color: {{ r.tinta }}; text-align: center; font: 700 29px/42px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ r.n }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; gap: 3px">
+<button type="button" aria-label="{{ p.ariaVen }}" onClick="{{ p.abrirVen }}" style="width: {{ p.wc }}px; height: 74px; box-sizing: border-box; padding: 4px 0 0; border: 2px solid #0E1013; border-radius: 3px; background: #0E1013; color: #F0EBDF; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 700 28px/30px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" style="flex: none; display: block; opacity: {{ p.venO }}"><sc-for list="{{ ico.ven }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg><span>{{ p.ven }}</span></button>
+<sc-if value="{{ conRad }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="{{ p.ariaRad }}" onClick="{{ p.abrirRad }}" style="width: {{ p.wc }}px; height: 74px; box-sizing: border-box; padding: 4px 0 0; border: 2px solid #0E1013; border-radius: 3px; background: {{ p.radF }}; color: {{ p.radT }}; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 700 28px/30px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" style="flex: none; display: block; opacity: {{ p.radO }}"><sc-for list="{{ ico.rad }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg><span>{{ p.rad }}</span></button></sc-if>
+<sc-if value="{{ conTax }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="{{ p.ariaTax }}" onClick="{{ p.abrirTax }}" style="width: {{ p.wc }}px; height: 74px; box-sizing: border-box; padding: 4px 0 0; border: 2px solid #0E1013; border-radius: 3px; background: #0E1013; color: #F0EBDF; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 700 28px/30px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" style="flex: none; display: block; opacity: {{ p.taxO }}"><sc-for list="{{ ico.tax }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg><span>{{ p.tax }}</span></button></sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ p.editando }}" hint-placeholder-val="{{ false }}">
+<div style="height: 72px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; gap: 8px; background: #0E1013; color: #F0EBDF; border-radius: 3px">
+<button type="button" aria-label="Quitar uno" onClick="{{ edMenos }}" style="width: 56px; height: 56px; flex: none; border: 0; border-radius: 3px; background: #2A2E36; color: #F0EBDF; font: 800 30px 'Alegreya Sans', sans-serif; cursor: pointer">−</button>
+<svg aria-hidden="true" width="36" height="36" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ edIco }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg><div style="flex: 1; min-width: 0; text-align: center; line-height: 1.1"><div style="font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ edTexto }}</div><div style="font: 700 32px/32px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ edValor }}</div></div>
+<button type="button" aria-label="Añadir uno" onClick="{{ edMas }}" style="width: 56px; height: 56px; flex: none; border: 0; border-radius: 3px; background: #2A2E36; color: #F0EBDF; font: 800 30px 'Alegreya Sans', sans-serif; cursor: pointer">+</button>
+<button type="button" onClick="{{ edCerrar }}" style="width: 72px; height: 56px; flex: none; border: 0; border-radius: 3px; background: #F0EBDF; color: #0E1013; font: 800 18px 'Alegreya Sans', sans-serif; cursor: pointer">Listo</button>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: {{ p.fx }}px; top: 304px; width: {{ p.fw }}px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="min-width: 0; line-height: 1.1"><div style="font-size: 26px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.nombre }}</div><div style="font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.com }}</div></div>
+<sc-if value="{{ p.activo }}" hint-placeholder-val="{{ false }}"><div style="flex: none; padding: 6px 12px; border-radius: 3px; background: #F0EBDF; color: #0E1013; font-weight: 800; font-size: 19px">Su turno</div></sc-if>
+<sc-if value="{{ p.caido }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ p.ariaCausa }}" style="flex: none; padding: 5px 12px 5px 8px; display: flex; align-items: center; gap: 8px; border-radius: 3px; background: #0E1013; color: #F0EBDF; font-weight: 800; font-size: 19px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ p.causaIco }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg>Eliminado</div></sc-if>
+</div>
+</section>
+</sc-for>
+
+<div style="position: absolute; left: 0; top: 368px; width: 1280px; height: 64px; background: #0E1013"></div>
+<div style="position: absolute; left: 14px; top: 376px; width: 530px; height: 48px; display: flex; align-items: center; gap: 10px">
+<button type="button" onClick="{{ deshacer }}" style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7"></path></svg>Deshacer</button>
+<button type="button" onClick="{{ verHistorial }}" style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h14M3 10h14M3 15h9"></path></svg>Historial</button>
+<div style="flex: 1; text-align: right; padding-right: 8px; font-size: 20px; white-space: nowrap">{{ formato }}, ronda {{ ronda }}</div>
+</div>
+<div style="position: absolute; left: 736px; top: 376px; width: 530px; height: 48px; display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; font-size: 20px; line-height: 23px"><div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Turno de {{ turnoDe }}</div><sc-if value="{{ hayRad }}" hint-placeholder-val="{{ true }}"><div aria-live="polite" style="display: flex; align-items: center; gap: 6px; color: #F2CB1D; font-weight: 800; font-size: 19px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ ico.rad }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg>Muele {{ radAct }} por radiación</div></sc-if></div>
+<button type="button" onClick="{{ pasarTurno }}" style="height: 48px; padding: 0 18px; border: 0; border-radius: 3px; background: #F0EBDF; color: #0E1013; font: 800 18px 'Alegreya Sans', sans-serif; cursor: pointer">Pasar turno</button>
+<button type="button" onClick="{{ verNueva }}" style="height: 48px; padding: 0 16px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Nueva partida</button>
+</div>
+<button type="button" aria-label="Preguntar al árbitro" onClick="{{ preguntar }}" style="position: absolute; left: 560px; top: 320px; width: 160px; height: 160px; padding: 0; border: 0; border-radius: 50%; background: #0E1013; cursor: pointer">
+<svg aria-hidden="true" width="160" height="160" viewBox="0 0 160 160" style="display: block">
+<circle cx="80" cy="80" r="80" fill="#0E1013"></circle><sc-for list="{{ petalos }}" as="q" hint-placeholder-count="6"><path d="{{ q.d }}" fill="{{ q.c }}" stroke="#0E1013" stroke-width="5" style="transition: fill 0.5s cubic-bezier(0.45, 0, 0.55, 1)"></path></sc-for>
+<circle cx="80" cy="80" r="37" fill="#F0EBDF" stroke="#0E1013" stroke-width="5"></circle>
+<path d="M80 60a7 7 0 0 1 7 7v12a7 7 0 0 1-14 0V67a7 7 0 0 1 7-7ZM66 78a14 14 0 0 0 28 0M80 92v8" fill="none" stroke="#0E1013" stroke-width="4" stroke-linecap="round"></path>
+</svg>
+</button>
+</sc-if>
+
+<sc-if value="{{ enNueva }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 800px; box-sizing: border-box; padding: 40px 48px; display: flex; gap: 56px">
+<div style="width: 440px; flex: none; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font: 700 56px/56px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">Nueva partida</h1>
+<div role="group" aria-label="Formato" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ formatos }}" as="f" hint-placeholder-count="6">
+<button type="button" aria-label="{{ f.aria }}" aria-pressed="{{ f.on }}" onClick="{{ f.elegir }}" style="height: 60px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; border: 0; border-radius: 3px; background: {{ f.fondo }}; color: {{ f.tinta }}; font: 500 17px/1.2 'Alegreya Sans', sans-serif; cursor: pointer"><span style="flex: 1; font-size: 22px; font-weight: 800">{{ f.t }}</span><span style="display: flex; gap: 6px"><sc-for list="{{ f.iconos }}" as="k" hint-placeholder-count="4"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ k.p }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg></sc-for></span><span style="width: 48px; text-align: right; font: 700 38px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ f.v }}</span></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px 16px; font-size: 18px"><sc-for list="{{ leyenda }}" as="y" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ y.p }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg>{{ y.t }}</div></sc-for></div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; font-size: 20px; font-weight: 700">Vidas iniciales</div>
+<button type="button" aria-label="Bajar 5 vidas" onClick="{{ vidaMenos }}" style="width: 56px; height: 56px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 800 28px 'Alegreya Sans', sans-serif; cursor: pointer">−</button>
+<div style="width: 84px; text-align: center; font: 700 52px/56px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ vidaIni }}</div>
+<button type="button" aria-label="Subir 5 vidas" onClick="{{ vidaMas }}" style="width: 56px; height: 56px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 800 28px 'Alegreya Sans', sans-serif; cursor: pointer">+</button>
+</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="height: 56px; display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; font-size: 20px; font-weight: 700">Jugadores</div>
+<sc-for list="{{ cuantos }}" as="c" hint-placeholder-count="5"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.elegir }}" style="width: 64px; height: 56px; border: 0; border-radius: 3px; background: {{ c.fondo }}; color: {{ c.tinta }}; font: 700 34px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; cursor: pointer">{{ c.n }}</button></sc-for>
+</div>
+<div style="font-size: 18px">Cada uno escribe su nombre en su sitio. Los turnos van en el sentido del reloj.</div>
+<div style="position: relative; width: 688px; height: 430px">
+<sc-for list="{{ mini }}" as="m" hint-placeholder-count="6">
+<div style="position: absolute; left: {{ m.x }}px; top: {{ m.y }}px; width: {{ m.w }}px; height: 198px; clip-path: {{ m.clip }}; transform: {{ m.giro }}; background: {{ m.color }}"></div>
+<label style="position: absolute; left: {{ m.lx }}px; top: {{ m.ly }}px; width: 152px; color: {{ m.tinta }}; font-weight: 800; font-size: 17px">Jugador {{ m.num }}<input type="text" value="{{ m.nombre }}" onChange="{{ m.poner }}" maxlength="16" style="display: block; width: 152px; height: 48px; margin-top: 4px; box-sizing: border-box; padding: 0 12px; border: 2px solid #0E1013; border-radius: 3px; background: #F0EBDF; color: #0E1013; font: 700 19px 'Alegreya Sans', sans-serif"></label>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; gap: 12px">
+<button type="button" onClick="{{ cerrar }}" style="height: 72px; padding: 0 28px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 20px 'Alegreya Sans', sans-serif; cursor: pointer">Volver</button>
+<button type="button" onClick="{{ empezar }}" style="flex: 1; height: 72px; border: 0; border-radius: 3px; background: #E0A526; color: #1C1710; font: 800 24px 'Alegreya Sans', sans-serif; cursor: pointer">Empezar con {{ nNueva }} jugadores</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ enArbitro }}" hint-placeholder-val="{{ false }}">
+<div data-iris="1" style="position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: #0E1013"><div style="position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform: {{ giroPanel }}">
+<div style="position: absolute; left: 40px; top: 40px; width: 410px; height: 720px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font: 700 48px/48px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">Árbitro</h1>
+<div><div style="font-size: 20px; margin-bottom: 8px">{{ formato }}, ronda {{ ronda }}. Vidas ahora:</div>
+<div style="display: flex; gap: 6px"><sc-for list="{{ resumen }}" as="v" hint-placeholder-count="6"><div style="width: 52px; height: 44px; border-radius: 3px; background: {{ v.color }}; color: {{ v.tinta }}; text-align: center; font: 700 28px/44px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ v.vida }}</div></sc-for></div></div>
+<div><div style="font-size: 20px; margin-bottom: 6px">Tu pregunta</div><div aria-live="polite" style="min-height: 96px; font-size: 25px; line-height: 32px; font-weight: 700">{{ dicho }}</div></div>
+<sc-if value="{{ hayCartas }}" hint-placeholder-val="{{ true }}">
+<div><div style="font-size: 20px; margin-bottom: 8px">Cartas reconocidas</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="padding: 12px 16px; border-radius: 3px; background: #22262D"><div style="font-size: 20px; font-weight: 800">Sangre exquisita</div><div style="font-size: 18px">Ganas tanta vida como pierda un oponente.</div></div>
+<div style="padding: 12px 16px; border-radius: 3px; background: #22262D"><div style="font-size: 20px; font-weight: 800">Vito, espina de la Rosa del Crepúsculo</div><div style="font-size: 18px">Un oponente pierde tanta vida como ganes tú.</div></div>
+</div></div>
+</sc-if>
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button type="button" onClick="{{ preguntar }}" style="height: 56px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Otra pregunta</button>
+<button type="button" onClick="{{ leer }}" style="height: 56px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Leer en voz alta</button>
+<button type="button" onClick="{{ girar }}" style="height: 56px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Girar al otro lado</button>
+<button type="button" onClick="{{ cerrar }}" style="height: 56px; border: 0; border-radius: 3px; background: #F0EBDF; color: #0E1013; font: 800 18px 'Alegreya Sans', sans-serif; cursor: pointer">Volver a la mesa</button>
+</div>
+</div>
+<div style="position: absolute; left: 470px; top: 0; width: 810px; height: 800px; clip-path: polygon(70px 0, 810px 0, 810px 800px, 0 800px); background: {{ fondoArb }}; color: {{ tintaArb }}; transition: background-color 0.4s cubic-bezier(0.45, 0, 0.55, 1)">
+<svg aria-hidden="true" width="810" height="800" viewBox="0 0 810 800" style="position: absolute; left: 0; top: 0; display: block"><g stroke="#0E1013" stroke-width="5"><path d="M810 0v112L676 0Z" fill="#ffffff" fill-opacity="0.2"></path><sc-for list="{{ cenefa }}" as="z" hint-placeholder-count="10"><path d="{{ z.d }}" fill="{{ z.c }}"></path></sc-for></g></svg>
+<sc-if value="{{ esVeredicto }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 118px; top: 40px; width: 646px; height: 720px; display: flex; flex-direction: column; gap: 22px">
+<div data-paso="1" style="font-size: 20px; font-weight: 800">Veredicto seguro: hay reglas que lo confirman</div>
+<h2 data-paso="1" style="margin: 0; font: 700 49px/53px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">Es un bucle. Tus oponentes pierden la partida si nadie lo corta.</h2>
+<ol style="margin: 0; padding: 0 0 0 28px; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 31px">
+<li data-paso="1">Ganas 1 vida. Se dispara Vito y el oponente que elijas pierde 1.</li>
+<li data-paso="1">Esa pérdida dispara Sangre exquisita y ganas 1 vida.</li>
+<li data-paso="1">Eso vuelve a disparar Vito. Si un oponente llega a 0, eliges a otro.</li>
+</ol>
+<div data-paso="1"><h3 style="margin: 0 0 4px; font-size: 22px; font-weight: 800">Cómo se corta</h3><div style="font-size: 22px; line-height: 30px">Cada disparo pasa por la pila, así que cualquiera puede responder. Si una de las dos cartas deja la mesa, se resuelve lo pendiente y el bucle acaba.</div></div>
+<div data-paso="1" style="margin-top: auto; padding: 16px 20px; border-radius: 3px; background: #1C1710; color: #F0EBDF"><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 800">Reglas oficiales citadas</h3>
+<div style="display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; font-size: 20px; line-height: 26px"><strong>603.2</strong><span>Una habilidad se dispara sola cada vez que ocurre su evento.</span><strong>603.3</strong><span>Una vez disparada, va a la pila antes de que nadie pueda actuar.</span><strong>704.5a</strong><span>Un jugador con 0 vidas o menos pierde la partida.</span></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ esVoz }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 118px; top: 40px; width: 646px; height: 720px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center">
+<svg aria-hidden="true" width="280" height="280" viewBox="0 0 160 160"><circle cx="80" cy="80" r="78" fill="#0E1013"></circle><sc-for list="{{ petalosVoz }}" as="q" hint-placeholder-count="6"><path d="{{ q.d }}" fill="{{ q.c }}" stroke="#0E1013" stroke-width="5" style="transition: fill 0.2s cubic-bezier(0.45, 0, 0.55, 1)"></path></sc-for><circle cx="80" cy="80" r="37" fill="#F0EBDF" stroke="#0E1013" stroke-width="5"></circle><path d="M80 60a7 7 0 0 1 7 7v12a7 7 0 0 1-14 0V67a7 7 0 0 1 7-7ZM66 78a14 14 0 0 0 28 0M80 92v8" fill="none" stroke="#0E1013" stroke-width="4" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font: 700 50px/52px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">{{ vozTitulo }}</h2>
+<div style="max-width: 520px; font-size: 21px; line-height: 28px">{{ vozTexto }}</div>
+<button type="button" onClick="{{ vozSeguir }}" style="height: 72px; padding: 0 40px; border: 0; border-radius: 3px; background: #E0A526; color: #1C1710; font: 800 24px 'Alegreya Sans', sans-serif; cursor: pointer">{{ vozBoton }}</button>
+</div>
+</sc-if>
+</div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ enHistorial }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 800px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px; transform: {{ giroPanel }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<h1 style="flex: 1; margin: 0; font: 700 56px/56px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums">Historial</h1>
+<button type="button" onClick="{{ deshacer }}" style="height: 56px; padding: 0 20px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Deshacer lo último</button>
+<button type="button" onClick="{{ girar }}" style="height: 56px; padding: 0 20px; border: 1px solid #4A505C; border-radius: 3px; background: transparent; color: #F0EBDF; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Girar al otro lado</button>
+<button type="button" onClick="{{ cerrar }}" style="height: 56px; padding: 0 24px; border: 0; border-radius: 3px; background: #F0EBDF; color: #0E1013; font: 800 18px 'Alegreya Sans', sans-serif; cursor: pointer">Volver a la mesa</button>
+</div>
+<div style="flex: 1; min-height: 0; display: flex; gap: 48px">
+<div style="flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4A505C transparent; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ registro }}" as="h" hint-placeholder-count="10">
+<sc-if value="{{ h.turno }}" hint-placeholder-val="{{ false }}"><div style="flex: none; padding: 12px 0 4px; display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800"><span style="width: 18px; height: 18px; border-radius: 50%; background: {{ h.color }}; box-shadow: 0 0 0 2px #8C929E"></span><div>Ronda {{ h.ronda }}, turno de {{ h.quien }}</div></div></sc-if>
+<sc-if value="{{ h.cambia }}" hint-placeholder-val="{{ true }}"><div style="flex: none; min-height: 56px; box-sizing: border-box; padding: 6px 16px 6px 0; display: flex; align-items: center; gap: 16px; background: #1A1D23; border-radius: 3px"><div style="width: 14px; align-self: stretch; margin: -6px 0; background: {{ h.color }}; border-radius: 3px 0 0 3px"></div><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ h.ico }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg><div style="flex: 1; font-size: 21px; line-height: 25px">{{ h.texto }}</div><div style="font: 700 34px/36px 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; white-space: nowrap">{{ h.cambio }}</div></div></sc-if>
+</sc-for>
+<sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="font-size: 21px">Aún no hay cambios. Cada vida, veneno o daño que toquéis quedará anotado aquí.</div></sc-if>
+</div>
+<div style="width: 460px; flex: none">
+<h2 style="margin: 0 0 4px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" style="flex: none; display: block"><sc-for list="{{ ico.cmd }}" as="z" hint-placeholder-count="4"><path d="{{ z.d }}" fill="{{ z.c }}" stroke="#0E1013" stroke-width="{{ z.g }}" stroke-linejoin="round"></path></sc-for></svg>Daño de comandante</h2>
+<div style="font-size: 19px; margin-bottom: 14px">Cada fila es quien lo recibe. Con 21 del mismo, pierde.</div>
+<table style="width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; overflow: clip; border-radius: 3px; text-align: center">
+<thead><tr><th scope="col" style="width: 34%; padding: 10px 12px; text-align: left; font-size: 16px; background: #22262D">Recibe</th><sc-for list="{{ matriz }}" as="k" hint-placeholder-count="6"><th scope="col" style="padding: 10px 0; font-size: 17px; font-weight: 800; background: {{ k.color }}; color: {{ k.tinta }}">J{{ k.num }}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{ matriz }}" as="k" hint-placeholder-count="6"><tr><th scope="row" style="padding: 0 12px; height: 54px; text-align: left; font-size: 17px; font-weight: 800; background: {{ k.color }}; color: {{ k.tinta }}">J{{ k.num }} {{ k.corto }}</th><sc-for list="{{ k.celdas }}" as="z" hint-placeholder-count="6"><td style="border-bottom: 1px solid #2A2E36; font: 700 28px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; color: {{ z.color }}">{{ z.n }}</td></sc-for></tr></sc-for></tbody>
+</table>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inicio":{"editor":"enum","options":["mesa","final","nueva","escucha","veredicto","historial"],"default":"mesa"},"$preview":{"width":1280,"height":800}}'>
+const COL = [['#1D5B8F','#F4F1E6'],['#B23A26','#FFF4EA'],['#4E9B63','#0F1710'],['#E0A526','#1C1710'],['#E4DCC8','#1C1710'],['#3F3749','#F4F1E6']];
+const COM = ["Y'shtola, Night's Blessed", 'Krenko, Mob Boss', 'Fynn, the Fangbearer', 'Isshin, Two Heavens as One', 'Giada, Font of Hope', "K'rrik, Son of Yawgmoth"];
+const ICO = {"ven":[{"d":"M9.500 .8h13l-1.500 5.700h-10Z","c":"#A9B0BC","g":1.6},{"d":"M10.500 6.500h11v3c0 2 9.500 4 9.500 12 0 5-1.600 8-3.200 9.700H4.200C2.600 29.500 1 26.500 1 21.500 1 13.500 10.500 11.500 10.500 9.500Z","c":"#B02D24","g":1.6},{"d":"M3.500 18.500c3.500-2.500 7 1 12.500-.5s9-2 12.500.5c.8 4.500 0 8.500-1.700 10.800H5.200C3.500 27 2.700 23 3.500 18.500Z","c":"#EE5344","g":0},{"d":"M16 13c-5.500 0-8.500 3-8.500 6.800 0 2.300 1.300 4 3.300 4.600v4h10.400v-4c2-.6 3.300-2.300 3.300-4.600C24.500 16 21.500 13 16 13Z","c":"#F7F3E8","g":0},{"d":"M10.2 20a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0ZM17.400000000000002 20a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0ZM14.300 25.600h1.100v2.800h-1.100ZM16.900 25.600H18v2.800h-1.100Z","c":"#0E1013","g":0}],"rad":[{"d":"M1.4000000000000004 16a14.6 14.6 0 1 0 29.2 0a14.6 14.6 0 1 0 -29.2 0Z","c":"#F2CB1D","g":1.6},{"d":"M13.70 12.02L10.10 5.78A11.8 11.8 0 0 1 21.90 5.78L18.30 12.02A4.6 4.6 0 0 0 13.70 12.02ZM20.60 16.00L27.80 16.00A11.8 11.8 0 0 1 21.90 26.22L18.30 19.98A4.6 4.6 0 0 0 20.60 16.00ZM13.70 19.98L10.10 26.22A11.8 11.8 0 0 1 4.20 16.00L11.40 16.00A4.6 4.6 0 0 0 13.70 19.98ZM13.1 16a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0Z","c":"#0E1013","g":0}],"tax":[{"d":"M2.500 8.500L9.500 16 16 3.500V24H6Z","c":"#F0E3BE","g":1.6},{"d":"M29.500 8.500L22.500 16 16 3.500V24H26Z","c":"#CDB886","g":1.6},{"d":"M6 24h20v5H6Z","c":"#B23A26","g":1.6}],"cmd":[{"d":"M29 3L23.5 4.5L9.5 18.5L13.5 22.5L27.5 8.5Z","c":"#B9C0CC","g":1.6},{"d":"M16.5 24L14.2 26.3L5.699999999999999 17.8L8 15.5Z","c":"#E0A526","g":1.6},{"d":"M10.2 24.2L7.800000000000001 21.8L2.5 27L5 29.5Z","c":"#8A5A2B","g":1.6},{"d":"M3 3L8.5 4.5L22.5 18.5L18.5 22.5L4.5 8.5Z","c":"#EEF1F5","g":1.6},{"d":"M15.5 24L17.8 26.3L26.3 17.8L24 15.5Z","c":"#E0A526","g":1.6},{"d":"M21.8 24.2L24.2 21.8L29.5 27L27 29.5Z","c":"#8A5A2B","g":1.6}],"vida":[{"d":"M16 28.500C8 22.500 3 17.500 3 11.500 3 7.200 6.200 4.500 9.700 4.500c2.700 0 5 1.400 6.300 3.800C17.300 5.900 19.600 4.500 22.300 4.500 25.800 4.500 29 7.200 29 11.500 29 17.500 24 22.500 16 28.500Z","c":"#D8483A","g":1.6},{"d":"M6.300 12.500C6 9.500 8 7.600 10.300 7.700c-1.500 1-2.300 2.500-2.300 4.800Z","c":"#F8A093","g":0}],"rota":[{"d":"M16 28.500C8 22.500 3 17.500 3 11.500 3 7.200 6.200 4.500 9.700 4.500c2.700 0 5 1.400 6.300 3.800C17.300 5.900 19.600 4.500 22.300 4.500 25.800 4.500 29 7.200 29 11.500 29 17.500 24 22.500 16 28.500Z","c":"#D8483A","g":1.6},{"d":"M16 8L12.500 14.500l5.500 3-4.500 5L16 28.500","c":"none","g":3}]};
+const FMT = {
+  commander: { t: 'Commander', v: () => 40, ic: ['cmd', 'ven', 'rad', 'tax'], cmd: true, tax: true, rad: true },
+  brawl: { t: 'Brawl', v: (n) => (n === 2 ? 25 : 30), ic: ['ven', 'tax'], tax: true },
+  estandar: { t: 'Estándar', v: () => 20, ic: ['ven'] },
+  modern: { t: 'Modern', v: () => 20, ic: ['ven'] },
+  pauper: { t: 'Pauper', v: () => 20, ic: ['ven'] },
+  libre: { t: 'A tu medida', v: () => 30, ic: ['cmd', 'ven', 'rad', 'tax'], cmd: true, tax: true, rad: true }
+};
+const NOMBRE = { cmd: 'Daño de comandante', ven: 'Veneno', rad: 'Radiación', tax: 'Impuesto' };
+const DEMO = {
+  n: 6, fmt: 'commander', ronda: 4, act: 1, conCom: true,
+  vida: [38, 17, 40, 23, 29, 20], ven: [0, 0, 0, 0, 0, 2], rad: [3, 0, 0, 0, 0, 0], tax: [1, 0, 0, 1, 0, 0],
+  cmd: [[0,0,0,0,3,0],[0,0,0,6,0,0],[0,0,0,0,0,0],[8,0,0,0,0,0],[0,0,0,0,0,0],[0,3,0,0,4,0]]
+};
+const FINAL = {
+  n: 6, fmt: 'commander', ronda: 9, act: 3, conCom: true,
+  vida: [22, 0, 6, 31, 12, 9], ven: [0, 0, 0, 0, 2, 10], rad: [0, 0, 4, 1, 0, 0], tax: [3, 1, 2, 2, 1, 1],
+  cmd: [[0,2,0,4,0,0],[8,0,0,7,0,0],[0,0,0,9,0,0],[0,0,0,0,0,0],[6,0,3,0,0,0],[0,0,0,0,0,0]]
+};
+// Vidriera: cada jugador tiene su propia pieza central y su propio corte
+const FORMA = [
+  'M-190 212C-150 90-70 10 40 14C120 18 165 80 150 150C148 180 160 200 190 212Z',
+  'M-172 212L-156 108L-128 140L-108 34L-56 56L0 0L50 52L108 32L128 138L158 94L174 212Z',
+  'M-160 212C-175 110-90 30 0-6C90 30 175 110 160 212Z',
+  'M-136 150A136 136 0 1 1 136 150A136 136 0 1 1-136 150Z',
+  'M-152 212V90C-152 40-95 12-60 30C-50-8 50-8 60 30C95 12 152 40 152 90V212Z',
+  'M-158 150A150 150 0 1 1 142 150A150 150 0 1 1-158 150Z'
+];
+const LUNA = 'M-122 144A130 130 0 1 1 138 144A130 130 0 1 1-122 144Z';
+const CORTE = [
+  [172,197,214,238,262,291,318,342,368], [172,192,219,236,259,281,303,327,349,368], [172,205,232,258,283,309,336,368],
+  [172,187,200,213,226,239,252,265,278,291,304,317,330,343,356,368], [172,202,225,247,270,293,315,338,368], [172,194,228,250,276,297,331,352,368]
+];
+const TONO = [0.12, -0.08, 0.05, -0.16, 0.09, -0.04, 0.15, -0.12];
+const GRIETA = [
+  '',
+  'M128 52l-22-14l-9-24M128 52l30-20l14-32M128 52l34 14l60-6M128 52l12 34l-6 30l16 26M128 52l-30 8l-26-10',
+  'M-120 176l-26-24l-54-6M-120 176l-10-38l12-30l-10-32l8-40M-120 176l34-10l30 10l36-8l30 12M-120 176l-34 12l-50-8M-120 176l22 24l40 12'
+];
+const ASTILLA = ['', 'M128 52L106 38L98 60ZM128 52L158 32L162 66ZM140 86L134 116L124 84ZM172 0L158 32L188 60L222 60Z', 'M-120 176L-146 152L-130 138ZM-120 176L-86 166L-98 200ZM-118 108L-130 138L-146 152L-200 146ZM-154 188L-204 180L-160 210Z'];
+const ESQ = ['M-90 40l50-20l-10 60Z','M-30 30l60-26l6 52l-40 20Z','M40 40l60 6l-24 54Z','M-120 110l56-24l14 60l-50 20Z','M-40 96l64-10l-12 70l-44 4Z','M34 92l70 14l-30 60l-44-20Z','M-80 176l70-14l20 40h-84Z','M20 170l80-6l10 42h-80Z'];
+const mix = (a, b, t) => '#' + [1, 3, 5].map((k) => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - t) + parseInt(b.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const tono = (x, t) => mix(x, t < 0 ? '#0E1013' : '#ffffff', Math.abs(t));
+const EV = [
+  { p: 4, k: 'cmd', from: 1, d: 3 }, { k: 'turno', p: 2 }, { p: 5, k: 'ven', d: 2 }, { p: 3, k: 'rad', d: 2 }, { k: 'turno', p: 3 },
+  { p: 1, k: 'cmd', from: 3, d: 6 }, { k: 'turno', p: 4 }, { p: 4, k: 'vida', d: 4 }, { k: 'turno', p: 5 },
+  { p: 5, k: 'vida', d: -3 }, { k: 'turno', p: 0 }, { p: 2, k: 'vida', d: -2 }, { p: 0, k: 'vida', d: 2 }
+];
+const FRASE = 'Tengo Sangre exquisita y Vito en la mesa, y gano 1 vida. ¿Qué pasa?';
+
+class Component extends DCLogic {
+  state = {};
+  base() { return this.state.base || (this.props.inicio === 'final' ? FINAL : DEMO); }
+  evs() { return this.state.ev || (this.props.inicio === 'final' ? [] : EV); }
+  vista() { const v = this.state.vista || this.props.inicio || 'mesa'; return v === 'final' ? 'mesa' : v; }
+  quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  nom(i) { const x = (this.state.nom || [])[i]; return x ? x : 'Jugador ' + (i + 1); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.h); clearInterval(this.voz); }
+
+  calc() {
+    const b = this.base(), c = { vida: [...b.vida], ven: [...b.ven], rad: [...b.rad], tax: [...b.tax], cmd: b.cmd.map((r) => [...r]), ronda: b.ronda, act: b.act, reg: [] };
+    this.evs().forEach((e) => {
+      const r = { e, ronda: c.ronda };
+      if (e.k === 'turno') { if (e.p <= c.act) c.ronda++; c.act = e.p; r.ronda = c.ronda; }
+      if (e.k === 'vida' || e.k === 'cmd') { r.de = c.vida[e.p]; c.vida[e.p] += e.k === 'cmd' ? -e.d : e.d; r.a = c.vida[e.p]; }
+      if (e.k === 'cmd') c.cmd[e.p][e.from] += e.d;
+      if (e.k === 'ven') { r.de = c.ven[e.p]; c.ven[e.p] += e.d; r.a = c.ven[e.p]; }
+      if (e.k === 'rad') { r.de = c.rad[e.p]; c.rad[e.p] += e.d; r.a = c.rad[e.p]; }
+      if (e.k === 'tax') { r.de = '+' + c.tax[e.p] * 2; c.tax[e.p] += e.d; r.a = '+' + c.tax[e.p] * 2; }
+      c.reg.push(r);
+    });
+    c.fuera = c.vida.map((v, i) => (v <= 0 ? 'sin vidas' : c.ven[i] >= 10 ? 'por veneno' : FMT[b.fmt].cmd && c.cmd[i].some((x) => x >= 21) ? 'por comandante' : ''));
+    const ini = b.ini || FMT[b.fmt].v(b.n);
+    c.grieta = c.vida.map((v) => (v <= ini * 0.15 ? 2 : v <= ini * 0.3 ? 1 : 0));
+    return c;
+  }
+
+  add(p, k, d, from) {
+    const c = this.calc();
+    const v = k === 'ven' ? c.ven[p] : k === 'rad' ? c.rad[p] : k === 'tax' ? c.tax[p] : k === 'cmd' ? c.cmd[p][from] : null;
+    if (v !== null && v + d < 0) return;
+    const ev = [...this.evs()], u = ev[ev.length - 1], now = Date.now();
+    if (u && u.at && now - u.at < 2500 && u.p === p && u.k === k && u.from === from) {
+      ev.pop();
+      if (u.d + d) ev.push({ ...u, d: u.d + d, at: now });
+    } else ev.push({ p, k, d, from, at: now });
+    this.setState({ ev });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.forceUpdate(), 2600);
+  }
+
+  porTurnos(reg) {
+    if (!reg.length) return [];
+    const b = this.base(), g = [[{ e: { k: 'turno', p: b.act }, ronda: b.ronda }]];
+    reg.forEach((r) => (r.e.k === 'turno' ? g.push([r]) : g[g.length - 1].push(r)));
+    if (g[0].length === 1) g.shift();
+    return g.reverse().flatMap(([t, ...x]) => [t, ...x.reverse()]);
+  }
+
+  toque(p, d) { if (this.largo) { this.largo = false; return; } this.add(p, 'vida', d); }
+  hold(p, d) { this.largo = false; clearTimeout(this.h); this.h = setTimeout(() => { this.largo = true; this.add(p, 'vida', d * 10); }, 550); }
+
+  geo(n, s) {
+    const W = 1280 * s, H = 368 * s, g = 4 * s, b = Math.ceil(n / 2), t = n - b, out = [];
+    for (let i = 0; i < n; i++) {
+      const abajo = i < b, m = abajo ? b : t, j = abajo ? b - 1 - i : i - b;
+      const ox = (q) => (m === 3 ? [0, 408, 872, 1280][q] * s : (W * q) / m);
+      const ix = (q) => (q === 0 ? 0 : q === m ? W : W / 2 + (ox(q) - W / 2) * 0.6);
+      const gl = j > 0 ? g : 0, gr = j < m - 1 ? g : 0;
+      const iL = ix(j) + gl, iR = ix(j + 1) - gr, oL = ox(j) + gl, oR = ox(j + 1) - gr;
+      const l = Math.min(iL, oL), r = Math.max(iR, oR);
+      const q = abajo ? [iL - l, iR - l, oR - l, oL - l] : [r - iR, r - iL, r - oL, r - oR];
+      const lb = (y) => q[0] + ((q[3] - q[0]) * y) / H, rb = (y) => q[1] + ((q[2] - q[1]) * y) / H;
+      out.push({ x: l, y: abajo ? 432 * s : 0, w: r - l, lb, rb, giro: abajo ? 'none' : 'rotate(180deg)', abajo,
+        clip: `polygon(${q[0]}px 0, ${q[1]}px 0, ${q[2]}px ${H}px, ${q[3]}px ${H}px)`, cx: (oL + oR + iL + iR) / 4 });
+    }
+    return out;
+  }
+
+  componentDidMount() { const c = this.calc(); this.foto = { ...c, v: this.vista(), b: this.base() }; }
+  // Todo el movimiento sale del cristal: se enciende, se agrieta, se rompe. Con «reducir movimiento», nada se mueve.
+  componentDidUpdate() {
+    const a = this.foto, c = this.calc(), v = this.vista(), b = this.base();
+    this.foto = { ...c, v, b };
+    if (!a || !this.el || this.quieto()) return;
+    const q = (s) => this.el.querySelector(s), LLEGA = 'cubic-bezier(0.16, 1, 0.3, 1)', SALE = 'cubic-bezier(0.55, 0, 1, 0.45)', CAMARA = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const an = (e, k, o) => (e && e.animate ? e.animate(k, o) : null);
+    const iris = q('[data-iris]'), chico = 'circle(80px at 640px 400px)', grande = 'circle(760px at 640px 400px)';
+    if (this.state.cierra && !this.cerrando) {
+      this.cerrando = true;
+      const fin = () => { this.cerrando = false; this.setState({ vista: 'mesa', iris: false, cierra: false, giro: false }); };
+      const x = an(iris, [{ clipPath: grande }, { clipPath: chico }], { duration: 280, easing: SALE, fill: 'forwards' });
+      if (x) x.onfinish = fin; else fin();
+      return;
+    }
+    if (a.v !== v) {
+      if (v === 'escucha' && this.state.iris) { const x = an(iris, [{ clipPath: chico }, { clipPath: grande }], { duration: 520, easing: CAMARA }); if (x) x.onfinish = () => this.setState({ iris: false }); }
+      if (v === 'veredicto') this.el.querySelectorAll('[data-paso]').forEach((e, i) => an(e, [{ opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 220, delay: 260 + i * 90, easing: 'ease-out', fill: 'backwards' }));
+      if (v === 'mesa' && a.b !== b) this.el.querySelectorAll('[data-velo]').forEach((e, i) => an(e, [{ opacity: 1 }, { opacity: i === c.act ? 0 : 0.3 }], { duration: 480, delay: 120 + i * 110, easing: CAMARA, fill: 'backwards' }));
+      return;
+    }
+    if (v !== 'mesa' || a.b !== b) return;
+    c.vida.forEach((x, i) => {
+      const d = x - a.vida[i];
+      if (d) an(q('[data-num="' + i + '"]'), [{ transform: 'translateY(' + (d > 0 ? 22 : -22) + 'px)', opacity: 0.35 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: LLEGA });
+      if (d > 0) { const e = q('[data-brillo="' + i + '"]'); if (e && e.getAnimations && !e.getAnimations().length) an(e, [{ transform: 'translateX(-420px)', opacity: 0 }, { opacity: 0.4, offset: 0.5 }, { transform: 'translateX(520px)', opacity: 0 }], { duration: 620, easing: CAMARA }); }
+      if (c.grieta[i] > a.grieta[i]) { const g = q('[data-grieta="' + i + '"]'); if (g) [...g.children].forEach((e) => an(e, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 420, easing: LLEGA })); }
+      if (c.fuera[i] && !a.fuera[i]) { const g = q('[data-esquirlas="' + i + '"]'); if (g) [...g.children].forEach((e, k) => an(e, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: 'translate(' + (k % 2 ? 26 : -30) + 'px, 260px) rotate(' + (k % 2 ? 70 : -55) + 'deg)', opacity: 0 }], { duration: 620, delay: k * 45, easing: SALE, fill: 'backwards' })); }
+    });
+  }
+
+  vidrio(i, caido, grieta) {
+    const base = caido ? '#4A4D54' : COL[i][0], claro = !caido && [2, 3, 4].includes(i), pt = (a, r) => { const z = (a * Math.PI) / 180; return Math.round(r * Math.cos(z)) + ' ' + Math.round(150 + r * Math.sin(z)); };
+    const facetas = [], A = CORTE[i];
+    for (let k = 0; k < A.length - 1; k++) {
+      const m = (A[k] + A[k + 1]) / 2, r = 214 + (k % 3) * 16, hueco = caido && k % 3 !== 0;
+      facetas.push({ d: 'M0 150L' + pt(A[k], 1600) + 'L' + pt(A[k + 1], 1600) + 'Z', c: hueco ? '#16181D' : tono(base, TONO[(k + 3) % 8]) });
+      facetas.push({ d: 'M0 150L' + pt(A[k], r) + 'L' + pt(m, r + 26) + 'L' + pt(A[k + 1], 214 + ((k + 1) % 3) * 16) + 'Z', c: caido && k % 2 ? '#16181D' : tono(base, TONO[k % 8]) });
+    }
+    return { facetas, forma: FORMA[i], formaC: tono(base, claro ? 0.16 : i === 5 ? 0.3 : -0.2), forma2: i === 5 ? LUNA : '', forma2C: tono(base, -0.3), repisa: tono(base, claro ? 0.22 : -0.38),
+      grieta: GRIETA.slice(0, grieta + 1).join(''), astilla: ASTILLA.slice(0, grieta + 1).join(''), esquirlas: ESQ.map((d, k) => ({ d, c: tono(COL[i][0], TONO[k]) })) };
+  }
+
+  petalos(n, tick) {
+    const b = Math.ceil(n / 2), t = n - b, r1 = 40, r2 = 75, p = (a, r) => (80 + r * Math.cos(a)).toFixed(1) + ' ' + (80 + r * Math.sin(a)).toFixed(1);
+    return Array.from({ length: n }, (_, i) => {
+      const paso = Math.PI / (i < b ? b : t), a0 = i < b ? i * paso : Math.PI + (i - b) * paso, a1 = a0 + paso;
+      return { d: 'M' + p(a0, r1) + 'L' + p(a0, r2) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p(a1, r2) + 'L' + p(a1, r1) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p(a0, r1) + 'Z', c: tick === undefined || tick % n === i ? COL[i][0] : mix(COL[i][0], '#0E1013', 0.62) };
+    });
+  }
+
+  escuchar() {
+    clearInterval(this.voz);
+    const w = FRASE.split(' '), quieto = this.quieto(), iris = !quieto && !!this.el && this.vista() === 'mesa';
+    this.setState({ vista: 'escucha', pal: quieto ? w.length : 0, giro: false, edit: null, iris });
+    if (quieto) return;
+    this.voz = setInterval(() => {
+      const k = (this.state.pal || 0) + 1;
+      if (k > w.length + 2) { clearInterval(this.voz); this.setState({ vista: 'confirma' }); } else this.setState({ pal: k });
+    }, 280);
+  }
+
+  renderVals() {
+    const s = this.state, b = this.base(), c = this.calc(), n = b.n, F = FMT[b.fmt], vista = this.vista(), ed = s.edit;
+    const evs = this.evs(), u = evs[evs.length - 1], now = Date.now();
+    const tn = (x) => x + (Math.abs(x) === 1 ? ' vida' : ' vidas');
+    const sitios = this.geo(n, 1).map((g, i) => {
+      const yo = this.nom(i), v = c.vida[i], rec = u && u.at && now - u.at < 2500 && u.p === i && (u.k === 'vida' || u.k === 'cmd') ? (u.k === 'cmd' ? -u.d : u.d) : 0;
+      const L = g.lb(138), R = g.rb(138), mid = (L + R) / 2, cuerpo = Math.abs(v) > 99 ? 150 : 214, caido = !!c.fuera[i], vid = this.vidrio(i, caido, c.grieta[i]);
+      const f0 = Math.max(g.lb(226), g.lb(352)) + 11, f1 = Math.min(g.rb(226), g.rb(352)) - 11;
+      const fw = Math.min(f1 - f0, n > 4 ? 362 : 440), fx = (f0 + f1 - fw) / 2;
+      const abrir = (k, from) => () => this.setState({ edit: { p: i, k, from } });
+      const editando = !!ed && ed.p === i;
+      return { ...g, ...vid, i, vb: -mid + ' 0 ' + g.w + ' 368', color: caido ? '#16181D' : COL[i][0], tinta: caido ? '#D6D2C8' : COL[i][1], nombre: yo, com: b.conCom && F.cmd ? COM[i] : '',
+        velo: caido ? 0.35 : c.act === i ? 0 : 0.3, veloC: caido ? '#0E1013' : mix(COL[i][0], '#1A1408', 0.55), caido, causa: c.fuera[i], numo: caido ? 0.55 : 1,
+        vida: v, cuerpo, numy: 130 - 0.372 * cuerpo, aviso: !caido && rec ? (rec > 0 ? '+' : '−') + Math.abs(rec) : '',
+        mid, resto: g.w - mid, gi: Math.max(L + 10, mid - 290), gd: Math.max(g.w - R + 10, g.w - mid - 290), numx: mid - 130, fx, fw,
+        activo: c.act === i && !caido, editando, verFichas: !editando,
+        ven: c.ven[i], rad: c.rad[i], tax: '+' + c.tax[i] * 2, venO: c.ven[i] ? 1 : 0.6, radO: c.rad[i] ? 1 : 0.6, taxO: c.tax[i] ? 1 : 0.6, wr: n > 5 ? 40 : Math.max(50, Math.floor((175 - 3 * (n - 2)) / (n - 1))), wc: n > 4 ? 46 : 58,
+        radF: c.act === i && c.rad[i] && !caido ? '#F2CB1D' : '#0E1013', radT: c.act === i && c.rad[i] && !caido ? '#0E1013' : '#F0EBDF', causaIco: ICO[c.fuera[i] === 'por veneno' ? 'ven' : c.fuera[i] === 'por comandante' ? 'cmd' : 'rota'], ariaCausa: 'Eliminado ' + c.fuera[i], ariaRad: 'Radiación de ' + yo + ': ' + c.rad[i], abrirRad: abrir('rad'),
+        ariaMenos: 'Restar 1 vida a ' + yo, ariaMas: 'Sumar 1 vida a ' + yo, ariaVen: 'Veneno de ' + yo + ': ' + c.ven[i], ariaTax: 'Impuesto de comandante de ' + yo + ': ' + c.tax[i] * 2,
+        menos: () => this.toque(i, -1), mas: () => this.toque(i, 1), menosHold: () => this.hold(i, -1), masHold: () => this.hold(i, 1),
+        abrirVen: abrir('ven'), abrirTax: abrir('tax'),
+        rivales: Array.from({ length: n }, (_, k) => k).filter((k) => k !== i).map((k) => ({ n: c.cmd[i][k], color: COL[k][0], tinta: COL[k][1], abrir: abrir('cmd', k), aria: 'Daño de comandante de ' + this.nom(k) + ' a ' + yo + ': ' + c.cmd[i][k] })) };
+    });
+    const nf = s.nf || b.fmt, nn = s.nn || n, vi = s.vi || FMT[nf].v(nn);
+    const txt = ({ e }) => {
+      const q = this.nom(e.p), a = Math.abs(e.d);
+      if (e.k === 'vida') return q + (e.d > 0 ? ' gana ' : ' pierde ') + tn(a);
+      if (e.k === 'cmd') return e.d > 0 ? q + ' recibe ' + a + ' del comandante de ' + this.nom(e.from) : 'Corrección: ' + a + ' menos de daño de comandante a ' + q;
+      if (e.k === 'ven') return q + (e.d > 0 ? ' recibe ' : ' pierde ') + a + ' de veneno';
+      if (e.k === 'rad') return q + (e.d > 0 ? ' recibe ' : ' quita ') + a + ' de radiación';
+      return e.d > 0 ? q + ' vuelve a lanzar su comandante' : 'Corrección del impuesto de ' + q;
+    };
+    const voz = vista === 'escucha';
+    const edv = ed ? (ed.k === 'ven' ? c.ven[ed.p] : ed.k === 'rad' ? c.rad[ed.p] : ed.k === 'tax' ? '+' + c.tax[ed.p] * 2 : c.cmd[ed.p][ed.from]) : '';
+    return {
+      enMesa: vista === 'mesa' || !!s.iris, raiz: (el) => { if (el) this.el = el; }, enNueva: vista === 'nueva', enHistorial: vista === 'historial', enArbitro: ['escucha', 'confirma', 'veredicto'].includes(vista),
+      esVeredicto: vista === 'veredicto', esVoz: vista === 'escucha' || vista === 'confirma', hayCartas: !voz,
+      sitios, conCmd: !!F.cmd, conTax: !!F.tax, conRad: !!F.rad, formato: F.t, ronda: c.ronda, turnoDe: this.nom(c.act),
+      petalos: this.petalos(n, c.act), cenefa: Array.from({ length: 10 }, (_, k) => { const y = k * 80, x = (z) => 70 - (70 * z) / 800; return { d: 'M' + x(y) + ' ' + y + 'h26L' + (x(y + 80) + 26) + ' ' + (y + 80) + 'h-26Z', c: COL[k % n][0] }; }), petalosVoz: this.petalos(n, voz ? s.pal || 0 : undefined),
+      suelta: () => clearTimeout(this.h),
+      edTexto: ed ? (ed.k === 'cmd' ? 'De ' + this.nom(ed.from) : NOMBRE[ed.k]) : '', edIco: ICO[ed ? ed.k : 'ven'], ico: ICO,
+      leyenda: ['cmd', 'ven', 'rad', 'tax'].map((q) => ({ p: ICO[q], t: NOMBRE[q] })), hayRad: !!F.rad && c.rad[c.act] > 0, radAct: c.rad[c.act], edValor: edv,
+      edMenos: () => ed && this.add(ed.p, ed.k, -1, ed.from), edMas: () => ed && this.add(ed.p, ed.k, 1, ed.from), edCerrar: () => this.setState({ edit: null }),
+      deshacer: () => { if (evs.length) this.setState({ ev: evs.slice(0, -1) }); },
+      pasarTurno: () => { let k = c.act; for (let i = 0; i < n; i++) { k = (k + 1) % n; if (!c.fuera[k]) break; } this.setState({ ev: [...evs, { k: 'turno', p: k }], edit: null }); },
+      verHistorial: () => this.setState({ vista: 'historial', giro: false, edit: null }), verNueva: () => this.setState({ vista: 'nueva', edit: null }),
+      cerrar: () => { clearInterval(this.voz); if (!this.quieto() && this.el && ['escucha', 'confirma', 'veredicto'].includes(vista)) this.setState({ cierra: true, iris: true }); else this.setState({ vista: 'mesa', giro: false, iris: false }); }, girar: () => this.setState({ giro: !s.giro }), giroPanel: s.giro ? 'rotate(180deg)' : 'none',
+      preguntar: () => this.escuchar(),
+      dicho: voz ? FRASE.split(' ').slice(0, s.pal || 0).join(' ') : FRASE,
+      resumen: c.vida.slice(0, n).map((v, i) => ({ vida: v, color: COL[i][0], tinta: COL[i][1] })),
+      fondoArb: vista === 'veredicto' ? '#E0A526' : '#3F3749', tintaArb: vista === 'veredicto' ? '#1C1710' : '#F4F1E6',
+      vozTitulo: voz ? 'Te escucho' : '¿Te he entendido bien?',
+      vozTexto: voz ? 'Nombra las cartas que importan y cuenta qué ha pasado.' : 'Mira las cartas reconocidas. Si falta alguna, pulsa «Otra pregunta» y repítelo.',
+      vozBoton: voz ? 'He terminado' : 'Sí, dame el veredicto',
+      vozSeguir: () => { clearInterval(this.voz); this.setState({ vista: voz ? 'confirma' : 'veredicto' }); },
+      leer: () => { try { const m = new SpeechSynthesisUtterance('Es un bucle. Tus oponentes pierden la partida si nadie lo corta.'); m.lang = 'es-ES'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(m); } catch (e) {} },
+      registro: this.porTurnos(c.reg).map((r) => ({ turno: r.e.k === 'turno', cambia: r.e.k !== 'turno', ronda: r.ronda, quien: this.nom(r.e.p), texto: txt(r), cambio: r.de + ' → ' + r.a, ico: ICO[r.e.k] || [], color: COL[r.e.p][0] })), vacio: !c.reg.length,
+      matriz: Array.from({ length: n }, (_, i) => ({ num: i + 1, corto: (s.nom || [])[i] ? this.nom(i).slice(0, 9) : '', color: COL[i][0], tinta: COL[i][1],
+        celdas: Array.from({ length: n }, (_, k) => ({ n: i === k ? '' : c.cmd[i][k], color: c.cmd[i][k] >= 12 ? '#F2B938' : c.cmd[i][k] ? '#F0EBDF' : '#8C929E' })) })),
+      formatos: Object.keys(FMT).map((k) => ({ t: FMT[k].t, iconos: FMT[k].ic.map((q) => ({ p: ICO[q] })), aria: FMT[k].t + ': ' + FMT[k].ic.map((q) => NOMBRE[q].toLowerCase()).join(', '), v: k === nf ? vi : FMT[k].v(nn), on: k === nf, fondo: k === nf ? '#F0EBDF' : '#1F2329', tinta: k === nf ? '#0E1013' : '#F0EBDF', elegir: () => this.setState({ nf: k, vi: null }) })),
+      cuantos: [2, 3, 4, 5, 6].map((k) => ({ n: k, on: k === nn, fondo: k === nn ? '#F0EBDF' : '#1F2329', tinta: k === nn ? '#0E1013' : '#F0EBDF', elegir: () => this.setState({ nn: k, vi: null }) })),
+      vidaIni: vi, nNueva: nn, vidaMenos: () => this.setState({ vi: Math.max(5, vi - 5) }), vidaMas: () => this.setState({ vi: vi + 5 }),
+      mini: this.geo(nn, 0.5375).map((g, i) => ({ ...g, color: COL[i][0], tinta: COL[i][1], num: i + 1, nombre: (s.nom || [])[i] || '', lx: g.cx - 76, ly: g.y + (g.abajo ? 78 : 44), poner: (e) => { const nom = [...(s.nom || [])]; nom[i] = e.target.value; this.setState({ nom }); } })),
+      empezar: () => { const z = () => Array(nn).fill(0); this.setState({ vista: 'mesa', ev: [], edit: null, vi: null, base: { n: nn, fmt: nf, ini: vi, ronda: 1, act: 0, vida: Array(nn).fill(vi), ven: z(), rad: z(), tax: z(), cmd: Array.from({ length: nn }, z) } }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
