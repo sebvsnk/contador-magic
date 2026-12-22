@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.mesa.Mesa
 import com.mesamagic.contador.mesa.Nueva
+import com.mesamagic.contador.mesa.Registro
 import kotlinx.coroutines.Dispatchers
 import kotlin.random.Random
 
@@ -78,6 +79,7 @@ fun App(vm: MesaViewModel) {
         val partida = ui.partida
         when {
             partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm)
+            ui.pantalla == Pantalla.HISTORIAL -> Registro(partida, vm)
             else -> Mesa(partida, ui, vm)
         }
     }
