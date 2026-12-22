@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,8 +43,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +56,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.mesamagic.contador.Borrador
@@ -77,7 +82,7 @@ import com.mesamagic.contador.juego.tieneComandante
 import com.mesamagic.contador.juego.vidasIniciales
 import kotlin.math.roundToInt
 
-private const val FONDO_OPCION = 0xFF1F2329
+const val FONDO_OPCION = 0xFF1F2329
 private const val TINTA_DORADO = 0xFF1C1710
 
 /** La mesa en pequeño: 688 de ancho en vez de 1280. */
@@ -86,13 +91,22 @@ private const val ANCHO_CAMPO = 152
 private const val MAX_NOMBRE = 16
 private const val MAX_COMANDANTE = 32
 
+/** Tapa la columna izquierda sin llegar a la mesa pequeña. */
+private const val ANCHO_CANDIDATOS = 516
+
 @Composable
-fun Nueva(ui: Ui, vm: MesaViewModel) {
+fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
     val b = ui.borrador
     var marco by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var contenido by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var pieEnfocado by remember { mutableStateOf<Float?>(null) }
     val teclado = WindowInsets.ime
+    val foco = LocalFocusManager.current
+
+    /** Hasta dónde se ve, contando desde arriba del lienzo: el teclado tapa el resto. */
+    fun Density.aLaVista(m: LayoutCoordinates): Float =
+        m.findRootCoordinates().size.height - teclado.getBottom(this) - m.positionInRoot().y
+
     Box(Modifier.fillMaxSize().onGloballyPositioned { marco = it }) {
         Row(
             Modifier
@@ -100,10 +114,9 @@ fun Nueva(ui: Ui, vm: MesaViewModel) {
                 .offset {
                     // Con el teclado abierto, sube lo justo para que se vea el campo en el que se escribe.
                     val m = marco?.takeIf { it.isAttached }
-                    val tapado = teclado.getBottom(this)
                     val pie = pieEnfocado
-                    val sube = if (m == null || pie == null || tapado == 0) 0f
-                    else pie + 12.dp.toPx() - (m.findRootCoordinates().size.height - tapado - m.positionInRoot().y)
+                    val sube = if (m == null || pie == null || teclado.getBottom(this) == 0) 0f
+                    else pie + 12.dp.toPx() - aLaVista(m)
                     IntOffset(0, -sube.coerceAtLeast(0f).roundToInt())
                 }
                 .onGloballyPositioned { contenido = it }
@@ -120,7 +133,10 @@ fun Nueva(ui: Ui, vm: MesaViewModel) {
                 }
                 Leyenda()
                 Spacer(Modifier.weight(1f))
-                VidasIniciales(b.vidas) { vm.editar(b.copy(vidas = b.vidas + it)) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VidasIniciales(b.vidas) { vm.editar(b.copy(vidas = b.vidas + it)) }
+                    if (b.formato.tieneComandante) ConIlustraciones(ui.ilustraciones, vm::ponerIlustraciones)
+                }
             }
             Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(20.dp)) {
                 Cuantos(b.n) { vm.editar(b.copy(n = it)) }
@@ -152,6 +168,23 @@ fun Nueva(ui: Ui, vm: MesaViewModel) {
                     )
                 }
             }
+        }
+        ui.busqueda?.let { busqueda ->
+            Candidatos(
+                busqueda,
+                b.jugadores[busqueda.jugador].nombre.trim().ifEmpty { "Jugador ${busqueda.jugador + 1}" },
+                galeria,
+                { vm.elegir(busqueda.jugador, it); foco.clearFocus() },
+                // Sin soltar el campo, volver a tocarlo no enseñaría otra vez la lista.
+                { vm.dejarDeBuscar(); foco.clearFocus() },
+                // No sube con el resto: ocupa lo que deja libre el teclado.
+                Modifier.layout { medible, limites ->
+                    val m = marco?.takeIf { it.isAttached }
+                    val alto = (if (m == null) limites.maxHeight else aLaVista(m).roundToInt()).coerceIn(0, limites.maxHeight)
+                    val hecho = medible.measure(Constraints.fixed(ANCHO_CANDIDATOS.dp.roundToPx(), alto))
+                    layout(hecho.width, hecho.height) { hecho.place(0, 0) }
+                },
+            )
         }
         if (ui.confirmar) Confirmar(ui.hayAnterior, vm)
     }
@@ -208,18 +241,31 @@ private fun VidasIniciales(vidas: Int, alCambiar: (Int) -> Unit) =
 private fun Cuantos(n: Int, alElegir: (Int) -> Unit) =
     Row(Modifier.fillMaxWidth().height(56.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Linea("Jugadores", letra(20, FontWeight.Bold), Modifier.weight(1f))
-        for (k in 2..MAX_JUGADORES) {
-            Box(
-                Modifier
-                    .size(64.dp, 56.dp)
-                    .clip(Esquina)
-                    .background(Color(if (k == n) CREMA else FONDO_OPCION))
-                    .clickable(role = Role.RadioButton) { alElegir(k) }
-                    .semantics { selected = k == n; contentDescription = "$k jugadores" },
-                contentAlignment = Alignment.Center,
-            ) { Linea("$k", cifra(34, 34, if (k == n) PLOMO else CREMA)) }
+        for (k in 2..MAX_JUGADORES) Casilla("$k jugadores", k == n, { alElegir(k) }) { tinta -> Linea("$k", cifra(34, 34, tinta)) }
+    }
+
+@Composable
+private fun ConIlustraciones(si: Boolean, alCambiar: (Boolean) -> Unit) =
+    Row(Modifier.fillMaxWidth().height(48.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Linea("Ilustraciones", letra(20, FontWeight.Bold), Modifier.weight(1f))
+        for (opcion in listOf(true, false)) {
+            Casilla(if (opcion) "Con ilustraciones" else "Sin ilustraciones", opcion == si, { alCambiar(opcion) }) { tinta ->
+                Linea(if (opcion) "Sí" else "No", letra(20, FontWeight.ExtraBold, tinta))
+            }
         }
     }
+
+/** Una opción de una fila en la que solo se puede elegir una. */
+@Composable
+private fun Casilla(descripcion: String, elegida: Boolean, alElegir: () -> Unit, dentro: @Composable (tinta: Long) -> Unit) = Box(
+    Modifier
+        .size(64.dp, 56.dp)
+        .clip(Esquina)
+        .background(Color(if (elegida) CREMA else FONDO_OPCION))
+        .clickable(role = Role.RadioButton, onClick = alElegir)
+        .semantics { selected = elegida; contentDescription = descripcion },
+    contentAlignment = Alignment.Center,
+) { dentro(if (elegida) PLOMO else CREMA) }
 
 /** El cristal de cada sitio en pequeño. Tocarlo marca quién empieza. */
 @Composable
@@ -256,14 +302,18 @@ private fun Campos(s: Sitio, b: Borrador, vm: MesaViewModel, alEnfocar: (LayoutC
                 )
             }
         }
-        Campo("Nombre de $quien", "Nombre", b.jugadores[i].nombre, MAX_NOMBRE, alEnfocar) { texto ->
+        Campo("Nombre de $quien", "Nombre", b.jugadores[i].nombre, MAX_NOMBRE, { vm.dejarDeBuscar(); alEnfocar(it) }) { texto ->
             cambiar { it.copy(nombre = texto) }
         }
         if (b.formato.tieneComandante) {
             Spacer(Modifier.height(8.dp))
-            Campo("Comandante de $quien", "Comandante", b.jugadores[i].comandante, MAX_COMANDANTE, alEnfocar) { texto ->
-                cambiar { it.copy(comandante = texto) }
-            }
+            val suyo = b.jugadores[i]
+            Campo(
+                "Comandante de $quien", "Comandante", suyo.comandante, MAX_COMANDANTE,
+                { vm.buscarComandante(i); alEnfocar(it) },
+                elegido = suyo.comandante.takeIf { suyo.arte != null },
+                accion = ImeAction.Done,
+            ) { vm.escribirComandante(i, it) }
         }
     }
 }
@@ -275,9 +325,17 @@ private fun Campo(
     inicial: String,
     maximo: Int,
     alEnfocar: (LayoutCoordinates?) -> Unit,
+    elegido: String? = null,
+    accion: ImeAction = ImeAction.Next,
     alCambiar: (String) -> Unit,
 ) {
     val campo = rememberTextFieldState(inicial)
+    // Solo al elegir una carta. Copiar siempre lo que hay fuera borraría letras al escribir deprisa.
+    LaunchedEffect(elegido) {
+        if (elegido != null && !campo.text.trim().contentEquals(elegido.trim(), ignoreCase = true)) {
+            campo.setTextAndPlaceCursorAtEnd(elegido)
+        }
+    }
     var sitio by remember { mutableStateOf<LayoutCoordinates?>(null) }
     LaunchedEffect(campo) { snapshotFlow { campo.text.toString() }.collect { alCambiar(it) } }
     BasicTextField(
@@ -290,7 +348,7 @@ private fun Campo(
             .semantics { contentDescription = descripcion },
         inputTransformation = InputTransformation { if (length > maximo) replace(maximo, length, "") },
         textStyle = letra(19, FontWeight.Bold, PLOMO),
-        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = accion),
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(Color(PLOMO)),
         decorator = { dentro ->

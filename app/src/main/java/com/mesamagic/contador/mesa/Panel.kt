@@ -6,13 +6,18 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,26 +33,35 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.mesamagic.contador.dibujo.ALTO_CRISTAL
 import com.mesamagic.contador.dibujo.ALTO_PANEL
 import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.CREMA
@@ -55,19 +69,23 @@ import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.Vidrio
 import com.mesamagic.contador.dibujo.camino
+import com.mesamagic.contador.dibujo.encuadre
 import com.mesamagic.contador.dibujo.mezcla
 import com.mesamagic.contador.dibujo.vidrio
 import com.mesamagic.contador.juego.EstadoJugador
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/** Alto de la zona que suma y resta; debajo van los contadores y el nombre. */
-private const val ALTO_TOQUE = 212
 private const val TINTA_CAIDO = 0xFFD6D2C8
 private const val FONDO_CAIDO = 0xFF16181D
 private const val LADO_SIGNO = 52
 private const val ESQUIRLA_MS = 620
 private const val ENTRE_ESQUIRLAS_MS = 45
+private const val LLEGADA_MS = 500
+
+/** Sobre una ilustración, los números se leen por el borde: la mitad queda por fuera de la letra. */
+private const val BORDE_VIDA = 14
+private const val BORDE_AVISO = 7
 
 /** El contorno inclinado. Recorta también los toques, así cada uno va al panel que se ve bajo el dedo. */
 fun contorno(s: Sitio) = GenericShape { tamano, _ ->
@@ -90,7 +108,8 @@ fun signo(n: Int): String = if (n < 0) "−${abs(n)}" else "$n"
 
 /**
  * El sitio de un jugador, girado hacia él. [pie] es lo que va bajo la repisa: contadores y nombre.
- * Con [enciende], el cristal aparece a oscuras y se ilumina al llegarle la vez.
+ * Con [enciende], el cristal aparece a oscuras y se ilumina al llegarle la vez. [cuadro] sustituye al cristal
+ * mientras el jugador siga en pie.
  */
 @Composable
 fun Panel(
@@ -100,11 +119,13 @@ fun Panel(
     nombre: String,
     aviso: Int?,
     enciende: Boolean,
+    cuadro: Cuadro?,
     alTocar: (Int) -> Unit,
     pie: @Composable BoxScope.(tinta: Long) -> Unit,
 ) {
     val caido = jugador.causa != null
     val (fondo, tinta) = if (caido) FONDO_CAIDO to TINTA_CAIDO else COLORES[sitio.jugador]
+    val arte = cuadro.takeIf { !caido }
     val vida = signo(jugador.vida)
     val vidrio = remember(sitio.jugador, caido, jugador.grieta) { vidrio(sitio.jugador, caido, jugador.grieta) }
     val cambioVida = paso(jugador.vida)
@@ -114,6 +135,8 @@ fun Panel(
     val signoIzq = maxOf(sitio.izquierda(138f) + 10, medio - 290)
     val signoDer = minOf(sitio.derecha(138f) - 10, medio + 290) - LADO_SIGNO
     val cuerpo = cuerpo(vida, hueco = 2 * minOf(medio - signoIzq - LADO_SIGNO, signoDer - medio))
+        .let { if (arte == null) it else (it * 0.8f).toInt() }
+    val tintaNumero = if (arte == null) tinta else CREMA
     Box(
         Modifier
             .offset(sitio.x.dp, sitio.y.dp)
@@ -123,12 +146,13 @@ fun Panel(
             .background(Color(fondo))
             .semantics { isTraversalGroup = true; contentDescription = nombre },
     ) {
-        Cristal(sitio, vidrio, caido, jugador.grieta, velo)
+        Cristal(sitio, vidrio, caido, jugador.grieta, velo, arte)
         Destello(sitio, cambioVida)
         Estallido(sitio, vidrio, caido)
+        if (arte != null) Credito(sitio, arte.artista)
         Box(
             Modifier
-                .offset((medio - 130).dp, (130 - 0.372f * cuerpo).dp)
+                .offset((medio - 130).dp, (130 - 0.372f * cuerpo + if (arte == null) 0 else 8).dp)
                 .size(260.dp, 144.dp)
                 .graphicsLayer {
                     val falta = 1 - numero.value
@@ -137,27 +161,62 @@ fun Panel(
                 },
             contentAlignment = Alignment.Center,
         ) {
+            val estilo = cifra(cuerpo, 144, tintaNumero)
+            if (arte != null) Borde(vida, estilo, BORDE_VIDA)
             BasicText(
                 vida,
                 Modifier.wrapContentSize(unbounded = true).testTag("vida${sitio.jugador + 1}"),
-                cifra(cuerpo, 144, tinta),
+                estilo,
                 overflow = TextOverflow.Visible,
                 softWrap = false,
             )
         }
         if (aviso != null && !caido) {
-            BasicText(
-                if (aviso > 0) "+$aviso" else signo(aviso),
-                Modifier
-                    .offset((medio - 130).dp, 47.dp)
-                    .size(260.dp, 26.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                letra(26, FontWeight.ExtraBold, tinta, 26, alinear = TextAlign.Center),
-            )
+            val texto = if (aviso > 0) "+$aviso" else signo(aviso)
+            val estilo = letra(26, FontWeight.ExtraBold, tintaNumero, 26, alinear = TextAlign.Center)
+            Box(Modifier.offset((medio - 130).dp, 47.dp).size(260.dp, 26.dp), Alignment.Center) {
+                if (arte != null) Borde(texto, estilo, BORDE_AVISO)
+                BasicText(texto, Modifier.fillMaxSize().semantics { liveRegion = LiveRegionMode.Polite }, estilo)
+            }
         }
         Mitad(0f, medio, signoIzq, "Restar 1 vida a $nombre", { alTocar(-1) }, { alTocar(-10) }, "menos${sitio.jugador + 1}", suma = false)
         Mitad(medio, sitio.ancho, signoDer, "Sumar 1 vida a $nombre", { alTocar(1) }, { alTocar(10) }, "mas${sitio.jugador + 1}", suma = true)
         pie(tinta)
+    }
+}
+
+/** El contorno oscuro de un texto, para dibujar debajo de él. No se lee en voz alta: ya se lee el de encima. */
+@Composable
+private fun Borde(texto: String, estilo: TextStyle, ancho: Int) = BasicText(
+    texto,
+    Modifier.wrapContentSize(unbounded = true).clearAndSetSemantics {},
+    estilo.copy(
+        color = Color(PLOMO),
+        drawStyle = Stroke(with(LocalDensity.current) { ancho.dp.toPx() }, join = StrokeJoin.Round),
+    ),
+    overflow = TextOverflow.Visible,
+    softWrap = false,
+)
+
+private val PINCEL = camino("M15 1L7 8.5L9 10.5ZM6 9.5C3.5 9.5 4 13 1 14.5C5 15.5 8.5 14.5 8 11.5Z")
+
+/** Quién pintó la ilustración: Scryfall pide nombrarlo. */
+@Composable
+private fun Credito(sitio: Sitio, artista: String) {
+    val x = maxOf(sitio.izquierda(188f), sitio.izquierda(208f)) + 7
+    Row(
+        Modifier
+            .offset(x.dp, 188.dp)
+            .widthIn(max = (sitio.medio - x).dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(Color(PLOMO))
+            .padding(horizontal = 5.dp)
+            .clearAndSetSemantics { contentDescription = "Ilustración de $artista" },
+        Arrangement.spacedBy(4.dp),
+        Alignment.CenterVertically,
+    ) {
+        Canvas(Modifier.size(11.dp)) { enUnidades { scale(11 / 16f, Offset.Zero) { drawPath(PINCEL, Color(CREMA)) } } }
+        Linea(artista, letra(13, linea = 18))
     }
 }
 
@@ -175,7 +234,7 @@ private fun Mitad(
     Box(
         Modifier
             .offset(desde.dp, 0.dp)
-            .size((hasta - desde).dp, ALTO_TOQUE.dp)
+            .size((hasta - desde).dp, ALTO_CRISTAL.dp)
             .tocarOMantener(descripcion, alTocar, alMantener),
     ) {
         Canvas(
@@ -208,25 +267,48 @@ private fun velo(destino: Float, enciende: Boolean, turno: Int): State<Float> {
     return velo.asState()
 }
 
-/** La vidriera: facetas, silueta, repisa, velo de quien no tiene el turno y grietas. */
+/** La vidriera, o la ilustración en su lugar; encima, la repisa, el velo de quien no tiene el turno y las grietas. */
 @Composable
-private fun Cristal(sitio: Sitio, v: Vidrio, caido: Boolean, grieta: Int, velo: State<Float>) {
-    val oscuro = if (caido) PLOMO else mezcla(COLORES[sitio.jugador].first, 0xFF1A1408, 0.55)
+private fun Cristal(sitio: Sitio, v: Vidrio, caido: Boolean, grieta: Int, velo: State<Float>, arte: Cuadro?) {
+    val oscuro = Color(if (caido) PLOMO else mezcla(COLORES[sitio.jugador].first, 0xFF1A1408, 0.55))
+    val llega = avance(paso(arte), LLEGADA_MS, SUAVE) { it.ahora != null }
     val roto = remember(v) { camino(v.grieta) }
     val largo = remember(roto) { rayaMasLarga(roto) }
     val astillas = remember(v) { camino(v.astilla) }
     val crece = avance(paso(grieta), 420, LLEGA) { it.ahora > it.antes }
-    Canvas(Modifier.fillMaxSize()) { enPanel(sitio) { facetas(v) } }
+    Canvas(Modifier.fillMaxSize()) {
+        enPanel(sitio) {
+            facetas(v)
+            if (arte != null) ilustracion(sitio, arte.imagen, llega.value)
+            repisa(v)
+        }
+    }
     Canvas(Modifier.fillMaxSize()) {
         // Cada raya sale del golpe hacia fuera: un guion tan largo como la mayor, que va entrando.
         val guion = crece.value.takeIf { it < 1f && largo > 0f }
             ?.let { PathEffect.dashPathEffect(floatArrayOf(largo, largo), largo * (1 - it)) }
         enPanel(sitio) {
-            drawRect(Color(oscuro), Offset(-900f, 0f), Size(1800f, ALTO_PANEL), velo.value)
+            // El velo lleva el color del jugador, que teñiría la ilustración: sobre ella es solo oscuro.
+            val arriba = if (arte == null) oscuro else lerp(oscuro, Color(PLOMO), llega.value)
+            drawRect(arriba, Offset(-900f, 0f), Size(1800f, ALTO_CRISTAL), velo.value)
+            drawRect(oscuro, Offset(-900f, ALTO_CRISTAL), Size(1800f, ALTO_PANEL - ALTO_CRISTAL), velo.value)
             drawPath(astillas, Color.White, 0.26f)
             drawPath(astillas, Color.White, 0.45f, Stroke(1f))
             drawPath(roto, Color(PLOMO), 0.6f, Stroke(5f, join = StrokeJoin.Bevel, pathEffect = guion))
             drawPath(roto, Color.White, 0.9f, Stroke(1.8f, join = StrokeJoin.Bevel, pathEffect = guion))
+        }
+    }
+}
+
+/** Agrandada por igual a lo ancho y a lo alto: Scryfall pide no deformarlas. */
+private fun DrawScope.ilustracion(sitio: Sitio, imagen: ImageBitmap, alfa: Float) {
+    val e = encuadre(sitio, imagen.width, imagen.height)
+    val tamano = IntSize(imagen.width, imagen.height)
+    clipRect(-900f, 0f, 900f, ALTO_CRISTAL) {
+        translate(e.x, e.y) {
+            scale(e.ancho / imagen.width, Offset.Zero) {
+                drawImage(imagen, srcSize = tamano, dstSize = tamano, alpha = alfa, filterQuality = FilterQuality.High)
+            }
         }
     }
 }
@@ -288,9 +370,10 @@ private fun Estallido(sitio: Sitio, v: Vidrio, caido: Boolean) {
 private fun DrawScope.enPanel(sitio: Sitio, que: DrawScope.() -> Unit) =
     enUnidades { translate(sitio.medio, 0f, que) }
 
+private val BRILLO = Color.White.copy(alpha = 0.28f)
+
 private fun DrawScope.facetas(v: Vidrio) {
     val plomo = Color(PLOMO)
-    val brillo = Color.White.copy(alpha = 0.28f)
     for (f in v.facetas) {
         drawPath(f.camino, Color(f.color))
         drawPath(f.camino, plomo, style = Stroke(4f, join = StrokeJoin.Round))
@@ -301,8 +384,11 @@ private fun DrawScope.facetas(v: Vidrio) {
         drawPath(it.camino, Color(it.color))
         drawPath(it.camino, plomo, style = Stroke(4f, join = StrokeJoin.Round))
     }
-    translate(0f, 4f) { drawPath(v.forma.camino, brillo, style = Stroke(1.5f)) }
-    drawRect(Color(v.repisa), Offset(-900f, 212f), Size(1800f, 170f))
-    drawRect(plomo, Offset(-900f, 212f), Size(1800f, 170f), style = Stroke(5f))
-    drawLine(brillo, Offset(-900f, 216.5f), Offset(900f, 216.5f), 1.5f)
+    translate(0f, 4f) { drawPath(v.forma.camino, BRILLO, style = Stroke(1.5f)) }
+}
+
+private fun DrawScope.repisa(v: Vidrio) {
+    drawRect(Color(v.repisa), Offset(-900f, ALTO_CRISTAL), Size(1800f, 170f))
+    drawRect(Color(PLOMO), Offset(-900f, ALTO_CRISTAL), Size(1800f, 170f), style = Stroke(5f))
+    drawLine(BRILLO, Offset(-900f, 216.5f), Offset(900f, 216.5f), 1.5f)
 }

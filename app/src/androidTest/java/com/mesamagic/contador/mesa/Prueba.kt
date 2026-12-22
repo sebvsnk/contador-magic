@@ -1,5 +1,7 @@
 package com.mesamagic.contador.mesa
 
+import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
@@ -15,6 +17,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.mesamagic.contador.ANCHO
 import com.mesamagic.contador.App
 import com.mesamagic.contador.MesaViewModel
+import com.mesamagic.contador.cartas.Ilustraciones
+import com.mesamagic.contador.cartas.RedFalsa
+import com.mesamagic.contador.cartas.Respuesta
+import com.mesamagic.contador.cartas.Scryfall
+import com.mesamagic.contador.cartas.arte
+import com.mesamagic.contador.cartas.carta
+import com.mesamagic.contador.cartas.pagina
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.juego.Formato
@@ -22,18 +31,47 @@ import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.vidasIniciales
 import kotlinx.coroutines.Dispatchers
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
 
 fun partida(n: Int = 6, f: Formato = Formato.COMMANDER, nombres: List<String> = emptyList()) =
     Partida(Config(f, f.vidasIniciales(n), List(n) { Jugador(nombres.getOrElse(it) { "" }) }, empieza = 0))
 
-/** Abre la app con [partida] ya guardada, o sin ninguna. */
-fun ComposeContentTestRule.mesa(partida: Partida?): MesaViewModel {
+/** Con las cartas inventadas 1, 2… como comandantes de los jugadores [quienes]. */
+fun Partida.conCartas(vararg quienes: Int) = copy(
+    config = config.copy(
+        jugadores = config.jugadores.mapIndexed { i, j ->
+            if (i in quienes) j.copy(comandante = "Carta ${i + 1}", arte = arte(i + 1)) else j
+        },
+    ),
+)
+
+fun jpeg(color: Int): ByteArray = ByteArrayOutputStream().also {
+    val imagen = Bitmap.createBitmap(626, 457, Bitmap.Config.ARGB_8888)
+    imagen.eraseColor(color)
+    imagen.compress(Bitmap.CompressFormat.JPEG, 95, it)
+}.toByteArray()
+
+const val MAGENTA = 0xFFFF00FF.toInt()
+
+/** Encuentra siempre dos cartas inventadas, con ilustraciones de un solo color. */
+fun redDePrueba() = RedFalsa { url ->
+    if ("/cards/search" in url) pagina(carta(1, "Ondra, Tide Caller"), carta(2, "Ondra, Last Light"), carta(3, "Ondra the Third"))
+    else Respuesta(200, jpeg(MAGENTA))
+}
+
+/** Abre la app con [partida] ya guardada, o sin ninguna. Nunca sale a internet. */
+fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()): MesaViewModel {
     val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
-    val almacen = Almacen(File(cache, "prueba-${System.nanoTime()}").apply { mkdirs() })
+    val carpeta = File(cache, "prueba-${System.nanoTime()}").apply { mkdirs() }
+    val almacen = Almacen(carpeta)
     if (partida != null) almacen.guardar(partida)
-    val vm = MesaViewModel(almacen, System::currentTimeMillis, Random(1), Dispatchers.IO.limitedParallelism(1))
+    val vm = MesaViewModel(
+        almacen, System::currentTimeMillis, Random(1), Dispatchers.IO.limitedParallelism(1),
+        Scryfall(red, Dispatchers.IO, SystemClock::elapsedRealtime),
+        Ilustraciones(File(carpeta, "elegidas"), File(carpeta, "vistas"), red, Dispatchers.IO),
+    )
     setContent { App(vm) }
     return vm
 }

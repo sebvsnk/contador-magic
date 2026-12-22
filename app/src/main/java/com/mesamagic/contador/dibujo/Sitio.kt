@@ -1,7 +1,7 @@
 package com.mesamagic.contador.dibujo
 
 const val ALTO_PANEL = 368f
-private const val ANCHO_MESA = 1280f
+const val ANCHO_MESA = 1280f
 private const val Y_ABAJO = 432f
 private const val HUECO = 4f
 

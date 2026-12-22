@@ -65,7 +65,7 @@ private const val MENSAJE_MS = 3000L
 
 /** Con [enciende], los cristales se iluminan uno a uno al aparecer. */
 @Composable
-fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, enciende: Boolean) {
+fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende: Boolean) {
     val estado = remember(partida) { partida.estado() }
     val sitios = remember(estado.jugadores.size) { sitios(estado.jugadores.size) }
     val avisos = avisos(partida, vm)
@@ -76,7 +76,8 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, enciende: Boolean) {
         val jugador = estado.jugadores[i]
         val nombre = partida.config.nombre(i)
         val activo = estado.turno == i && jugador.causa == null
-        Panel(sitio, jugador, activo, nombre, avisos[i], enciende, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
+        val cuadro = galeria.elegida(partida.config.jugadores[i].arte?.takeIf { ui.ilustraciones })
+        Panel(sitio, jugador, activo, nombre, avisos[i], enciende, cuadro, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
             val suyo = abiertos[i]
             val vigente = suyo?.takeIf { it.tieneSentido(i, estado) }
             // Se quita, no solo se esconde: si no, volvería a salir más adelante sin que nadie la pidiera.

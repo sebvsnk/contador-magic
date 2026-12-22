@@ -36,6 +36,7 @@ import com.mesamagic.contador.cartas.Internet
 import com.mesamagic.contador.cartas.Scryfall
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
+import com.mesamagic.contador.mesa.Galeria
 import com.mesamagic.contador.mesa.Mesa
 import com.mesamagic.contador.mesa.Nueva
 import com.mesamagic.contador.mesa.Registro
@@ -94,14 +95,15 @@ fun App(vm: MesaViewModel) {
         if (ui.confirmar) vm.cancelarEmpezar() else vm.ir(Pantalla.MESA)
     }
     val vista = remember { Vista(ui.partida?.config) }
+    val galeria = remember(vm) { Galeria(vm.ilustraciones) }
     Lienzo {
         val partida = ui.partida
         when {
-            partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm)
+            partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm, galeria)
             ui.pantalla == Pantalla.HISTORIAL -> Registro(partida, vm)
             else -> {
                 // Solo se enciende una partida recién puesta, no la que ya había al abrir la app ni al volver a la mesa.
-                Mesa(partida, ui, vm, enciende = remember(partida.config) { vista.config !== partida.config })
+                Mesa(partida, ui, vm, galeria, enciende = remember(partida.config) { vista.config !== partida.config })
                 SideEffect { vista.config = partida.config }
             }
         }
