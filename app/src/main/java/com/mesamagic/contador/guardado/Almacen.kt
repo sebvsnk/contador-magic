@@ -17,10 +17,15 @@ private const val VERSION = 1
 @Serializable
 private data class Sobre(val version: Int, val partida: Partida)
 
+/** Lo que se elige una vez y vale para todas las partidas. */
+@Serializable
+data class Ajustes(val ilustraciones: Boolean = true)
+
 /** La partida en curso y la anterior, cada una en su archivo. Debe usarse desde un solo hilo. */
 class Almacen(private val carpeta: File) {
     private val actual = File(carpeta, "partida.json")
     private val anterior = File(carpeta, "anterior.json")
+    private val ajustes = File(carpeta, "ajustes.json")
 
     /** Solo existe a mitad de un intercambio: la partida que va a pasar a ser la anterior. */
     private val cambio = File(carpeta, "cambio.json")
@@ -31,12 +36,23 @@ class Almacen(private val carpeta: File) {
         return leer(actual)
     }
 
-    fun guardar(p: Partida) = escribir(actual, p)
+    fun guardar(p: Partida) = escribir(actual, p.texto())
 
     /** La partida en curso pasa a ser la anterior. */
     fun archivar() {
         if (actual.exists()) mover(actual, anterior)
     }
+
+    /** Si faltan o no se entienden, los de fábrica. */
+    fun leerAjustes(): Ajustes = try {
+        Json.decodeFromString(ajustes.readText())
+    } catch (_: IOException) {
+        Ajustes()
+    } catch (_: IllegalArgumentException) {
+        Ajustes()
+    }
+
+    fun guardarAjustes(a: Ajustes) = escribir(ajustes, Json.encodeToString(a))
 
     fun hayAnterior(): Boolean = anterior.exists()
 
@@ -44,7 +60,7 @@ class Almacen(private val carpeta: File) {
     fun recuperarAnterior(): Partida? {
         val recuperada = leer(anterior) ?: return null
         val enCurso = leer(actual)
-        if (enCurso != null) escribir(cambio, enCurso)
+        if (enCurso != null) escribir(cambio, enCurso.texto())
         mover(anterior, actual)
         terminarCambio()
         return recuperada
@@ -78,11 +94,13 @@ class Almacen(private val carpeta: File) {
         }
     }
 
+    private fun Partida.texto() = Json.encodeToString(Sobre(VERSION, this))
+
     /** Se escribe aparte y se cambia de golpe: un corte de batería deja la versión vieja o la nueva entera. */
-    private fun escribir(archivo: File, p: Partida) {
+    private fun escribir(archivo: File, texto: String) {
         val temporal = File(carpeta, "${archivo.name}.tmp")
         FileOutputStream(temporal).use {
-            it.write(Json.encodeToString(Sobre(VERSION, p)).toByteArray())
+            it.write(texto.toByteArray())
             it.fd.sync()
         }
         mover(temporal, archivo)

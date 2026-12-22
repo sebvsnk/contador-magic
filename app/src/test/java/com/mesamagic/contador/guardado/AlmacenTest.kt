@@ -3,9 +3,12 @@ package com.mesamagic.contador.guardado
 import com.mesamagic.contador.juego.Contador.COMANDANTE
 import com.mesamagic.contador.juego.Contador.RADIACION
 import com.mesamagic.contador.juego.Contador.VIDA
+import com.mesamagic.contador.juego.Arte
+import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.deshacer
+import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.mesa
 import com.mesamagic.contador.juego.moler
@@ -29,6 +32,33 @@ class AlmacenTest {
             .moler(2, 40).marcar(3, Marca.SALE, 50).marcar(3, null, 60).deshacer(70)
         almacen.guardar(p)
         assertEquals(p, almacen.leer())
+    }
+
+    /** Tal como la escribía la versión sin ilustraciones. */
+    @Test fun lasPartidasDeLaVersionAnteriorSeLeen() {
+        archivo("partida.json").writeText(
+            """{"version":1,"partida":{"config":{"formato":"COMMANDER","vidas":40,"jugadores":[{"nombre":"Ana",""" +
+                """"comandante":"Ondra"},{}],"empieza":1},"cambios":[{"type":"ajuste","id":0,"hora":5,"jugador":0,""" +
+                """"contador":"VIDA","cantidad":-3}]}}""",
+        )
+        val p = almacen.leer()!!
+        assertEquals(listOf(Jugador("Ana", "Ondra"), Jugador()), p.config.jugadores)
+        assertEquals(37, p.estado().jugadores[0].vida)
+    }
+
+    @Test fun laCartaElegidaSeGuarda() {
+        val ana = Jugador("Ana", "Ondra", Arte("id", "https://imagenes.invalid/1.jpg", "Alguien"))
+        val p = mesa(2).run { copy(config = config.copy(jugadores = listOf(ana, Jugador()))) }
+        almacen.guardar(p)
+        assertEquals(p, almacen.leer())
+    }
+
+    @Test fun losAjustesSeRecuerdan() {
+        assertEquals(Ajustes(ilustraciones = true), almacen.leerAjustes())
+        almacen.guardarAjustes(Ajustes(ilustraciones = false))
+        assertEquals(Ajustes(ilustraciones = false), Almacen(carpeta.root).leerAjustes())
+        archivo("ajustes.json").writeText("{")
+        assertEquals("Dañado: los de fábrica", Ajustes(ilustraciones = true), almacen.leerAjustes())
     }
 
     @Test fun sinArchivoDevuelveNull() {

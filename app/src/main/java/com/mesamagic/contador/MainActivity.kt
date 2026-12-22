@@ -1,6 +1,7 @@
 package com.mesamagic.contador
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -30,12 +31,16 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.mesamagic.contador.cartas.Ilustraciones
+import com.mesamagic.contador.cartas.Internet
+import com.mesamagic.contador.cartas.Scryfall
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.mesa.Mesa
 import com.mesamagic.contador.mesa.Nueva
 import com.mesamagic.contador.mesa.Registro
 import kotlinx.coroutines.Dispatchers
+import java.io.File
 import kotlin.random.Random
 
 const val ANCHO = 1280
@@ -50,6 +55,13 @@ class MainActivity : ComponentActivity() {
                     System::currentTimeMillis,
                     Random.Default,
                     Dispatchers.IO.limitedParallelism(1),
+                    Scryfall(Internet, Dispatchers.IO, SystemClock::elapsedRealtime),
+                    Ilustraciones(
+                        elegidas = File(applicationContext.filesDir, "ilustraciones"),
+                        vistas = File(applicationContext.cacheDir, "miniaturas"),
+                        Internet,
+                        Dispatchers.IO,
+                    ),
                 )
             }
         }

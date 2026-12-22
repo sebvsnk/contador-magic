@@ -1,5 +1,13 @@
 package com.mesamagic.contador
 
+import com.mesamagic.contador.cartas.Candidato
+import com.mesamagic.contador.cartas.Ilustraciones
+import com.mesamagic.contador.cartas.PAGINA_DE_ACCESO
+import com.mesamagic.contador.cartas.RedFalsa
+import com.mesamagic.contador.cartas.Scryfall
+import com.mesamagic.contador.cartas.arte
+import com.mesamagic.contador.cartas.carta
+import com.mesamagic.contador.cartas.pagina
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Contador.RADIACION
 import com.mesamagic.contador.juego.Contador.VIDA
@@ -11,10 +19,13 @@ import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.mesa
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -27,8 +38,17 @@ class MesaViewModelTest {
     private val almacen by lazy { Almacen(carpeta.root) }
     private var ahora = 0L
 
-    private fun TestScope.vm(almacen: Almacen = this@MesaViewModelTest.almacen) =
-        MesaViewModel(almacen, { ahora }, Random(1), StandardTestDispatcher(testScheduler))
+    private val red = RedFalsa { pagina(carta(1, "Ondra, Tide Caller"), carta(2, "Ondra, Last Light")) }
+
+    private fun TestScope.vm(almacen: Almacen = this@MesaViewModelTest.almacen): MesaViewModel {
+        val hilo = StandardTestDispatcher(testScheduler)
+        return MesaViewModel(
+            almacen, { ahora }, Random(1), hilo, Scryfall(red, hilo) { currentTime },
+            Ilustraciones(File(carpeta.root, "elegidas"), File(carpeta.root, "vistas"), red, hilo),
+        )
+    }
+
+    private fun MesaViewModel.jugador(i: Int) = ui.value.borrador.jugadores[i]
 
     private val MesaViewModel.partida get() = ui.value.partida!!
 
@@ -177,5 +197,161 @@ class MesaViewModelTest {
         assertFalse(vm.ui.value.sinGuardar)
         assertEquals(vm.partida, almacen.leer())
         assertEquals(vieja, almacen.recuperarAnterior())
+    }
+
+    @Test fun escribirDeprisaHaceUnaSolaBusqueda() = runTest {
+        val vm = vm()
+        for (texto in listOf("ond", "ondr", "ondra")) {
+            vm.escribirComandante(1, texto)
+            advanceTimeBy(200)
+        }
+        assertEquals(Fase.BUSCANDO, vm.ui.value.busqueda!!.fase)
+        advanceUntilIdle()
+        assertEquals(1, red.pedidas.size)
+        assertTrue(red.pedidas[0], "q=ondra+is" in red.pedidas[0])
+        vm.ui.value.busqueda!!.run {
+            assertEquals(1 to Fase.HECHA, jugador to fase)
+            assertEquals(listOf("Ondra, Tide Caller", "Ondra, Last Light"), candidatos.map { it.nombre })
+        }
+        assertNull("Nunca se elige sola", vm.jugador(1).arte)
+    }
+
+    @Test fun conMenosDeTresLetrasNoSeBusca() = runTest {
+        val vm = vm()
+        for (texto in listOf("o", "on", "on --")) {
+            vm.escribirComandante(0, texto)
+            advanceUntilIdle()
+            assertNull(vm.ui.value.busqueda)
+        }
+        assertEquals(emptyList<String>(), red.pedidas)
+    }
+
+    @Test fun borrarMientrasSeBuscaNoDejaCandidatos() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        advanceTimeBy(351)
+        vm.escribirComandante(0, "")
+        advanceUntilIdle()
+        assertNull(vm.ui.value.busqueda)
+    }
+
+    @Test fun mientrasSeBuscaSiguenLosDeAntesPeroNoLosDeOtroJugador() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        advanceUntilIdle()
+        vm.escribirComandante(0, "ondra t")
+        assertEquals(Fase.BUSCANDO to 2, vm.ui.value.busqueda!!.run { fase to candidatos.size })
+        vm.escribirComandante(1, "ondra")
+        assertEquals(Fase.BUSCANDO to 0, vm.ui.value.busqueda!!.run { fase to candidatos.size })
+    }
+
+    @Test fun elegirPoneSuNombreYLlegaALaMesa() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        advanceUntilIdle()
+        vm.elegir(0, vm.ui.value.busqueda!!.candidatos[1])
+        assertNull(vm.ui.value.busqueda)
+        assertEquals(Jugador("", "Ondra, Last Light", arte(2)), vm.jugador(0))
+        vm.empezar()
+        advanceUntilIdle()
+        assertEquals(Jugador("", "Ondra, Last Light", arte(2)), almacen.leer()!!.config.jugadores[0])
+        assertEquals("Pasa a la siguiente", arte(2), vm().jugador(0).arte)
+    }
+
+    @Test fun cambiarElNombreQuitaLaIlustracionPeroUnEspacioNo() = runTest {
+        val vm = vm()
+        vm.elegir(0, Candidato("Ondra", arte(1)))
+        vm.escribirComandante(0, "Ondra ")
+        advanceUntilIdle()
+        assertEquals(arte(1), vm.jugador(0).arte)
+        assertNull("Ya está elegida", vm.ui.value.busqueda)
+        vm.escribirComandante(0, "Ondr")
+        advanceUntilIdle()
+        assertNull(vm.jugador(0).arte)
+        assertEquals(Fase.HECHA, vm.ui.value.busqueda!!.fase)
+    }
+
+    @Test fun volverAlCampoEnsenaOtraVezLosCandidatos() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        advanceUntilIdle()
+        vm.dejarDeBuscar()
+        assertNull(vm.ui.value.busqueda)
+        vm.buscarComandante(0)
+        advanceUntilIdle()
+        assertEquals(2, vm.ui.value.busqueda!!.candidatos.size)
+        vm.elegir(0, Candidato("Ondra", arte(1)))
+        vm.buscarComandante(0)
+        advanceUntilIdle()
+        assertNull("Ya está elegida", vm.ui.value.busqueda)
+    }
+
+    @Test fun sinConexionSeAvisaYSePuedeEmpezar() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        advanceUntilIdle()
+        red.cortada = true
+        vm.escribirComandante(0, "ondra t")
+        advanceUntilIdle()
+        assertEquals(Fase.SIN_RED to 0, vm.ui.value.busqueda!!.run { fase to candidatos.size })
+        red.cortada = false
+        red.responder = { PAGINA_DE_ACCESO }
+        vm.escribirComandante(0, "ondra ti")
+        advanceUntilIdle()
+        assertEquals(Fase.SIN_RED, vm.ui.value.busqueda!!.fase)
+        vm.empezar()
+        advanceUntilIdle()
+        assertEquals(Pantalla.MESA, vm.ui.value.pantalla)
+        assertNull(vm.ui.value.busqueda)
+        assertEquals(Jugador("", "ondra ti"), almacen.leer()!!.config.jugadores[0])
+    }
+
+    @Test fun empezarYGuardarNoEsperanALaBusqueda() = runTest {
+        val vm = vm()
+        vm.escribirComandante(0, "ondra")
+        vm.empezar()
+        assertEquals(Pantalla.MESA, vm.ui.value.pantalla)
+        testScheduler.runCurrent()
+        assertEquals("ondra", almacen.leer()!!.config.jugadores[0].comandante)
+        advanceUntilIdle()
+        assertNull(vm.ui.value.busqueda)
+        assertEquals("Ya no hace falta", emptyList<String>(), red.pedidas)
+    }
+
+    @Test fun sinIlustracionesNoSePideNadaYSeRecuerda() = runTest {
+        val vm = vm()
+        vm.elegir(1, Candidato("Ondra", arte(1)))
+        vm.escribirComandante(0, "ondra")
+        vm.ponerIlustraciones(false)
+        assertNull(vm.ui.value.busqueda)
+        vm.escribirComandante(0, "ondra t")
+        advanceUntilIdle()
+        assertNull(vm.ui.value.busqueda)
+        assertEquals(emptyList<String>(), red.pedidas)
+        assertFalse(vm.ui.value.ilustraciones)
+        assertFalse("También tras cerrar la app", vm().ui.value.ilustraciones)
+        assertEquals("La elegida no se pierde", arte(1), vm.jugador(1).arte)
+        vm.ponerIlustraciones(true)
+        advanceUntilIdle()
+        assertTrue(vm().ui.value.ilustraciones)
+    }
+
+    @Test fun enFormatosSinComandanteNoQuedaIlustracion() = runTest {
+        val vm = vm()
+        vm.elegir(0, Candidato("Ondra", arte(1)))
+        vm.escribirComandante(1, "ondra")
+        vm.editar(vm.ui.value.borrador.copy(formato = MODERN))
+        advanceUntilIdle()
+        assertNull(vm.ui.value.busqueda)
+        vm.empezar()
+        assertEquals(Jugador(), vm.partida.config.jugadores[0])
+    }
+
+    @Test fun quitarAlJugadorCierraSuBusqueda() = runTest {
+        val vm = vm()
+        vm.escribirComandante(3, "ondra")
+        advanceUntilIdle()
+        vm.editar(vm.ui.value.borrador.copy(n = 3))
+        assertNull(vm.ui.value.busqueda)
     }
 }

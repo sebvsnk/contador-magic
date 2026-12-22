@@ -1,6 +1,12 @@
 package com.mesamagic.contador
 
 import androidx.lifecycle.ViewModel
+import com.mesamagic.contador.cartas.Candidato
+import com.mesamagic.contador.cartas.Ilustraciones
+import com.mesamagic.contador.cartas.MIN_LETRAS
+import com.mesamagic.contador.cartas.Scryfall
+import com.mesamagic.contador.cartas.palabras
+import com.mesamagic.contador.guardado.Ajustes
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.juego.Contador
@@ -19,7 +25,9 @@ import com.mesamagic.contador.juego.vidasIniciales
 import com.mesamagic.contador.juego.vigentes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +38,9 @@ import kotlin.random.Random
 
 const val MAX_JUGADORES = 6
 const val PASO_VIDAS = 5
+
+/** Lo que se espera sin que nadie escriba antes de buscar. */
+private const val PAUSA_MS = 350L
 
 enum class Pantalla { MESA, NUEVA, HISTORIAL }
 
@@ -42,6 +53,16 @@ data class Borrador(
     val empieza: Int? = null,
 )
 
+enum class Fase { BUSCANDO, HECHA, SIN_RED }
+
+/** Los comandantes que casan con lo que ha escrito [jugador]. Mientras busca, siguen los de antes. */
+data class Busqueda(
+    val jugador: Int,
+    val texto: String,
+    val fase: Fase = Fase.BUSCANDO,
+    val candidatos: List<Candidato> = emptyList(),
+)
+
 data class Ui(
     val partida: Partida?,
     val pantalla: Pantalla,
@@ -49,6 +70,8 @@ data class Ui(
     val hayAnterior: Boolean,
     val confirmar: Boolean = false,
     val sinGuardar: Boolean = false,
+    val ilustraciones: Boolean = true,
+    val busqueda: Busqueda? = null,
 )
 
 /** [disco] debe ejecutar de una en una: el orden entre guardar y archivar importa. */
@@ -57,10 +80,13 @@ class MesaViewModel(
     private val reloj: () -> Long,
     private val azar: Random,
     disco: CoroutineDispatcher,
+    private val scryfall: Scryfall,
+    val ilustraciones: Ilustraciones,
 ) : ViewModel() {
     // No se cancela al cerrar la pantalla: lo último que se tocó tiene que llegar al disco.
     private val disco = CoroutineScope(SupervisorJob() + disco)
     private var guardada: Partida? = null
+    private var buscando: Job? = null
 
     /** La que hay que apartar antes de escribir la nueva encima. Solo se usa desde el disco, igual que [guardada]. */
     private var porArchivar: Partida? = null
@@ -76,6 +102,7 @@ class MesaViewModel(
                 pantalla = if (partida == null) Pantalla.NUEVA else Pantalla.MESA,
                 borrador = partida?.config?.borrador() ?: Borrador(),
                 hayAnterior = almacen.hayAnterior(),
+                ilustraciones = almacen.leerAjustes().ilustraciones,
             ),
         )
         ui = _ui.asStateFlow()
@@ -95,7 +122,7 @@ class MesaViewModel(
     fun deshacer() = cambiar { it.deshacer(reloj()) }
 
     fun ir(pantalla: Pantalla) {
-        _ui.update { if (it.partida == null) it else it.copy(pantalla = pantalla, confirmar = false) }
+        _ui.update { if (it.partida == null) it else it.copy(pantalla = pantalla, confirmar = false, busqueda = null) }
     }
 
     fun editar(borrador: Borrador) = _ui.update {
@@ -105,7 +132,67 @@ class MesaViewModel(
                 vidas = if (cambiaMesa) borrador.formato.vidasIniciales(borrador.n) else borrador.vidas.coerceAtLeast(PASO_VIDAS),
                 empieza = borrador.empieza?.takeIf { i -> i < borrador.n },
             ),
+            busqueda = it.busqueda?.takeIf { b -> borrador.formato.tieneComandante && b.jugador < borrador.n },
         )
+    }
+
+    /** Si ya no es el nombre de la carta elegida, su ilustración se quita. Los espacios los añade el teclado. */
+    fun escribirComandante(jugador: Int, texto: String) {
+        val antes = _ui.value.borrador.jugadores[jugador]
+        if (texto == antes.comandante) return
+        val sigue = texto.trim().equals(antes.comandante.trim(), ignoreCase = true)
+        poner(jugador, antes.copy(comandante = texto, arte = antes.arte.takeIf { sigue }))
+        buscarComandante(jugador)
+    }
+
+    /** Busca lo que hay escrito en su campo, si aún no ha elegido carta. */
+    fun buscarComandante(jugador: Int) {
+        buscando?.cancel()
+        val suyo = _ui.value.borrador.jugadores[jugador]
+        val texto = suyo.comandante
+        if (!_ui.value.ilustraciones || suyo.arte != null || palabras(texto).length < MIN_LETRAS) {
+            _ui.update { it.copy(busqueda = null) }
+            return
+        }
+        _ui.update {
+            val deAntes = it.busqueda?.takeIf { b -> b.jugador == jugador }?.candidatos.orEmpty()
+            it.copy(busqueda = Busqueda(jugador, texto, candidatos = deAntes))
+        }
+        buscando = disco.launch {
+            delay(PAUSA_MS)
+            val (fase, candidatos) = try {
+                Fase.HECHA to scryfall.buscar(texto)
+            } catch (_: IOException) {
+                Fase.SIN_RED to emptyList()
+            }
+            // Puede llegar tarde: solo vale si aún se busca lo mismo.
+            _ui.update {
+                val b = it.busqueda
+                if (b?.jugador != jugador || b.texto != texto) it
+                else it.copy(busqueda = b.copy(fase = fase, candidatos = candidatos))
+            }
+        }
+    }
+
+    fun elegir(jugador: Int, candidato: Candidato) {
+        poner(jugador, _ui.value.borrador.jugadores[jugador].copy(comandante = candidato.nombre, arte = candidato.arte))
+        dejarDeBuscar()
+    }
+
+    fun dejarDeBuscar() {
+        buscando?.cancel()
+        _ui.update { it.copy(busqueda = null) }
+    }
+
+    fun ponerIlustraciones(si: Boolean) {
+        if (!si) dejarDeBuscar()
+        _ui.update { it.copy(ilustraciones = si) }
+        enDisco { almacen.guardarAjustes(Ajustes(si)) }
+    }
+
+    private fun poner(jugador: Int, como: Jugador) = _ui.update {
+        val jugadores = it.borrador.jugadores.mapIndexed { i, j -> if (i == jugador) como else j }
+        it.copy(borrador = it.borrador.copy(jugadores = jugadores))
     }
 
     fun empezar() {
@@ -116,6 +203,7 @@ class MesaViewModel(
     fun cancelarEmpezar() = _ui.update { it.copy(confirmar = false) }
 
     fun confirmarEmpezar() {
+        dejarDeBuscar()
         val vieja = _ui.value.partida?.takeIf { it.vigentes().isNotEmpty() }
         if (vieja != null) enDisco {
             porArchivar = vieja
@@ -139,6 +227,7 @@ class MesaViewModel(
         if (recuperada != null) guardada = recuperada
         _ui.update {
             it.copy(
+                busqueda = null,
                 partida = recuperada ?: it.partida,
                 pantalla = if (recuperada != null) Pantalla.MESA else it.pantalla,
                 borrador = recuperada?.config?.borrador() ?: it.borrador,
@@ -191,7 +280,7 @@ class MesaViewModel(
         formato = formato,
         vidas = vidas,
         jugadores = jugadores.take(n).map {
-            Jugador(it.nombre.trim(), if (formato.tieneComandante) it.comandante.trim() else "")
+            if (formato.tieneComandante) Jugador(it.nombre.trim(), it.comandante.trim(), it.arte) else Jugador(it.nombre.trim())
         },
         empieza = empieza ?: azar.nextInt(n),
     )

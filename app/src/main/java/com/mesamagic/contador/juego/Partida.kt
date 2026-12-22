@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 data class Arte(val id: String, val url: String, val artista: String)
 
 @Serializable
-data class Jugador(val nombre: String = "", val comandante: String = "")
+data class Jugador(val nombre: String = "", val comandante: String = "", val arte: Arte? = null)
 
 @Serializable
 data class Config(val formato: Formato, val vidas: Int, val jugadores: List<Jugador>, val empieza: Int)
