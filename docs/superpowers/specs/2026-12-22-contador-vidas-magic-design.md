@@ -74,7 +74,7 @@ Si algún día la app sale de vuestro grupo, la segunda opción pasa a ser oblig
 | Estándar, Modern, Pauper | 20 | No | Sí | No | No |
 | A tu medida | 30, ajustable | Sí | Sí | Sí | Sí |
 
-Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mínimo de 5.
+Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mínimo de 5. En todos los formatos hay, además, contadores de recursos: ver «Tres puntos».
 
 ### Nueva partida
 
@@ -102,6 +102,7 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 ### Sitios y turnos
 
 - Los paneles se reparten en dos filas. Los de arriba están girados 180°.
+- **Con dos jugadores la mesa se pone en vertical:** cada uno ocupa un extremo corto de la tablet y ve su ilustración casi entera. Solo gira la mesa; «Nueva partida» y el historial siguen en horizontal.
 - El jugador 1 está abajo a la derecha. El orden sigue el sentido del reloj.
 - Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**.
 - La ronda sube cuando el turno vuelve a pasar por el sitio de quien empezó, aunque ese jugador ya esté eliminado.
@@ -130,6 +131,19 @@ Cada contador tiene su icono, dibujado para la app con el trazo negro de la vidr
 - Un contador a 0 se ve atenuado, para que destaquen los que importan.
 - Al tocar un contador se abre una tira con −, +, su icono, su nombre y «Listo».
 - La pantalla de nueva partida enseña la leyenda de los iconos.
+
+### Tres puntos
+
+En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás sale al pulsar los tres puntos del panel de cada jugador.
+
+- El menú tiene tesoros, maná flotante, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Radiación y experiencia solo salen en Commander y «A tu medida».
+- Al elegir uno se queda en el panel de ese jugador, empieza en 1 y se abre su tira. El maná empieza en 0.
+- Si baja a 0 sigue en pantalla, y el botón «−» pasa a ser «Quitar».
+- **Maná flotante:** se apunta por colores (blanco, azul, negro, rojo, verde e incoloro). La ficha enseña el total y un círculo con los colores que hay. «Vaciar» lo deja a 0 de una vez.
+- **Al pasar turno, el maná y la tormenta de todos vuelven a 0.** Deshacer el paso de turno los recupera. No se vacían al cambiar de fase, porque la app no sabe en qué fase se está.
+- Si no caben todos junto al impuesto, dos van sobre la esquina de la ilustración. El resto se ve, con su valor, al abrir los tres puntos.
+- Poner, quitar y vaciar son cambios como los demás: salen en el historial y se deshacen.
+- Las partidas guardadas antes de esto enseñan el veneno y la radiación que ya se habían tocado.
 
 ### Radiación
 
@@ -259,9 +273,9 @@ Scryfall admite 2 búsquedas por segundo. La app las espacia y guarda cada carta
 
 ## 7. Aspecto y movimiento
 
-La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vidriera, iconos, grietas, geometría y tiempos. La de las ilustraciones es la versión 2 de [su maqueta](https://claude.ai/artifact/8uuC4iv7v9zvy77EQ1ztHS); no se copia aquí porque contiene ilustraciones con derechos.
+La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vidriera, iconos, grietas, geometría y tiempos. La de las ilustraciones es la versión 2 de [su maqueta](https://claude.ai/artifact/8uuC4iv7v9zvy77EQ1ztHS); no se copia aquí porque contiene ilustraciones con derechos. La de la mesa vertical y los tres puntos es [esta otra](https://claude.ai/artifact/VdzH24aVM3JqJzYdpXbYsx).
 
-- La maqueta mide 1280 × 800. En la app, una unidad es el ancho de la pantalla dividido entre 1280. Las casillas más estrechas miden 40 unidades, unos 7 mm en esta tablet.
+- La maqueta mide 1280 × 800, y 800 × 1280 con dos jugadores. En la app, una unidad es el ancho de la pantalla dividido entre 1280. Las casillas más estrechas miden 40 unidades, unos 7 mm en esta tablet.
 - Tipografías: Grenze Gotisch para números y títulos, Alegreya Sans para el resto. Van dentro de la app.
 
 | Momento | Movimiento | Duración |
@@ -325,7 +339,7 @@ Por orden de utilidad para vuestro grupo:
 1. **Dos comandantes por jugador**, con su daño por separado.
 2. **Mazos guardados** por jugador: el árbitro reconocería mejor las cartas. Ya tienes el de Y'shtola en texto.
 3. **Foto de la carta** en lugar de decir su nombre.
-4. **Más contadores**: energía, experiencia, monarca e iniciativa.
+4. **Monarca e iniciativa.**
 5. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
 6. **Reloj por turno**, opcional.
 
@@ -346,6 +360,8 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 11. El árbitro se da por bueno con 18 aciertos de 20 y ningún error marcado como «Seguro».
 
 Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
+
+Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vacíen al pasar turno y que «Nueva partida» siga en horizontal. Sin haberlo hablado: radiación y experiencia no salen en los formatos donde esas cartas no se juegan, y sin ilustración el cristal se ve igual que siempre, pero al doble de tamaño.
 
 ## 13. Lo que no está comprobado
 
