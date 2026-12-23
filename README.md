@@ -28,7 +28,8 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
 - **Moneda, dados y rival al azar:** dados de 4 a 20 caras, con el resultado en grande y legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
-- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Es lo único que usa internet: sin conexión, el contador funciona igual.
+- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Sin conexión, el contador funciona igual.
+- **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
 
 | Formato | Vidas | Siempre a la vista | Contadores en los tres puntos |
@@ -42,10 +43,25 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato. El monarca
 
 ![El historial: cada cambio con su hora, los deshechos tachados y la tabla de daño de comandante](docs/capturas/historial.png)
 
+## El árbitro
+
+Contesta de tres formas, y siempre dice cuál es:
+
+- **Respuesta revisada:** unas 220 dudas de reglas frecuentes y 16 combinaciones de cartas conocidas, escritas de antemano en español.
+- **Según las cartas:** compara el texto oficial de las cartas que se nombran. Por ejemplo, si una puede contrarrestar, destruir o bloquear a otra, o si cabe en un mazo.
+- **Sin respuesta segura:** enseña las cartas y las reglas que pueden ayudar, y no se inventa nada.
+
+La primera vez descarga unos 54 MB: el reglamento oficial y el texto de todas las cartas. Los renueva solo, con wifi, y avisa si ha cambiado una regla de la que dependía una respuesta.
+
+Con preguntas que no se habían usado para prepararlo acertó unas 7 de cada 10, falló menos de 1 de cada 20 y en el resto dijo que no lo sabía. **No sustituye a un juez**: las respuestas no las ha revisado nadie más.
+
+El dictado es el de Android, dentro de la tablet. Entiende bien los nombres de cartas en español y mal los que se dicen en inglés, así que esos conviene escribirlos.
+
 ## Estado
 
-- El contador está completo y ya se usa en una tablet. **El diseño de vidrio, la mesa de dos jugadores, los tres puntos, los dados, el monarca, «A cada rival» y el día y la noche solo se han probado en un emulador.**
-- El micrófono del centro todavía solo muestra un aviso. Será un árbitro por voz que resuelva dudas citando las reglas oficiales. Está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
+- El contador está completo y ya se usa en una tablet. **El diseño de vidrio, la mesa de dos jugadores, los tres puntos, los dados, el monarca, «A cada rival», el día y la noche y el árbitro solo se han probado en un emulador.**
+- El dictado del árbitro se ha probado con una voz sintética, no con personas ni con ruido.
+- Todo está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
 - Está pensada para una Galaxy Tab S10 FE (10,9", horizontal). En otros tamaños se ve, pero no está ajustada.
 
 ## Instalarla
@@ -67,15 +83,17 @@ Kotlin y Jetpack Compose, en un solo módulo:
 | [`juego`](app/src/main/java/com/mesamagic/contador/juego) | Reglas, turnos, deshacer e historial. No depende de Android |
 | [`guardado`](app/src/main/java/com/mesamagic/contador/guardado) | La partida en curso y la anterior |
 | [`cartas`](app/src/main/java/com/mesamagic/contador/cartas) | Buscar comandantes en Scryfall y guardar sus ilustraciones |
-| [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida e historial |
+| [`arbitro`](app/src/main/java/com/mesamagic/contador/arbitro) | Entender la pregunta, reglamento, cartas, dictado y descargas. Sus respuestas están en [`resources/arbitro`](app/src/main/resources/arbitro) |
+| [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida, historial y hoja del árbitro |
 | [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, iconos y colores |
 
-- `./gradlew testDebugUnitTest` ejecuta las pruebas que no necesitan tablet.
+- `./gradlew testDebugUnitTest` ejecuta las pruebas que no necesitan tablet. Las que usan el reglamento y las cartas de verdad se saltan si no están en `datos/`, como `reglas.txt` y `cartas.json.gz` (el `AtomicCards.json.gz` de MTGJSON).
 - Las de pantalla están en [`app/src/androidTest`](app/src/androidTest/java/com/mesamagic/contador). Lánzalas en un emulador, porque **borran la partida guardada** en el aparato donde se ejecutan.
 
 ## Licencias y marcas
 
 - Proyecto de aficionados, sin relación con Wizards of the Coast ni aprobado por ellos. Magic: The Gathering es una marca de Wizards of the Coast LLC.
 - Las cartas y sus ilustraciones vienen de [Scryfall](https://scryfall.com) mientras se usa la app, que nombra a cada artista. Son de Wizards of the Coast y de sus autores. En este repositorio solo aparecen las de las capturas de la mesa. Las pruebas usan cartas inventadas.
+- El árbitro descarga en la tablet el [reglamento de Wizards of the Coast](https://magic.wizards.com/en/rules) y los datos de cartas de [MTGJSON](https://mtgjson.com), con licencia MIT. Ninguno de los dos está en este repositorio: las respuestas son texto propio que cita los números de las reglas.
 - Tipografías [Grenze Gotisch](docs/licencias/OFL-grenze-gotisch.txt) y [Alegreya Sans](docs/licencias/OFL-alegreya-sans.txt), con licencia SIL Open Font License.
 - El código no tiene todavía una licencia que permita reutilizarlo.

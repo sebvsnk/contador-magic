@@ -6,7 +6,7 @@ Diseño visual aprobado: [maqueta interactiva](https://claude.ai/artifact/HDJkR1
 
 ## 1. Qué es y para qué
 
-Una app Android para la tablet que está en el centro de la mesa. Lleva las vidas y los contadores de 2 a 6 jugadores, y tiene un micrófono para preguntar a una IA qué pasa según las cartas en juego.
+Una app Android para la tablet que está en el centro de la mesa. Lleva las vidas y los contadores de 2 a 6 jugadores, y tiene un micrófono para preguntar qué pasa según las reglas y las cartas en juego.
 
 El motivo es que **no haya trampas**: ni en las cuentas ni en cómo se aplican los efectos. De ahí salen tres reglas que mandan sobre todo lo demás:
 
@@ -17,7 +17,7 @@ El motivo es que **no haya trampas**: ni en las cuentas ni en cómo se aplican l
 ### Objetivos
 
 - Llevar una partida completa sin papel ni dados, legible desde los seis sitios.
-- Que el contador funcione siempre, sin internet.
+- Que el contador funcione siempre, sin internet. El árbitro también, después de descargar una vez el reglamento y las cartas.
 - Que una duda de reglas se resuelva con una respuesta corta, citada y comprobable.
 
 ### Fuera de esta versión
@@ -41,7 +41,7 @@ El motivo es que **no haya trampas**: ni en las cuentas ni en cómo se aplican l
 | Android | Mínimo 13 (nivel 33), que es donde se puede orientar el dictado hacia nombres concretos. Se compila con el nivel 37, ya instalado en el PC, y se declara para el 35: desde el 36, las tablets ignoran el bloqueo en horizontal |
 | Idioma | Todo en español. Las reglas oficiales solo existen en inglés |
 | Instalación | Archivo APK copiado a la tablet, sin tienda |
-| Internet | Para el árbitro y para las ilustraciones de los comandantes. Contar vidas nunca la necesita ni la espera |
+| Internet | Para descargar y actualizar el reglamento y las cartas del árbitro, y para las ilustraciones de los comandantes. Contar vidas nunca la necesita ni la espera |
 
 ## 3. Enfoques
 
@@ -50,18 +50,18 @@ El motivo es que **no haya trampas**: ni en las cuentas ni en cómo se aplican l
 | Opción | A favor | En contra |
 | --- | --- | --- |
 | **Nativa: Kotlin y Jetpack Compose (elegida)** | Mejor dictado, animaciones y control de la pantalla. Android Studio ya está en tu PC | Solo sirve para Android |
-| Página web instalable | Aprovecharía parte de la maqueta | Dictado menos fiable y peor control de la pantalla y de la clave de la IA |
+| Página web instalable | Aprovecharía parte de la maqueta | Dictado menos fiable y peor control de la pantalla |
 | Flutter | Serviría también para iPhone | Hay que instalar y mantener otra herramienta para algo que no necesitáis |
 
-### Cómo se conecta el árbitro
+### Cómo contesta el árbitro
 
 | Opción | A favor | En contra |
 | --- | --- | --- |
-| **La tablet habla directamente con Claude (elegida)** | Nada que mantener. Encaja con un uso privado | La clave de pago vive en la tablet |
-| Servidor propio en medio | La clave no sale de casa | Hay que montarlo, pagarlo y vigilarlo |
+| **Motor propio en la tablet, sin IA (elegida)** | Gratis, sin clave y sin internet. Lo que dice está escrito y revisado de antemano, o sale del texto de las cartas | No razona: lo que no está previsto se queda sin respuesta |
+| La tablet habla con una IA de pago | Entiende casi cualquier pregunta | Clave de pago en la tablet, gasto por pregunta, internet y riesgo de que se invente algo |
 | IA dentro de la tablet | Gratis y sin internet | No es fiable con reglas de Magic |
 
-Si algún día la app sale de vuestro grupo, la segunda opción pasa a ser obligatoria.
+La primera versión de esta especificación elegía la segunda. Se cambió el 23 de diciembre de 2026, antes de construirla.
 
 ## 4. La mesa
 
@@ -204,7 +204,6 @@ La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación mu
 - La lista va por turnos, con lo más nuevo arriba.
 - **Deshacer** anula el último cambio de la mesa, sea de quien sea, también un paso de turno. Las tiradas no se deshacen. Se puede repetir hasta el principio de la partida.
 - **Deshacer no borra**: el cambio queda tachado en el historial. Así nadie puede deshacer algo a escondidas.
-- Los veredictos del árbitro también quedan en el historial y se pueden volver a abrir.
 - La partida se guarda tras cada cambio. Si la app se cierra o la tablet se queda sin batería, se retoma donde estaba.
 - «Nueva partida» pide confirmación si hay una en curso. La anterior se guarda; en esta versión solo se conserva la última.
 
@@ -212,98 +211,61 @@ La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación mu
 
 ### Paso a paso
 
-1. **Escuchar.** Se toca el micrófono y se habla. Las palabras aparecen mientras se dictan, hasta pulsar «He terminado» o llegar a 60 segundos.
-2. **Confirmar.** Se ve la pregunta escrita, que se puede corregir con el teclado, y las cartas reconocidas con su texto oficial. Cada carta se puede cambiar, quitar o añadir.
-3. **Veredicto.** Titular, pasos numerados, cómo responder o cortarlo, y reglas citadas.
-4. **Después.** «Otra pregunta», «Leer en voz alta», «Girar al otro lado» o «Volver a la mesa».
+1. **Preparar.** La primera vez pide permiso para descargar unos 54 MB: el reglamento y el texto de todas las cartas. Se puede dejar para después: las respuestas revisadas funcionan sin descargar nada.
+2. **Escuchar.** Se toca el micrófono y se habla. Las palabras aparecen mientras se dictan y, debajo, lo que se va entendiendo. Acaba al pulsar «He terminado» o tras unos segundos de silencio. También se puede escribir.
+3. **Respuesta.** Titular, pasos numerados, las cartas con su texto y las reglas en las que se basa. Al tocar una regla sale su texto oficial, en inglés.
+4. **Corregir.** Al tocar una carta mal entendida salen las otras posibles y «No es una carta». Si algo sonaba a carta, se proponen las que más se parecen.
+5. **Después.** «Otra pregunta», «Leer en voz alta», «Girar al otro lado» o «Volver a la mesa».
 
-Mientras el árbitro trabaja, los cristales del rosetón se encienden uno a uno y se lee lo que está haciendo de verdad: «Buscando las cartas», «Leyendo la regla 603.3». Siempre hay un botón para cancelar.
+### Tres clases de respuesta
 
-En la primera pantalla hay también **«Escribir»**, por si hay ruido o falla el dictado.
-
-### Reconocer las cartas
-
-Comprobado con la base de cartas Scryfall:
-
-- «Sangre exquisita», «Anillo solar» y «Estudio ristico» se encuentran.
-- «Sangre esquisita», con una letra mal, **no** se encuentra.
-- «Vito» a secas tampoco, porque hay varias cartas.
-
-El dictado producirá justo esos fallos, así que no basta con buscar lo que se oyó. Se hace así:
-
-1. Claude lee la frase y propone, para cada carta mencionada, hasta tres nombres oficiales en inglés.
-2. La app busca esos nombres en Scryfall. Los nombres en inglés probados se encontraron.
-3. Se muestra la carta en español si existe esa versión. Si no, en inglés.
-4. Si hay duda entre varias, la mesa elige. Si no aparece ninguna, se dice «No la encuentro» y se ofrece buscarla a mano por parte del nombre, en español o en inglés. Es también la salida para cartas tan nuevas que Claude no las conozca.
-
-**Ninguna carta llega al veredicto sin su texto oficial.** Al dictado se le pasan además los nombres de los comandantes y de las cartas ya usadas en la partida, para que acierte más.
-
-### De dónde saca las reglas
-
-La app lleva dentro el reglamento oficial completo (edición del 6 de noviembre de 2026, unas 3.180 reglas numeradas) con un buscador. Enviarlo entero en cada pregunta sería lento y caro, así que Claude dispone de tres herramientas:
-
-| Herramienta | Qué hace |
-| --- | --- |
-| `buscar_reglas` | Busca por palabras y devuelve números y extractos |
-| `leer_regla` | Devuelve el texto exacto de una regla y sus apartados |
-| `buscar_carta` | Trae el texto oficial y las aclaraciones de una carta |
-
-Recibe también el formato, la ronda, de quién es el turno y los contadores de todos. Los nombres se envían como «Jugador 1», «Jugador 2».
-
-### Cómo se evita que se invente cosas
-
-La seguridad del veredicto la decide **la app**, no la IA:
-
-| Nivel | Cuándo | Cómo se ve |
+| Etiqueta | Qué es | Cómo se ve |
 | --- | --- | --- |
-| **Seguro** | Todas las cartas están verificadas, se cita al menos una regla, todas las citadas existen y se han leído en esta consulta, y Claude no declara dudas | Fondo dorado |
-| **Dudoso** | Falla algo de lo anterior | Fondo claro: «Decididlo entre todos» y el motivo |
-| **Falta información** | Depende de algo que no se ha dicho | Una pregunta concreta y el micrófono. La respuesta sigue la misma consulta |
+| **Respuesta revisada** | Escrita de antemano en español, leyendo las reglas que cita. Hay unas 220, más 16 combinaciones de cartas conocidas | Etiqueta dorada, hoja clara |
+| **Según las cartas** | La app compara el texto oficial de las cartas: si una puede contrarrestar, hacer objetivo, destruir, matar o bloquear a la otra, cuándo se lanza, si es legal o si cabe en un mazo. Con una carta sola, enseña lo que dice | Etiqueta azul, hoja clara |
+| **Sin respuesta segura** | Nada de lo anterior encaja con holgura | Hoja oscura, «No me lo invento», con las cartas, reglas que pueden ayudar y preguntas parecidas |
 
-- Una regla citada que no exista en el reglamento se elimina y el veredicto baja a «Dudoso».
-- Al tocar una regla se ve su **texto oficial en inglés**, sacado del reglamento guardado, junto a la explicación en español.
+- Siempre se enseña **a qué pregunta se está contestando**, para que se note si se ha entendido otra cosa.
+- Si la pregunta trae una mecánica que la respuesta no trata, no se da esa respuesta.
+- Con dos cartas en la pregunta, una regla general no se da como respuesta: solo se ofrece.
 - El árbitro no propone jugadas ni dice quién va ganando. Solo reglas.
 
-### Conexión con Claude
+### Cómo entiende la pregunta
 
-- Modelo: **Claude Opus 5.6** (`claude-opus-5-6`), tanto para reconocer cartas (esfuerzo bajo) como para el veredicto (esfuerzo medio).
-- Respuesta con formato fijo y herramientas estrictas, para que la app la pueda leer siempre. Las herramientas y el formato fijo se pueden usar a la vez.
-- La conversación solo crece: no se modifica lo ya enviado, porque este modelo lo rechaza.
-- Si el modelo se niega a responder por seguridad, se activa el modelo de reserva que ofrece Anthropic. Si tampoco responde, se dice.
-- Como mucho 8 rondas de herramientas y 90 segundos por pregunta. Se puede cancelar en cualquier momento.
+1. **Cartas.** Busca nombres en español y en inglés, enteros o cortos («Vito»), por cómo suenan: «sangre esquisita» y «elfos de Llano bar» se entienden. Los comandantes de la mesa ganan a los demás. Un nombre que también es una palabra corriente solo cuenta si se anuncia: «lanzo un Relámpago».
+2. **Ideas.** Un léxico propio pasa las formas de decirlo en español a conceptos del reglamento.
+3. **Respuesta.** Prueba, en este orden, las combinaciones conocidas, las comprobaciones entre cartas, las respuestas revisadas y el texto de la carta.
 
-### Coste
+### De dónde salen los datos
 
-| Concepto | Valor |
-| --- | --- |
-| Precio del modelo | 4 $ por millón de tokens de entrada, 20 $ por millón de salida |
-| **Estimación** por pregunta | Entre 5 y 20 centavos de dólar, **sin medir** |
+| Qué | Fuente | Se renueva |
+| --- | --- | --- |
+| Reglamento, en inglés | El archivo que enlaza la página oficial de reglas | Se mira cada semana, con wifi |
+| Cartas: textos en español e inglés, aclaraciones y legalidad | [MTGJSON](https://mtgjson.com), licencia MIT | Al cambiar el reglamento o cada 30 días, con wifi |
 
-- La app muestra lo gastado en la partida y en total, calculado con el consumo real.
-- El límite de gasto mensual se pone en la consola de Anthropic. Es la protección que de verdad cuenta.
-- Hace falta una cuenta en esa consola, distinta de la de claude.ai, con saldo.
+- También hay un botón «Actualizar». Una descarga a medias no toca lo que ya había.
+- Cada respuesta revisada guarda una huella del texto de sus reglas. Si una regla cambia, la respuesta sale como **«Por revisar»** y dice cuál ha cambiado. Si solo ha cambiado de número, se enseña el nuevo.
+- Las respuestas nuevas llegan con versiones nuevas de la app.
 
-### Clave y privacidad
+### Dictado y privacidad
 
-- La clave la creas y la escribes **tú** en Ajustes. Se guarda cifrada con el almacén seguro de Android y fuera de las copias de seguridad. Nunca va dentro del APK.
-- **A Anthropic** llegan la pregunta escrita, las cartas y los contadores. Con este modelo se conservan 30 días. No llegan el audio ni los nombres.
-- **A Scryfall** llegan nombres de cartas y lo que se escribe como comandante. Nunca los nombres de los jugadores.
-- **El audio** se procesa en la tablet si admite dictado en español sin conexión. Si no, lo procesa el servicio de voz de Android, y la app lo avisa la primera vez.
+- Se usa el dictado de Android **dentro de la tablet**. Si falta el español, se ofrece descargarlo.
+- El audio solo sale de la tablet si la persona elige «Dictar con internet», que lo explica antes. Se puede cambiar después.
+- Las preguntas no se guardan ni se envían a ningún sitio.
+- El dictado en español no entiende bien los nombres en inglés. Se proponen cartas por cómo suena lo oído y, si no, se escribe o se dice en español.
 
 ## 6. Cuando algo falla
 
 | Situación | Qué hace la app |
 | --- | --- |
-| Sin internet | El contador sigue igual. El micrófono explica que el árbitro necesita conexión |
+| Sin internet | El contador y el árbitro siguen igual. Solo no se puede descargar ni actualizar |
 | Sin internet al escribir el comandante | Lo dice donde irían los candidatos. Se puede empezar igualmente |
 | La ilustración no se descarga | Se ve el cristal de siempre y se reintenta cada 30 segundos mientras la mesa está abierta |
-| Sin clave, o clave rechazada | Lleva a Ajustes con una frase clara |
-| Sin saldo o límite alcanzado | Lo dice tal cual, sin reintentar |
+| La descarga del árbitro se corta | Lo dice, ofrece repetir y se queda con lo que había. Las respuestas revisadas funcionan igual |
 | No se concede el micrófono | Abre directamente «Escribir» |
+| La tablet no tiene dictado en español | Ofrece descargarlo, dictar con internet o escribir |
 | No se entiende nada | «No te he oído bien», con repetir y escribir |
-| Scryfall no responde | Un reintento. Después usa las cartas ya guardadas; si faltan, el veredicto no puede ser «Seguro» |
-| La respuesta llega cortada o con mal formato | Un reintento automático. Después, mensaje y botón de repetir |
-| Más de 90 segundos | Se cancela, conservando la pregunta |
+| El dictado se corta al empezar | Un reintento. Después, mensaje y botón de repetir |
 
 Scryfall admite 2 búsquedas por segundo. La app las espacia y guarda cada carta para no volver a pedirla.
 
@@ -338,22 +300,18 @@ Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desact
 | `juego` | Formatos, cambios y cálculo del estado. Sin pantalla ni Android | Nada |
 | `guardado` | Partida, cartas y consultas en la tablet | `juego` |
 | `mesa` | Pantallas de mesa, nueva partida e historial | `juego`, `guardado`, `cartas` |
-| `voz` | Dictado y lectura en voz alta | Android |
 | `cartas` | Buscar en Scryfall, y descargar y recordar ilustraciones | `juego` |
-| `reglas` | Reglamento y buscador | Nada |
-| `arbitro` | Pasos de la consulta, herramientas y nivel de seguridad | `voz`, `cartas`, `reglas`, `juego` |
-| `ajustes` | Clave, gasto y edición del reglamento | `guardado` |
+| `arbitro` | Entender la pregunta, reglamento, fichero de cartas, respuestas, descargas, dictado y lectura en voz alta | `cartas`, solo para descargar |
 
 - **El estado se calcula siempre a partir de la lista de cambios.** Deshacer es un cambio más, que anula otro anterior. Así el historial y los números no pueden contradecirse.
-- `juego`, `reglas` y la decisión del nivel de seguridad se prueban sin tablet ni internet.
-- Claude se usa con la librería oficial de Anthropic para Java (3.27.0). Pide Java 8 o superior y trae la configuración para reducir el tamaño de la app, pero su documentación **no promete Android**. Es lo primero que se comprobará del árbitro. Si no funciona, se harán las mismas llamadas por internet sin la librería.
+- `juego` y todo lo que decide una respuesta del árbitro se prueban sin tablet ni internet.
+- En el repositorio no hay textos del reglamento ni de las cartas: se descargan en la tablet. Las respuestas revisadas son texto propio, con el número de cada regla y una huella de su texto.
 
 ## 9. Orden de trabajo
 
 1. **Contador completo.** Ya se puede jugar con él, sin internet. Incluye crear un repositorio git local en `APP ANDROID` y un emulador de tablet, porque en el PC solo hay uno de móvil.
-2. **Prueba corta del árbitro**: librería en Android, dictado en vuestra tablet, coste y espera reales. Si algo no convence, se decide antes de seguir.
-3. **Árbitro completo.**
-4. **Ajuste en una partida real** con vuestro grupo.
+2. **Árbitro sin IA.** Hecho.
+3. **Ajuste en una partida real** con vuestro grupo.
 
 ## 10. Cómo sabremos que está bien
 
@@ -366,9 +324,15 @@ Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desact
 
 **Árbitro**
 
-- Se prepara una lista de **20 preguntas con respuesta conocida**, incluidas situaciones reales vuestras. La primera es el bucle de Sangre exquisita y Vito.
-- Se acepta con al menos 18 correctas y **ninguna incorrecta marcada como «Seguro»**.
-- La lista cuesta dinero cada vez que se pasa. Se pedirá permiso antes, con el coste estimado.
+- Contesta bien unas 7 de cada 10 preguntas corrientes que no se hayan usado para ajustarlo, y se equivoca en menos de 1 de cada 20. En el resto dice que no lo sabe. Medido con dos listas de preguntas nuevas, la primera vez que se pasaron:
+
+| Lista | Bien | Mal | «No lo sé» |
+| --- | --- | --- | --- |
+| Cuarta, 72 preguntas | 50 | 3 | 19 |
+| Quinta, 76 preguntas | 56 | 2 | 18 |
+
+- Después de medirlas, esas preguntas también se usaron para mejorarlo, así que ya no sirven para medir. Para volver a hacerlo hacen falta preguntas nuevas.
+- Las comprobaciones entre cartas se pasan con 1.500 cartas de verdad elegidas al azar.
 - Se dicta en la mesa, con ruido, y se anota cuántas cartas reconoce.
 
 ## 11. Mejoras propuestas para después
@@ -376,7 +340,7 @@ Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desact
 Por orden de utilidad para vuestro grupo:
 
 1. **Dos comandantes por jugador**, con su daño por separado.
-2. **Mazos guardados** por jugador: el árbitro reconocería mejor las cartas. Ya tienes el de Y'shtola en texto.
+2. **Mazos guardados** por jugador: el árbitro sabría qué cartas puede haber en la mesa y las reconocería mejor. Ya tienes el de Y'shtola en texto.
 3. **Foto de la carta** en lugar de decir su nombre.
 4. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
 5. **Reloj por turno**, opcional.
@@ -389,13 +353,12 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 2. La app sortea quién empieza, o se elige tocando un panel.
 3. «Sigue en juego» y «Sale de la partida» para casos especiales.
 4. El aviso de radiación también hace las restas.
-5. Los veredictos quedan en el historial.
+5. Las preguntas al árbitro no quedan en el historial, que es solo de la partida.
 6. La pregunta se puede corregir o escribir a mano.
 7. El árbitro nunca cambia las vidas.
 8. El nombre del comandante es opcional y se escribe al crear la partida, en Commander y Brawl.
 9. *Partner* queda fuera de esta versión.
-10. El botón de Ajustes va en «Nueva partida».
-11. El árbitro se da por bueno con 18 aciertos de 20 y ningún error marcado como «Seguro».
+10. No hay pantalla de ajustes: lo del árbitro se cambia en su propia hoja.
 
 Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
 
@@ -405,11 +368,12 @@ Sobre el vidrio líquido, aprobado el 23 de diciembre de 2026 con la maqueta y c
 
 Sobre el monarca, la iniciativa, «A cada rival» y el día y la noche, aprobado el 23 de diciembre de 2026 con la maqueta. Sin haberlo hablado: que quien vuelve a contar recupere la corona, que mantener pulsado sume 10 en «A cada rival», su límite de 99 y que todo esto salga en todos los formatos.
 
+Sobre el árbitro sin IA, aprobado el 23 de diciembre de 2026 con la maqueta (pantallas 19 a 23). La persona eligió no depender de una IA: es gratis, no hay clave y funciona sin conexión, a cambio de que muchas combinaciones raras se queden sin respuesta. Sin haberlo hablado: que las cartas se renueven solas cada 30 días con wifi, que se propongan cartas por cómo suena lo que no se entiende y que en la mesa vertical la hoja se ponga en horizontal para escribir.
+
 ## 13. Lo que no está comprobado
 
-- Dictado en español sin conexión en vuestra tablet.
-- Librería de Anthropic dentro de Android.
-- Coste, espera y acierto reales del árbitro.
+- Dictado en español sin conexión en vuestra tablet, con voces de verdad y ruido de mesa. En el emulador se ha probado solo con una voz sintética.
+- Que las respuestas revisadas las dé por buenas alguien con título de juez. Cada una se escribió leyendo sus reglas, pero no las ha revisado nadie más.
 - Fluidez de las animaciones y del vidrio en la tablet, también con seis ilustraciones. En el emulador, pasar turno cuesta lo mismo que antes del vidrio.
 - Que los números se lean sobre las ilustraciones, y los contadores sobre el vidrio, desde los seis sitios.
 - Versión de Android que tiene instalada.
@@ -420,4 +384,4 @@ Sobre el monarca, la iniciativa, «A cada rival» y el día y la noche, aprobado
 - [Ficha de la tablet, Samsung](https://www.samsung.com/us/support/answer/ANS10005059/)
 - [Límites de uso de Scryfall](https://scryfall.com/docs/api/rate-limits)
 - [Dictado en Android](https://developer.android.com/reference/android/speech/SpeechRecognizer) y [cambios del nivel 33](https://developer.android.com/sdk/api_diff/33/changes/android.speech.RecognizerIntent)
-- [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) y [librería para Java](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/java)
+- [Reglamento de Magic](https://magic.wizards.com/en/rules) y [datos de cartas de MTGJSON](https://mtgjson.com), con licencia MIT

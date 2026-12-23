@@ -33,3 +33,14 @@ NADA | No tengo una respuesta | ¿el relámpago mata a elfos de llanowar con dos
 NADA | No tengo una respuesta | Lanzo Espadas en guadañas a Lotho, oficial corrupto. ¿Quién gana las vidas?
 NADA | No reconozco ninguna carta | ¿me pasas las patatas?
 REVISADA | En general, sí, si algo te deja sacrificarla | ¿Puedo sacrificar una criatura en respuesta a Espadas en guadañas?
+CARTAS | Esto es lo que dice Anillo solar | que hace el anillo solar
+REVISADA | Basta con 1 de daño | si atacó con arrollar y toque mortal cuanto daño pasa al jugador
+REVISADA | Es un bucle | tengo sangre exquisita y Vito que pasa si gano una vida
+CARTAS | Sí. Relámpago mata a Elfos de Llanowar | relámpago mata a elfos de Llano bar
+CARTAS | Sí. Espadas en guadañas exilia a Elfos de Llanowar | espadas en guadañas exilia elfos de Llano bar
+REVISADA | Al empezar tu primera fase | cuando me muelle la radiación
+CARTAS | Esto es lo que dice Estudio rístico | que hace estudio rústico
+REVISADA | Si te quedas sin biblioteca | oráculo de tasa con consulta demoníaca
+REVISADA | Sí. Se puede responder | puedo responder a un hechizo que no se puede contrarrestar
+REVISADA | Sí. Sigue siendo comandante | qué pasa con el daño de comandante si cambia de control
+CARTAS | No. Veredicto supremo no se puede contrarrestar | lanzó veredicto Supremo y me responden con canción del cisne se contrarresta

@@ -126,7 +126,7 @@ fun PlacaArbitro(ui: UiArbitro, vm: ArbitroViewModel, fondo: Fondo, vertical: Bo
     ) {
         when (ui.paso) {
             Paso.DATOS -> Descargar(ui.datos, vm)
-            Paso.OIR, Paso.PENSAR -> Oir(ui, vm, jugadores, vertical)
+            Paso.OIR, Paso.PENSAR -> Oir(ui, vm, jugadores)
             Paso.SIN_VOZ -> SinVoz(ui.oido, vm)
             Paso.ESCRIBIR -> Escribir(ui, vm)
             Paso.BUSCAR -> Buscar(ui, vm)
@@ -142,7 +142,7 @@ private const val MARGEN_CAPA = 24f
 private val EJEMPLOS = listOf("¿Qué hace Anillo solar?", "¿Cuándo me muele la radiación?", "¿Puedo atacar con mareo de invocación?")
 
 @Composable
-private fun BoxScope.Oir(ui: UiArbitro, vm: ArbitroViewModel, jugadores: Int, vertical: Boolean) {
+private fun BoxScope.Oir(ui: UiArbitro, vm: ArbitroViewModel, jugadores: Int) {
     Estado(ui.datos, vm, Modifier.align(Alignment.TopEnd))
     if (ui.conInternet) {
         Column(Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 6.dp)) {
@@ -155,10 +155,11 @@ private fun BoxScope.Oir(ui: UiArbitro, vm: ArbitroViewModel, jugadores: Int, ve
         Arrangement.spacedBy(22.dp),
         Alignment.CenterHorizontally,
     ) {
-        Ondas(vm, ui.escuchando, jugadores, vertical, vm::preguntar)
+        Ondas(vm, ui.escuchando, ui.preparando, jugadores, vm::preguntar)
         val titulo = when {
             ui.paso == Paso.PENSAR -> "Un momento"
             ui.escuchando -> "Te escucho"
+            ui.preparando -> "Preparando el micrófono…"
             else -> ui.aviso ?: "Toca el micrófono para hablar"
         }
         Titulo(titulo, TextAlign.Center)
@@ -187,7 +188,7 @@ private fun BoxScope.Oir(ui: UiArbitro, vm: ArbitroViewModel, jugadores: Int, ve
             BotonDeVidrio("Cancelar", vm::cerrar, Modifier.size(200.dp, 56.dp), RADIO_GRANDE, 19, VAHO)
             BotonDeVidrio("Escribir", { vm.escribir() }, Modifier.size(200.dp, 56.dp), RADIO_GRANDE, 19, VAHO)
             if (ui.escuchando) BotonClaro("He terminado", vm::terminar, Modifier.size(280.dp, 56.dp), RADIO_GRANDE, 19)
-            else BotonClaro("Hablar", vm::preguntar, Modifier.size(280.dp, 56.dp), RADIO_GRANDE, 19)
+            else if (!ui.preparando && ui.paso != Paso.PENSAR) BotonClaro("Hablar", vm::preguntar, Modifier.size(280.dp, 56.dp), RADIO_GRANDE, 19)
         }
     }
 }
@@ -230,7 +231,7 @@ private val MICRO = camino("M0-20a7 7 0 0 1 7 7v12a7 7 0 0 1-14 0v-12a7 7 0 0 1 
 
 /** El micrófono con los cristales de los jugadores y unas ondas que siguen la voz. */
 @Composable
-private fun Ondas(vm: ArbitroViewModel, escuchando: Boolean, jugadores: Int, vertical: Boolean, alPulsar: () -> Unit) {
+private fun Ondas(vm: ArbitroViewModel, escuchando: Boolean, preparando: Boolean, jugadores: Int, alPulsar: () -> Unit) {
     val nivel by vm.nivel.collectAsStateWithLifecycle()
     val volumen = animateFloatAsState(if (escuchando) 0.15f + 0.85f * nivel else 0f, tween(120))
     val petalos = remember(jugadores) { petalos(jugadores, activo = null, dentro = 47) }
@@ -239,7 +240,7 @@ private fun Ondas(vm: ArbitroViewModel, escuchando: Boolean, jugadores: Int, ver
             .size(196.dp)
             .clip(CircleShape)
             .then(
-                if (escuchando) Modifier.semantics { contentDescription = "Escuchando" }
+                if (escuchando || preparando) Modifier.semantics { contentDescription = if (escuchando) "Escuchando" else "Preparando" }
                 else Modifier.clickable(role = Role.Button, onClick = alPulsar).semantics { contentDescription = "Hablar al árbitro" },
             )
             .graphicsLayer(),
@@ -283,16 +284,19 @@ private fun Estado(datos: Datos, vm: ArbitroViewModel, modifier: Modifier) = Col
     val texto = when {
         datos.avance != null -> avance(datos.avance)
         datos.fallo -> "No se ha podido descargar"
-        datos.edicion != null -> "Reglamento de ${mes(datos.edicion)}"
+        datos.cargando -> PREPARANDO
+        datos.edicion != null -> "Reglamento de\n${mes(datos.edicion)}"
         else -> "Sin las cartas ni el reglamento"
     }
     BasicText(texto, style = letra(18, color = SUAVE_CLARO, linea = 24, alinear = TextAlign.End))
-    if (datos.avance == null) {
+    if (datos.avance == null && !datos.cargando) {
         BotonDeVidrio(if (datos.hay) "Actualizar" else "Descargar", { vm.bajar() }, Modifier.size(124.dp, 44.dp), 22f, 18, VAHO)
     }
 }
 
-private fun avance(cuanto: Float) = if (cuanto < 0.92f) "Descargando: ${(cuanto / 0.92f * 100).toInt()} %" else "Preparando las cartas…"
+private const val PREPARANDO = "Preparando las cartas…"
+
+private fun avance(cuanto: Float) = if (cuanto < 0.92f) "Descargando: ${(cuanto / 0.92f * 100).toInt()} %" else PREPARANDO
 
 private val MESES = mapOf(
     "January" to "enero", "February" to "febrero", "March" to "marzo", "April" to "abril", "May" to "mayo", "June" to "junio", "July" to "julio",

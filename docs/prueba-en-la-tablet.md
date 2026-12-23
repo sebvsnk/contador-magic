@@ -30,6 +30,15 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Fluidez:** pasar turno, los números, el destello y el estallido van sin tirones con seis jugadores y seis ilustraciones. Si algo va a saltos, dilo: el vidrio se puede simplificar.
 - [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.
 
+## El árbitro
+
+- [ ] **Descarga:** al tocar el micrófono por primera vez pide descargar unos 54 MB. Hazlo con wifi antes de la partida y anota cuánto tarda.
+- [ ] **Dictado sin internet:** con el modo avión puesto, toca el micrófono y pregunta «¿Qué hace Anillo solar?». Si dice que falta el español, descárgalo desde ahí mismo.
+- [ ] **Con ruido de mesa**, prueba cinco cartas vuestras por su nombre en español y cinco en inglés, y anota cuáles entiende.
+- [ ] **Una pausa a mitad de la pregunta** no corta lo que ya se había dicho.
+- [ ] **«Leer en voz alta»** se oye y se entiende desde los seis sitios.
+- [ ] Si una respuesta os parece mal, haced una captura: salen la pregunta, lo que se ha entendido y las reglas.
+
 ## Al acabar
 
 - [ ] **Batería:** cuánto baja en una hora con la pantalla encendida.

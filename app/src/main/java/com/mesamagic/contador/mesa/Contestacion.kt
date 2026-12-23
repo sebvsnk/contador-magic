@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -246,6 +247,9 @@ private fun Ejemplo(ejemplo: Reparto, papel: Papel) = FlowRow(
     }
 }
 
+/** En español hay cartas a las que les falta el salto de línea entre dos habilidades: «vidas.)Los artefactos…». */
+private val PEGADAS = Regex("(?<=[.)])(?=\\p{Lu})")
+
 /** El texto de una carta. En español si lo hay; al tocarla, en inglés, que es el que manda. */
 @Composable
 private fun Ficha(carta: Carta, papel: Papel, modifier: Modifier) {
@@ -258,7 +262,7 @@ private fun Ficha(carta: Carta, papel: Papel, modifier: Modifier) {
             BasicText((if (es) c.nombreEs else null) ?: c.nombre, Modifier.padding(top = if (i > 0) 14.dp else 0.dp), letra(22, FontWeight.ExtraBold, papel.tinta, 26))
             val medidas = if (c.fuerza != null && c.resistencia != null) " · ${c.fuerza}/${c.resistencia}" else ""
             BasicText(((if (es) c.tipoEs else null) ?: c.tipo) + medidas, style = letra(18, color = papel.suave, linea = 24))
-            val texto = (if (es) c.textoEs else null) ?: c.texto
+            val texto = (if (es) c.textoEs?.replace(PEGADAS, "\n") else null) ?: c.texto
             if (texto.isNotEmpty()) ConSimbolos(texto, letra(20, color = papel.tinta, linea = 26), Modifier.padding(top = 8.dp))
         }
         if (traducida) BasicText(if (ingles) "Toca para verla en español" else "Toca para verla en inglés", Modifier.padding(top = 8.dp), letra(17, color = papel.suave, linea = 22))
@@ -329,10 +333,14 @@ fun ConSimbolos(texto: String, estilo: TextStyle, modifier: Modifier, delante: S
 @Composable
 private fun Simbolo(cual: String) {
     val mana = LETRAS_MANA.indexOf(cual).takeIf { cual.length == 1 && it >= 0 }
+    // «W/B» se paga con cualquiera de los dos; «2/W», con dos o con blanco; «W/P», con blanco o con dos vidas.
+    val mitades = cual.split('/').filter { it != "P" }.map { p -> LETRAS_MANA.indexOf(p).let { if (p.length == 1 && it >= 0) MANAS[it].first else GRIS_SIMBOLO } }
+    val letrero = if ('/' in cual) cual.split('/').firstOrNull { it == "P" || it.toIntOrNull() != null }.orEmpty() else cual
     Box(Modifier.fillMaxSize().padding(end = 1.dp), Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val radio = size.minDimension / 2
-            drawCircle(Color(if (mana == null) GRIS_SIMBOLO else MANAS[mana].first), radio)
+            val esquina = Offset(center.x - radio, center.y - radio)
+            mitades.forEachIndexed { i, color -> drawArc(Color(color), 135f + 180f * i, 360f / mitades.size, true, esquina, Size(2 * radio, 2 * radio)) }
             val trazo = if (mana != null) TRAZOS_MANA[mana] else if (cual == "T") GIRAR else return@Canvas
             val lado = radio * 1.3f
             drawContext.canvas.save()
@@ -342,6 +350,6 @@ private fun Simbolo(cual: String) {
             }
             drawContext.canvas.restore()
         }
-        if (mana == null && cual != "T") Linea(cual, letra(if (cual.length > 1) 11 else 15, FontWeight.ExtraBold, PLOMO))
+        if (mana == null && cual != "T" && letrero.isNotEmpty()) Linea(letrero, letra(if (letrero.length > 1) 11 else 15, FontWeight.ExtraBold, PLOMO))
     }
 }

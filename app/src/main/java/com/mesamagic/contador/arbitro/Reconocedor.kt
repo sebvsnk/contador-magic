@@ -17,6 +17,7 @@ private val ARTICULOS = setOf("un", "una", "el", "la", "mi", "su", "tu")
 private const val MAX_PALABRAS = 9
 private const val PARECIDO = 0.8
 private const val PARECIDO_UNA = 0.86
+private const val SUENA = 0.6
 private const val LARGO_UNA = 7
 private const val DEMASIADO_VISTA = 400
 private const val MAX_ALTERNATIVAS = 5
@@ -88,12 +89,14 @@ class Reconocedor(private val fichero: Fichero, private val lexico: Lexico) {
             val trasCarta = palabras.getOrNull(antes) == "carta"
             if (palabras.getOrNull(antes) == "con") antes--
             val anunciada = palabras.getOrNull(antes) in ANUNCIAN || articulo && palabras.getOrNull(utiles[desde + n - 1] + 1) in ACTUAN
+            // «Relámpago mata a…», al empezar.
+            val empieza = utiles[desde] == 0 && palabras.getOrNull(utiles[desde + n - 1] + 1) in ACTUAN
             val valen = suenaAsi.filter { a ->
                 when {
                     trasCarta -> true
                     dichas.all { it in VACIAS } -> false
                     esDelJuego(dichas) -> !a.corto && anunciada && !articulo
-                    a.corriente || dichas.all { it in fichero.palabras } && n == 1 -> !a.corto && (n == utiles.size || anunciada)
+                    a.corriente || dichas.all { it in fichero.palabras } && n == 1 -> !a.corto && (n == utiles.size || anunciada || empieza)
                     else -> true
                 }
             }
@@ -138,6 +141,23 @@ class Reconocedor(private val fichero: Fichero, private val lexico: Lexico) {
         if (palabra.length < 4 || palabra in VACIAS || palabra in RELLENO || esDelJuego(listOf(palabra))) emptyList()
         else porPalabra[sonido(palabra)].orEmpty().map { it.first.carta }.distinct().takeIf { it.size <= MAX_CON }.orEmpty()
             .sortedBy { fichero.entradas[it].rango }.take(MAX_DUDOSAS)
+
+    /** El trozo que el dictado no ha entendido: de la primera a la última palabra que no es corriente ni del juego. */
+    fun raro(palabras: List<String>): IntRange? {
+        val raras = palabras.indices.filter { i ->
+            palabras[i].let { it.length > 2 && it !in ENLACES && it !in VACIAS && it !in RELLENO && it !in fichero.palabras && !esDelJuego(listOf(it)) }
+        }
+        return if (raras.isEmpty() || raras.last() - raras.first() >= MAX_PALABRAS) null else raras.first()..raras.last()
+    }
+
+    /** Las cartas que más se parecen a cómo suena todo eso junto, con el nombre que se parece: «blasfemasak» es Blasphemous Act. */
+    fun suenanA(palabras: List<String>): List<Pair<Int, String>> {
+        val clave = sonido(palabras.joinToString(""))
+        if (clave.length < LARGO_UNA) return emptyList()
+        return apodos.map { it to parecido(clave, sonido(it.clave), SUENA) }.filter { it.second > 0 }
+            .sortedWith(compareBy({ -it.second }, { fichero.entradas[it.first.carta].rango })).map { it.first.carta }.distinct().take(MAX_DUDOSAS)
+            .map { c -> c to fichero.entradas[c].nombres.maxBy { parecido(clave, sonido(trocear(it.texto).joinToString("")), 0.0) }.texto }
+    }
 
     private fun gana(a: Apodo, b: Apodo) = fichero.entradas[a.carta].rango < fichero.entradas[b.carta].rango
 

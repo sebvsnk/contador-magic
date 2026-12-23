@@ -53,6 +53,32 @@ interface Dictado {
     fun soltar()
 }
 
+/**
+ * Junta lo que se va oyendo. Tras una pausa hay dictados que empiezan de cero, y al acabar solo dan el último trozo;
+ * otros siguen con todo lo anterior.
+ */
+class Dicho {
+    private var antes = ""
+    private var ahora = ""
+    val todo get() = "$antes $ahora".trim()
+
+    /** Vuelve a hablar después de una pausa. */
+    fun empieza() {
+        antes = todo
+        ahora = ""
+    }
+
+    fun oye(texto: String): String {
+        ahora = texto.trim()
+        if (ahora.length >= antes.length && parecido(ahora.take(antes.length).lowercase(), antes.lowercase(), YA_LO_TRAE) > 0) antes = ""
+        return todo
+    }
+
+    private companion object {
+        const val YA_LO_TRAE = 0.7
+    }
+}
+
 /** Lee en voz alta, en español. */
 interface Lectura {
     fun leer(texto: String, alAcabar: () -> Unit)

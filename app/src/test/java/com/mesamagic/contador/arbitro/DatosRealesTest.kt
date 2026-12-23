@@ -1,6 +1,7 @@
 package com.mesamagic.contador.arbitro
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -56,12 +57,15 @@ class DatosRealesTest {
         assertEquals(emptyList<String>(), nombradas.filter { it !in nombres })
     }
 
-    /** «nivel | principio del titular | pregunta». */
+    private fun arbitro(fichero: Fichero) = Arbitro(::recurso).apply {
+        reglas = Reglas(dato("reglas.txt").readText())
+        baraja = Baraja(fichero, lexico)
+    }
+
+    /** «nivel | principio del titular | pregunta». Las últimas están escritas como las oyó el dictado de Android. */
     @Test
     fun contestaSobreCartasDeVerdad() = fichero().use { fichero ->
-        val arbitro = Arbitro(::recurso)
-        arbitro.reglas = Reglas(dato("reglas.txt").readText())
-        arbitro.baraja = Baraja(fichero, arbitro.lexico)
+        val arbitro = arbitro(fichero)
         val fallos = recurso("cartas.txt").lines().filter { " | " in it }.mapNotNull { linea ->
             val (nivel, titular, pregunta) = linea.split(" | ")
             val r = arbitro.responder(pregunta)
@@ -90,4 +94,19 @@ class DatosRealesTest {
 
     @Test
     fun seRevisaronConElReglamentoDeAhora() = assertEquals(EDICION_REVISADA, Reglas(dato("reglas.txt").readText()).edicion)
+
+    /** Lo que oye de verdad el dictado de Android en español cuando se dice el nombre en inglés. */
+    @Test
+    fun proponeCartasPorComoSuenan() = fichero().use { fichero ->
+        val arbitro = arbitro(fichero)
+        for ((oido, carta) in listOf("que hace cratero of bemod" to "Craterhoof Behemoth", "que hace blasfemasak" to "Blasphemous Act")) {
+            val duda = arbitro.responder(oido).dudas.single()
+            // Se ofrece con el nombre que se ha dicho, no con el español.
+            val opcion = duda.cartas.firstOrNull { it.nombre == carta }
+            assertNotNull("$oido: ${duda.palabra} -> ${duda.cartas.map { it.nombre }}", opcion)
+            val r = arbitro.responder(oido, cambios = mapOf(duda.donde to opcion!!.cual))
+            assertEquals(carta, r.cartas.single().carta.cara.nombre)
+            assertTrue(r.titular, r.titular.startsWith("Esto es lo que dice"))
+        }
+    }
 }

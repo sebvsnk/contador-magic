@@ -38,43 +38,43 @@ La primera vez se pide permiso para descargar. Sin descargar nada, las respuesta
 
 **Archivos:** `arbitro/Texto.kt`, `arbitro/Reglas.kt`, `arbitro/Lexico.kt`, `resources/arbitro/lexico.txt`.
 
-- [ ] `Reglas(texto)`: edición, `texto(numero)`, `buscar(palabras, cuantas)` y `huella(numero)`, que no cambia si solo cambian los números citados dentro.
-- [ ] `Lexico`: conceptos con sus formas en español, sus errores de dictado, sus palabras en inglés y si son una mecánica.
+- [x] `Reglas(texto)`: edición, `texto(numero)`, `buscar(palabras, cuantas)` y `huella(numero)`, que no cambia si solo cambian los números citados dentro.
+- [x] `Lexico`: conceptos con sus formas en español, sus errores de dictado, sus palabras en inglés y si son una mecánica.
 
 ## Tarea 2: Cartas
 
 **Archivos:** `arbitro/Carta.kt`, `arbitro/Fichero.kt`, `arbitro/Reconocer.kt`.
 
-- [ ] Del archivo de MTGJSON a un fichero propio, carta a carta y sin cargarlo entero en memoria.
-- [ ] Reconocer nombres en español e inglés, enteros, cortos («Vito») o mal dictados («sangre esquisita»), con alternativas para corregirlo.
+- [x] Del archivo de MTGJSON a un fichero propio, carta a carta y sin cargarlo entero en memoria.
+- [x] Reconocer nombres en español e inglés, enteros, cortos («Vito») o mal dictados («sangre esquisita»), con alternativas para corregirlo.
 
 ## Tarea 3: Respuestas y comprobaciones
 
 **Archivos:** `arbitro/Respuestas.kt`, `arbitro/Comprobar.kt`, `arbitro/Arbitro.kt`, `resources/arbitro/respuestas.txt`, `resources/arbitro/huellas.txt`.
 
-- [ ] Respuestas revisadas, con sus reglas comprobadas contra el reglamento de verdad.
-- [ ] Comprobaciones: contrarrestar, hacer objetivo y destruir, cuándo se lanza, atacar recién entrada, si es legal, si puede ser comandante y si cabe en su mazo.
-- [ ] Medir con preguntas escritas de otra forma: aciertos, «no lo sé» y errores. Un error cuenta más que un «no lo sé».
+- [x] Respuestas revisadas, con sus reglas comprobadas contra el reglamento de verdad.
+- [x] Comprobaciones: contrarrestar, hacer objetivo y destruir, cuándo se lanza, atacar recién entrada, si es legal, si puede ser comandante y si cabe en su mazo.
+- [x] Medir con preguntas escritas de otra forma: aciertos, «no lo sé» y errores. Un error cuenta más que un «no lo sé».
 
 ## Tarea 4: Biblioteca
 
 **Archivos:** `arbitro/Biblioteca.kt`, `cartas/Red.kt`.
 
-- [ ] Descargar con progreso, cambiar de golpe al terminar, mirar si hay algo nuevo y avisar si una regla citada ha cambiado.
+- [x] Descargar con progreso, cambiar de golpe al terminar, mirar si hay algo nuevo y avisar si una regla citada ha cambiado.
 
 ## Tarea 5: Voz
 
 **Archivos:** `arbitro/Dictado.kt`, `arbitro/Lectura.kt`.
 
-- [ ] Dictado en la tablet; si no lo tiene, descargarlo, usar el de internet si la persona lo acepta, o escribir.
+- [x] Dictado en la tablet; si no lo tiene, descargarlo, usar el de internet si la persona lo acepta, o escribir.
 
 ## Tarea 6: Pantallas
 
 **Archivos:** `arbitro/ArbitroViewModel.kt`, `mesa/PlacaArbitro.kt`, `mesa/Mesa.kt`, `mesa/Isla.kt`, `MainActivity.kt`.
 
-- [ ] Las cinco pantallas de la maqueta, más la de descargar los datos y la de elegir dictado.
+- [x] Las cinco pantallas de la maqueta, más la de descargar los datos y la de elegir dictado.
 
 ## Tarea 7: Repaso final
 
-- [ ] Todas las pruebas, con y sin emulador, y una descarga de verdad en el emulador.
-- [ ] Especificación, README y guía de la tablet al día. APK. No se une a `main` ni se sube sin que la persona lo pida.
+- [x] Todas las pruebas, con y sin emulador, y una descarga de verdad en el emulador.
+- [x] Especificación, README y guía de la tablet al día. APK. No se une a `main` ni se sube sin que la persona lo pida.

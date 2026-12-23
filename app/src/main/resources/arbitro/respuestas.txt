@@ -1235,6 +1235,14 @@ t no-contrarrestar
 - Lo demás que haga el contrahechizo sí ocurre.
 r 101.2 «No puede» manda | 701.6a Contrarrestar
 
+responder-incontrarrestable
+t no-contrarrestar responder
+? ¿Puedo responder a un hechizo que no se puede contrarrestar?
+? Si un hechizo no puede ser contrarrestado, ¿se puede responder?
+= Sí. Se puede responder, aunque no se pueda contrarrestar.
+- Lo que respondas se resuelve antes: por ejemplo, salvar o sacrificar una criatura.
+r 117.1a Cuándo se lanza cada cosa | 101.2 «No puede» manda
+
 objetivo
 t objetivo
 ? ¿Cómo sé si una carta hace objetivo?
@@ -1445,6 +1453,7 @@ dano-comandante-robado
 t dano-comandante robar-control/control/robar-comandante
 ? Si me roban el comandante y me pega, ¿es daño de comandante?
 ? Robo un comandante y ataco con él, ¿cuenta como daño de comandante?
+? ¿Qué pasa con el daño de comandante si cambia de control?
 = Sí. Sigue siendo comandante lo controle quien lo controle.
 - Cuenta el daño de ese comandante a cada jugador, también a su propio dueño.
 r 903.3 Qué es un comandante | 903.10a Daño de comandante

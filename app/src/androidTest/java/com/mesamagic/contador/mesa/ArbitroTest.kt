@@ -126,7 +126,7 @@ class ArbitroTest {
         ver("Todo listo")
         tocar("Preguntar")
         ver("Te escucho")
-        ver("Reglamento de marzo de 2031")
+        ver("Reglamento de\nmarzo de 2031")
     }
 
     @Test fun sinEspanolDeCasaDejaElegir() {

@@ -75,7 +75,9 @@ class Arbitro(archivo: (String) -> String) {
         val vistas = (
             encontradas.mapNotNull { v ->
                 if (v.desde in cambios) cambios[v.desde]?.let { nueva -> Vista(listOf(nueva) + (v.cartas - nueva), v.desde, v.hasta) } else v
-            } + cambios.filter { (donde, cual) -> cual != null && encontradas.none { it.desde == donde } }.map { (donde, cual) -> Vista(listOf(cual!!), donde, donde) }
+            } + cambios.filter { (donde, cual) -> cual != null && encontradas.none { it.desde == donde } }.map { (donde, cual) ->
+                Vista(listOf(cual!!), donde, baraja!!.reconocedor.raro(palabras)?.takeIf { it.first == donde && encontradas.isEmpty() }?.last ?: donde)
+            }
             ).sortedBy { it.desde }
         val menciones = vistas.map { v -> Mencion(baraja!!.fichero.carta(v.cartas.first()), v.desde, opciones(v.cartas.drop(1))) }
         val sinCartas = palabras.filterIndexed { i, _ -> vistas.none { i in it.desde..it.hasta } }
@@ -136,10 +138,18 @@ class Arbitro(archivo: (String) -> String) {
 
     private fun opciones(cuales: List<Int>) = cuales.map { Opcion(it, nombre(it)) }
 
-    private fun dudas(palabras: List<String>, vistas: List<Vista>, cambios: Map<Int, Int?>): List<Duda> = palabras.indices
-        .filter { i -> i !in cambios && vistas.none { i in it.desde..it.hasta } }
-        .mapNotNull { i -> baraja?.reconocedor?.con(palabras[i])?.takeIf { it.isNotEmpty() }?.let { Duda(i, palabras[i], opciones(it)) } }
-        .take(1)
+    private fun dudas(palabras: List<String>, vistas: List<Vista>, cambios: Map<Int, Int?>): List<Duda> {
+        val reconocedor = baraja?.reconocedor ?: return emptyList()
+        if (vistas.isEmpty()) reconocedor.raro(palabras)?.takeIf { it.first !in cambios }?.let { raro ->
+            val dichas = palabras.slice(raro)
+            val suenan = reconocedor.suenanA(dichas)
+            if (suenan.isNotEmpty()) return listOf(Duda(raro.first, dichas.joinToString(" "), suenan.map { (cual, nombre) -> Opcion(cual, nombre) }))
+        }
+        return palabras.indices
+            .filter { i -> i !in cambios && vistas.none { i in it.desde..it.hasta } }
+            .mapNotNull { i -> reconocedor.con(palabras[i]).takeIf { it.isNotEmpty() }?.let { Duda(i, palabras[i], opciones(it)) } }
+            .take(1)
+    }
 
     /** La respuesta que se ha elegido entre las parecidas. */
     fun elegir(anterior: Respuesta, cual: Encontrada): Respuesta =

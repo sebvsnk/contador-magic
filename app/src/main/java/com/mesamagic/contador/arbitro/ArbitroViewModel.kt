@@ -33,8 +33,14 @@ enum class Paso {
     BUSCAR,
 }
 
-/** [edicion] y [cartas] de lo descargado. [avance], de 0 a 1 mientras se descarga. */
-data class Datos(val edicion: String? = null, val cartas: Int = 0, val avance: Float? = null, val fallo: Boolean = false) {
+/** [edicion] y [cartas] de lo descargado. [cargando]: aún se está abriendo. [avance], de 0 a 1 mientras se descarga. */
+data class Datos(
+    val edicion: String? = null,
+    val cartas: Int = 0,
+    val cargando: Boolean = false,
+    val avance: Float? = null,
+    val fallo: Boolean = false,
+) {
     val hay get() = edicion != null && cartas > 0
 }
 
@@ -43,6 +49,8 @@ data class ReglaAbierta(val cita: Cita, val texto: String?)
 data class UiArbitro(
     val abierto: Boolean = false,
     val paso: Paso = Paso.OIR,
+    /** Está averiguando si el dictado sabe español. */
+    val preparando: Boolean = false,
     val escuchando: Boolean = false,
     val conInternet: Boolean = false,
     /** Lo oído o escrito hasta ahora. */
@@ -151,10 +159,13 @@ class ArbitroViewModel(
         when {
             oido == Oido.LISTO -> oir(conInternet = false)
             // El español puede haberse descargado desde la última vez.
-            oido == null || oido == Oido.DESCARGANDO || oido == Oido.DESCARGABLE -> dictado.mirar { nuevo ->
-                _ui.update { it.copy(oido = nuevo) }
-                if (_ui.value.run { abierto && paso == Paso.OIR && !escuchando }) {
-                    if (nuevo == Oido.LISTO) oir(conInternet = false) else sinVoz(nuevo)
+            oido == null || oido == Oido.DESCARGANDO || oido == Oido.DESCARGABLE -> {
+                _ui.update { it.copy(preparando = true) }
+                dictado.mirar { nuevo ->
+                    _ui.update { it.copy(oido = nuevo, preparando = false) }
+                    if (_ui.value.run { abierto && paso == Paso.OIR && !escuchando }) {
+                        if (nuevo == Oido.LISTO) oir(conInternet = false) else sinVoz(nuevo)
+                    }
                 }
             }
             else -> sinVoz(oido)
@@ -213,7 +224,7 @@ class ArbitroViewModel(
         limite?.cancel()
         dictado.soltar()
         _nivel.value = 0f
-        _ui.update { it.copy(escuchando = false) }
+        _ui.update { it.copy(preparando = false, escuchando = false) }
     }
 
     /** Pide a Android el dictado en español, para la próxima vez. */
@@ -357,6 +368,7 @@ class ArbitroViewModel(
     private fun cargar() {
         if (cargado) return
         cargado = true
+        _ui.update { it.copy(datos = it.datos.copy(cargando = !falta)) }
         viewModelScope.launch {
             val hay = withContext(fondo) { biblioteca.abrir() }
             usar(hay)
@@ -398,7 +410,11 @@ class ArbitroViewModel(
             pistas = arbitro.pistas()
         }
         _ui.update {
-            it.copy(datos = it.datos.copy(edicion = hay.reglas?.edicion ?: it.datos.edicion, cartas = hay.fichero?.entradas?.size ?: it.datos.cartas))
+            it.copy(
+                datos = it.datos.copy(
+                    edicion = hay.reglas?.edicion ?: it.datos.edicion, cartas = hay.fichero?.entradas?.size ?: it.datos.cartas, cargando = false,
+                ),
+            )
         }
         if (_ui.value.datos.hay) falta = false
         // Lo que se dijo mientras se cargaban las cartas se entiende ahora mejor.

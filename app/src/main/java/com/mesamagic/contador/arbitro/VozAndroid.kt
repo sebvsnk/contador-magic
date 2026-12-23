@@ -14,27 +14,59 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import java.util.Locale
 
 private const val SILENCIO_MS = 5000L
 
-/** El dictado de Android. */
+/** Lo que se espera a que el motor diga qué idiomas tiene. */
+private const val CONSULTA_MS = 3000L
+
+/** Al soltarlo, el motor aguanta un poco por si se vuelve a preguntar. */
+private const val GUARDADO_MS = 10_000L
+private const val REINTENTO_MS = 500L
+
+/**
+ * El dictado de Android. Usa el mismo motor para mirar los idiomas y para escuchar: si se suelta uno
+ * mientras otro empieza, Android corta los dos.
+ */
 class DictadoAndroid(private val contexto: Context) : Dictado {
+    private val principal = Handler(Looper.getMainLooper())
     private var motor: SpeechRecognizer? = null
+    private var deInternet = false
     private var idioma = preferido(emptyList())
+
+    /** Cambia cada vez que se empieza o se deja de escuchar: lo que llega tarde no cuenta. */
+    private var turno = 0
+    private var oyendo = false
 
     override val permitido get() = contexto.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
+    private fun motor(conInternet: Boolean): SpeechRecognizer {
+        principal.removeCallbacksAndMessages(null)
+        motor?.let { if (deInternet == conInternet) return it }
+        destruir()
+        deInternet = conInternet
+        return (if (conInternet) SpeechRecognizer.createSpeechRecognizer(contexto) else SpeechRecognizer.createOnDeviceSpeechRecognizer(contexto))
+            .also { motor = it }
+    }
+
+    private fun destruir() {
+        motor?.destroy()
+        motor = null
+    }
+
     override fun mirar(alSaber: (Oido) -> Unit) {
-        val hayNormal = SpeechRecognizer.isRecognitionAvailable(contexto)
-        val sinDentro = if (hayNormal) Oido.INTERNET else Oido.NINGUNO
+        val sinDentro = if (SpeechRecognizer.isRecognitionAvailable(contexto)) Oido.INTERNET else Oido.NINGUNO
         if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(contexto)) return alSaber(sinDentro)
-        val consulta = SpeechRecognizer.createOnDeviceSpeechRecognizer(contexto)
+        soltar()
+        val este = turno
         fun saber(oido: Oido) {
-            consulta.destroy()
+            if (este != turno) return
+            soltar()
             alSaber(oido)
         }
-        consulta.checkRecognitionSupport(intento(emptyList()), contexto.mainExecutor, object : RecognitionSupportCallback {
+        motor(conInternet = false).checkRecognitionSupport(intento(emptyList()), contexto.mainExecutor, object : RecognitionSupportCallback {
             override fun onSupportResult(s: RecognitionSupport) {
                 val (cuales, oido) = listOf(
                     s.installedOnDeviceLanguages to Oido.LISTO,
@@ -48,51 +80,70 @@ class DictadoAndroid(private val contexto: Context) : Dictado {
             // Hay motores que no saben decirlo: se prueba, y si no tiene español lo dirá al escuchar.
             override fun onError(codigo: Int) = saber(Oido.LISTO)
         })
+        principal.postDelayed({ saber(Oido.LISTO) }, CONSULTA_MS)
     }
 
     override fun bajar() {
-        val motor = SpeechRecognizer.createOnDeviceSpeechRecognizer(contexto)
-        motor.triggerModelDownload(intento(emptyList()))
-        motor.destroy()
+        soltar()
+        motor(conInternet = false).triggerModelDownload(intento(emptyList()))
+        soltar()
     }
 
     override fun escuchar(conInternet: Boolean, pistas: List<String>, oyente: Oyente) {
         soltar()
-        var ultimo = ""
-        val nuevo = if (conInternet) SpeechRecognizer.createSpeechRecognizer(contexto) else SpeechRecognizer.createOnDeviceSpeechRecognizer(contexto)
+        empezar(conInternet, pistas, oyente, reintentar = true)
+    }
+
+    private fun empezar(conInternet: Boolean, pistas: List<String>, oyente: Oyente, reintentar: Boolean) {
+        val este = ++turno
+        val dicho = Dicho()
         fun acabar(texto: String, fallo: Fallo?) {
-            // Puede llegar tarde, cuando ya se está escuchando otra vez.
-            if (motor !== nuevo) return
+            if (este != turno) return
+            oyendo = false
             soltar()
             oyente.acaba(texto, fallo)
         }
-        motor = nuevo
-        nuevo.setRecognitionListener(object : RecognitionListener {
+        val motor = motor(conInternet)
+        motor.setRecognitionListener(object : RecognitionListener {
             override fun onPartialResults(datos: Bundle?) {
-                datos.mejor()?.let { ultimo = it; oyente.oye(it) }
+                if (este == turno) datos.mejor()?.let { oyente.oye(dicho.oye(it)) }
             }
 
-            override fun onResults(datos: Bundle?) = (datos.mejor() ?: ultimo).let { acabar(it, if (it.isEmpty()) Fallo.NADA else null) }
-            override fun onError(codigo: Int) = acabar(ultimo, fallo(codigo))
+            override fun onResults(datos: Bundle?) = (datos.mejor()?.let(dicho::oye) ?: dicho.todo).let { acabar(it, if (it.isEmpty()) Fallo.NADA else null) }
+
+            override fun onError(codigo: Int) {
+                if (este != turno) return
+                Log.w("Dictado", "error $codigo, idioma $idioma, internet $conInternet")
+                if (!reintentar || dicho.todo.isNotEmpty() || codigo !in CORTES) return acabar(dicho.todo, fallo(codigo))
+                destruir()
+                principal.postDelayed({ if (este == turno) empezar(conInternet, pistas, oyente, reintentar = false) }, REINTENTO_MS)
+            }
 
             // Va más o menos de -2 a 10 decibelios.
-            override fun onRmsChanged(nivel: Float) = oyente.nivel(((nivel + 2) / 12).coerceIn(0f, 1f))
+            override fun onRmsChanged(nivel: Float) {
+                if (este == turno) oyente.nivel(((nivel + 2) / 12).coerceIn(0f, 1f))
+            }
+
+            override fun onBeginningOfSpeech() = dicho.empieza()
             override fun onReadyForSpeech(datos: Bundle?) = Unit
-            override fun onBeginningOfSpeech() = Unit
             override fun onBufferReceived(datos: ByteArray?) = Unit
             override fun onEndOfSpeech() = Unit
             override fun onEvent(tipo: Int, datos: Bundle?) = Unit
         })
-        nuevo.startListening(intento(pistas).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !conInternet))
+        oyendo = true
+        motor.startListening(intento(pistas).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !conInternet))
     }
 
     override fun terminar() {
-        motor?.stopListening()
+        if (oyendo) motor?.stopListening()
     }
 
     override fun soltar() {
-        motor?.destroy()
-        motor = null
+        turno++
+        principal.removeCallbacksAndMessages(null)
+        if (oyendo) motor?.cancel()
+        oyendo = false
+        if (motor != null) principal.postDelayed(::destruir, GUARDADO_MS)
     }
 
     private fun intento(pistas: List<String>) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -121,6 +172,11 @@ class DictadoAndroid(private val contexto: Context) : Dictado {
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> Fallo.SIN_RED
         SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> Fallo.SIN_IDIOMA
         else -> Fallo.OTRO
+    }
+
+    private companion object {
+        /** El motor estaba ocupado o se ha cerrado: a la segunda suele ir. */
+        val CORTES = setOf(SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_SERVER_DISCONNECTED)
     }
 }
 
