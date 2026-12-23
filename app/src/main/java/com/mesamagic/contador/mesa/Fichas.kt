@@ -129,7 +129,7 @@ fun tintaDeNombre(jugador: Int) = if (claro(jugador)) 0xFF14110C else 0xFFF6F2E8
 
 fun tinteDeNombre(jugador: Int) = Color(COLORES[jugador].first).let {
     if (claro(jugador)) Tinte(lerp(it, Color.White, 0.12f).copy(alpha = 0.82f), luz = 1.2f)
-    else Tinte(it.copy(alpha = 0.72f), luz = 0.62f)
+    else Tinte(it.copy(alpha = 0.76f), luz = 0.62f)
 }
 
 /** Todo lo que va sobre el vidrio de un panel: el nombre y los contadores o lo que se esté cambiando. */
