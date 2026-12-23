@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Mana
+import com.mesamagic.contador.juego.Titulo
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
@@ -356,6 +357,82 @@ enum class Dibujo(val capas: List<Capa>) {
             ),
         ),
     ),
+    MONARCA(
+        listOf(
+            Capa(
+                "M2.500 8.500L9 14.500 16 4l7 10.500 6.500-6L26.500 23h-21Z",
+                0xFFF2B91D, 1.6f,
+            ),
+            Capa(
+                "M5.500 23h21v5h-21Z",
+                0xFFD79A35, 1.6f,
+            ),
+            Capa(
+                "M14 18.500l2-2.700 2 2.700-2 2.700Z",
+                0xFFD8483A, 1.0f,
+            ),
+        ),
+    ),
+    INICIATIVA(
+        listOf(
+            Capa(
+                "M12.500 20h7l-1.500 10h-4Z",
+                0xFF8A5A2B, 1.6f,
+            ),
+            Capa(
+                "M8.500 16h15l-2 5h-11Z",
+                0xFFA9B0BC, 1.6f,
+            ),
+            Capa(
+                "M16.500 1.500c.5 4 6 5.500 6 10.500 0 2-.8 3.200-1.700 4H11.200c-1-.8-1.700-2-1.700-4 0-3 2-4 2.500-6.500 1.300.5 2 1.500 2.300 2.500 1.500-1.500 2.400-3.500 2.200-6.500Z",
+                0xFFF0812C, 1.6f,
+            ),
+            Capa(
+                "M16 9.500c1.500 1.800 2.700 2.600 2.700 4.400 0 .9-.3 1.600-.7 2.100h-4c-.5-.5-.8-1.200-.8-2.100 0-1.800 1.800-2.600 2.800-4.400Z",
+                0xFFF7D34A, 0f,
+            ),
+        ),
+    ),
+    CADA_RIVAL(
+        listOf(
+            Capa(
+                "M16 28.500C8 22.500 3 17.500 3 11.500 3 7.200 6.200 4.500 9.700 4.500c2.700 0 5 1.400 6.300 3.800C17.300 5.900 19.600 4.500 22.300 4.500 25.800 4.500 29 7.200 29 11.500 29 17.500 24 22.500 16 28.500Z",
+                0xFFD8483A, 1.6f,
+            ),
+            Capa(
+                "M9 13h14v4.500H9Z",
+                0xFFF0EBDF, 1.4f,
+            ),
+        ),
+    ),
+    MOMENTO(
+        listOf(
+            Capa(
+                "M11 5.500a7.500 7.500 0 1 0 0 15a7.500 7.500 0 0 0 0-15Z",
+                0xFFF2CB1D, 1.6f,
+            ),
+            Capa(
+                "M24 9.500a9.500 9.500 0 1 0 6 13.500A8.500 8.500 0 0 1 24 9.500Z",
+                0xFF8FA6E8, 1.6f,
+            ),
+        ),
+    ),
+    MAS(
+        listOf(
+            Capa(
+                "M13 4h6v9h9v6h-9v9h-6v-9H4v-6h9Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
+    VOLVER(
+        listOf(
+            Capa(
+                "M13 5L3 16l10 11v-7h16v-8H13Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
 }
 
 fun dibujo(contador: Contador): Dibujo = when (contador) {
@@ -372,6 +449,8 @@ fun dibujo(contador: Contador): Dibujo = when (contador) {
     Contador.COMIDA -> Dibujo.COMIDA
     Contador.TORMENTA -> Dibujo.TORMENTA
 }
+
+fun dibujo(titulo: Titulo): Dibujo = if (titulo == Titulo.MONARCA) Dibujo.MONARCA else Dibujo.INICIATIVA
 
 /** La moneda enseña el lado que ha salido; sin [resultado], la cara. */
 fun dibujo(que: Azar, resultado: Int = 1): Dibujo = when (que) {

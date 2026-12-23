@@ -48,7 +48,9 @@ import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.dibujo
 import com.mesamagic.contador.juego.Ajuste
 import com.mesamagic.contador.juego.Azar
+import com.mesamagic.contador.juego.CadaRival
 import com.mesamagic.contador.juego.Cambio
+import com.mesamagic.contador.juego.CambioDeMomento
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Deshacer
 import com.mesamagic.contador.juego.Elegido
@@ -59,6 +61,7 @@ import com.mesamagic.contador.juego.Marcado
 import com.mesamagic.contador.juego.Molida
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.Tirada
+import com.mesamagic.contador.juego.Tomado
 import com.mesamagic.contador.juego.Turno
 import com.mesamagic.contador.juego.Vaciado
 import com.mesamagic.contador.juego.estado
@@ -168,7 +171,7 @@ private fun Renglon(linea: Linea) {
     }
 }
 
-/** Nulo en la moneda y los dados, que no son de nadie. */
+/** Nulo en la moneda, los dados, el día y la noche, que no son de nadie. */
 private fun jugador(cambio: Cambio): Int? = when (cambio) {
     is Ajuste -> cambio.jugador
     is Molida -> cambio.jugador
@@ -176,6 +179,9 @@ private fun jugador(cambio: Cambio): Int? = when (cambio) {
     is Elegido -> cambio.jugador
     is Vaciado -> cambio.jugador
     is Tirada -> cambio.resultado.takeIf { cambio.que == Azar.RIVAL }
+    is Tomado -> cambio.jugador
+    is CadaRival -> cambio.jugador
+    is CambioDeMomento -> null
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 
@@ -186,6 +192,9 @@ private fun icono(cambio: Cambio): Dibujo = when (cambio) {
     is Elegido -> dibujo(cambio.contador)
     is Vaciado -> Dibujo.MANA
     is Tirada -> dibujo(cambio.que, cambio.resultado)
+    is Tomado -> dibujo(cambio.titulo)
+    is CadaRival -> Dibujo.CADA_RIVAL
+    is CambioDeMomento -> Dibujo.MOMENTO
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 

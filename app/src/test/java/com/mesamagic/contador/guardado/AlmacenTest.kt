@@ -8,9 +8,12 @@ import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Arte
 import com.mesamagic.contador.juego.Azar
+import com.mesamagic.contador.juego.Gana
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
+import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.deshacer
 import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
@@ -19,7 +22,9 @@ import com.mesamagic.contador.juego.mesa
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.quitar
+import com.mesamagic.contador.juego.quitarACadaRival
 import com.mesamagic.contador.juego.tirar
+import com.mesamagic.contador.juego.tomar
 import com.mesamagic.contador.juego.vaciarMana
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +46,8 @@ class AlmacenTest {
             .moler(2, 40).marcar(3, Marca.SALE, 50).marcar(3, null, 60).deshacer(70)
             .elegir(1, TESOROS, 80).ajustar(1, MANA, 2, 90, origen = 1).vaciarMana(1, 100).quitar(1, MANA, 110)
             .tirar(Azar.D20, Random(1), 120).tirar(Azar.RIVAL, Random(1), 130)
+            .tomar(1, Titulo.MONARCA, 140).tomar(2, Titulo.INICIATIVA, 150).cambiarMomento(160)
+            .quitarACadaRival(3, 2, Gana.LO_DE_TODOS, 170)
         almacen.guardar(p)
         assertEquals(p, almacen.leer())
     }

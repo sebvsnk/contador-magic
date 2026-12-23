@@ -33,11 +33,16 @@ fun Partida.historial(): List<GrupoTurno> {
     }
 }
 
-/** Lo que han cambiado las vidas de alguien en el grupo de toques que sigue abierto. */
-fun Partida.aviso(jugador: Int, ahora: Long): Int? = ajustesAbiertos().lastOrNull {
-    it.jugador == jugador && ahora - it.hora in 0 until AGRUPAR_MS &&
-        (it.contador == Contador.VIDA || it.contador == Contador.COMANDANTE)
-}?.let { if (it.contador == Contador.VIDA) it.cantidad else -it.cantidad }
+/** Lo que acaban de cambiar las vidas de alguien: con sus toques aún abiertos o, si no, al quitar a cada rival. */
+fun Partida.aviso(jugador: Int, ahora: Long): Int? {
+    fun reciente(c: Cambio) = ahora - c.hora in 0 until AGRUPAR_MS
+    val toque = ajustesAbiertos().lastOrNull {
+        it.jugador == jugador && reciente(it) && (it.contador == Contador.VIDA || it.contador == Contador.COMANDANTE)
+    }
+    if (toque != null) return if (toque.contador == Contador.VIDA) toque.cantidad else -toque.cantidad
+    val aTodos = cambios.lastOrNull { it !is Ajuste && it !is Tirada } as? CadaRival
+    return aTodos?.takeIf(::reciente)?.para(jugador)?.takeIf { it != 0 }
+}
 
 private fun linea(cambio: Cambio, antes: Cuenta, despues: Cuenta, anulada: Boolean): Linea {
     val config = antes.config
@@ -73,6 +78,21 @@ private fun linea(cambio: Cambio, antes: Cuenta, despues: Cuenta, anulada: Boole
         }
         is Vaciado -> con("${config.nombre(cambio.jugador)} vacía su maná", valor(Contador.MANA), cambio.jugador)
         is Tirada -> Linea(cambio, texto(cambio, config), null, null, anulada)
+        is Tomado -> con(
+            config.nombre(cambio.jugador) + if (cambio.titulo == Titulo.MONARCA) " es monarca" else " toma la iniciativa",
+            null,
+            cambio.jugador,
+        )
+        is CadaRival -> {
+            val aQuien = cambio.rivales.singleOrNull()?.let(config::nombre) ?: "cada rival"
+            val gana = if (cambio.gana > 0) " y gana ${cambio.gana}" else ""
+            val texto = "${config.nombre(cambio.jugador)} quita ${vidas(cambio.cantidad)} a $aQuien$gana"
+            con(texto, if (cambio.gana > 0) valor(Contador.VIDA) else null, cambio.jugador)
+        }
+        is CambioDeMomento -> {
+            val texto = if (cambio.momento == Momento.DIA) "Se hace de día" else "Se hace de noche"
+            Linea(cambio, texto, null, null, anulada)
+        }
         is Turno, is Deshacer -> error("No tienen línea propia")
     }
 }

@@ -67,6 +67,38 @@ fun Partida.vaciarMana(jugador: Int, hora: Long): Partida =
     if (estado().jugadores[jugador].valor(Contador.MANA) == 0) this
     else copy(cambios = cambios + Vaciado(siguienteId(), hora, jugador))
 
+fun Partida.tomar(jugador: Int, titulo: Titulo, hora: Long): Partida {
+    val e = estado()
+    if (e.jugadores[jugador].causa != null || e.titulos[titulo] == jugador) return this
+    return copy(cambios = cambios + Tomado(siguienteId(), hora, jugador, titulo))
+}
+
+/** La primera vez se hace de día; luego se alterna. */
+fun Partida.cambiarMomento(hora: Long): Partida {
+    val momento = if (estado().momento == Momento.DIA) Momento.NOCHE else Momento.DIA
+    return copy(cambios = cambios + CambioDeMomento(siguienteId(), hora, momento))
+}
+
+/** Lo que gana en total quien quita [cantidad] vidas a cada uno de sus [rivales]. */
+fun Gana.total(cantidad: Int, rivales: Int): Int = when (this) {
+    Gana.NADA -> 0
+    Gana.LO_DE_UNO -> cantidad
+    Gana.LO_DE_TODOS -> cantidad * rivales
+}
+
+fun Partida.quitarACadaRival(jugador: Int, cantidad: Int, gana: Gana, hora: Long): Partida {
+    require(cantidad > 0) { "Tienen que perder algo, no $cantidad" }
+    val e = estado()
+    val rivales = e.rivales(jugador)
+    if (e.jugadores[jugador].causa != null || rivales.isEmpty()) return this
+    val total = gana.total(cantidad, rivales.size)
+    return copy(cambios = cambios + CadaRival(siguienteId(), hora, jugador, cantidad, rivales, total))
+}
+
+/** Lo último que quitó [jugador] a cada rival, para proponérselo otra vez. */
+fun Partida.ultimoCadaRival(jugador: Int): CadaRival? =
+    vigentes().filterIsInstance<CadaRival>().lastOrNull { it.jugador == jugador }
+
 /** Queda en el historial y no se puede deshacer: así nadie repite a escondidas hasta que le salga bien. */
 fun Partida.tirar(que: Azar, azar: Random, hora: Long): Partida {
     val resultado = estado().posibles(que).randomOrNull(azar) ?: return this

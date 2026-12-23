@@ -86,6 +86,50 @@ enum class Azar(val caras: Int) { MONEDA(2), RIVAL(0), D4(4), D6(6), D8(8), D10(
 @SerialName("tirada")
 data class Tirada(override val id: Int, override val hora: Long, val que: Azar, val resultado: Int) : Cambio
 
+/** Lo que solo puede tener una persona a la vez y, desde que aparece, siempre tiene alguien. */
+enum class Titulo { MONARCA, INICIATIVA }
+
+/** [jugador] pasa a tener [titulo], lo tuviera quien lo tuviera. */
+@Serializable
+@SerialName("titulo")
+data class Tomado(override val id: Int, override val hora: Long, val jugador: Int, val titulo: Titulo) : Cambio
+
+/** Cuánto gana quien quita vidas a cada rival. */
+enum class Gana { NADA, LO_DE_UNO, LO_DE_TODOS }
+
+/** Cada uno de los [rivales], que son quienes seguían en juego, pierde [cantidad] vidas, y [jugador] suma [gana]. */
+@Serializable
+@SerialName("cadaRival")
+data class CadaRival(
+    override val id: Int,
+    override val hora: Long,
+    val jugador: Int,
+    val cantidad: Int,
+    val rivales: List<Int>,
+    val gana: Int,
+) : Cambio {
+    /** Con un solo rival, lo de uno y lo de todos es lo mismo. */
+    val comoGana: Gana get() = when (gana) {
+        0 -> Gana.NADA
+        cantidad -> Gana.LO_DE_UNO
+        else -> Gana.LO_DE_TODOS
+    }
+
+    /** Lo que cambian las vidas de alguien. */
+    fun para(quien: Int): Int = when (quien) {
+        in rivales -> -cantidad
+        jugador -> gana
+        else -> 0
+    }
+}
+
+enum class Momento { DIA, NOCHE }
+
+/** Se hace de día o de noche para toda la mesa. */
+@Serializable
+@SerialName("momento")
+data class CambioDeMomento(override val id: Int, override val hora: Long, val momento: Momento) : Cambio
+
 /** Anula otro cambio, que sigue en la lista para que se vea tachado. */
 @Serializable
 @SerialName("deshacer")

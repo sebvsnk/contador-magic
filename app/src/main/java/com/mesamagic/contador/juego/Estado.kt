@@ -37,16 +37,29 @@ data class EstadoJugador(
     }
 }
 
-/** [muele] es la radiación que quien tiene el turno aún no ha resuelto; 0 si no hay nada que avisar. */
-data class Estado(val jugadores: List<EstadoJugador>, val turno: Int, val ronda: Int, val muele: Int) {
+/**
+ * [muele] es la radiación que quien tiene el turno aún no ha resuelto; 0 si no hay nada que avisar. En [titulos]
+ * solo están los que ya han salido, con quien los tiene; [momento] es nulo hasta que se hace de día o de noche.
+ */
+data class Estado(
+    val jugadores: List<EstadoJugador>,
+    val turno: Int,
+    val ronda: Int,
+    val muele: Int,
+    val titulos: Map<Titulo, Int>,
+    val momento: Momento?,
+) {
     private val enPie get() = jugadores.indices.filter { jugadores[it].causa == null }
     val terminada: Boolean get() = enPie.size <= 1
 
     /** Nulo mientras se juega, y también si han caído todos. */
     val ganador: Int? get() = enPie.singleOrNull()
 
+    /** Quienes siguen en juego, sin contar a [de]. */
+    fun rivales(de: Int): List<Int> = enPie - de
+
     /** Lo que puede salir al tirar. Un rival es quien sigue en juego sin tener el turno. */
-    fun posibles(que: Azar): List<Int> = if (que == Azar.RIVAL) enPie - turno else (1..que.caras).toList()
+    fun posibles(que: Azar): List<Int> = if (que == Azar.RIVAL) rivales(turno) else (1..que.caras).toList()
 }
 
 fun Partida.estado(): Estado = vigentes().fold(Cuenta(config)) { c, cambio -> c.con(cambio) }.estado()
@@ -66,7 +79,8 @@ internal data class Numeros(
 
 /**
  * Lo acumulado hasta un punto de la partida. [avisa] dice si quien tiene el turno lo empezó con radiación
- * y no la ha resuelto: la que se gana en el propio turno no avisa hasta el siguiente.
+ * y no la ha resuelto: la que se gana en el propio turno no avisa hasta el siguiente. En [titulos] van quien tomó
+ * cada uno y, detrás, quienes lo han ido heredando: lo tiene el primero que siga en juego.
  */
 internal data class Cuenta(
     val config: Config,
@@ -77,8 +91,12 @@ internal data class Cuenta(
     val ronda: Int = 1,
     val turnoId: Int? = null,
     val avisa: Boolean = false,
+    val titulos: Map<Titulo, List<Int>> = emptyMap(),
+    val momento: Momento? = null,
 ) {
-    fun con(cambio: Cambio): Cuenta = when (cambio) {
+    fun con(cambio: Cambio): Cuenta = aplicar(cambio).heredar()
+
+    private fun aplicar(cambio: Cambio): Cuenta = when (cambio) {
         is Ajuste -> cambiar(cambio.jugador) { it.con(cambio) }
         is Turno -> copy(
             turno = cambio.jugador,
@@ -94,7 +112,19 @@ internal data class Cuenta(
         is Marcado -> cambiar(cambio.jugador) { it.copy(marca = cambio.marca) }
         is Elegido -> cambiar(cambio.jugador) { it.con(cambio) }
         is Vaciado -> cambiar(cambio.jugador) { it.copy(mana = SIN_MANA) }
+        is Tomado -> copy(titulos = titulos + (cambio.titulo to listOf(cambio.jugador)))
+        is CadaRival -> copy(jugadores = jugadores.mapIndexed { i, n -> n.copy(vida = n.vida + cambio.para(i)) })
+        is CambioDeMomento -> copy(momento = cambio.momento)
         is Tirada, is Deshacer -> this
+    }
+
+    private fun sigue(i: Int) = jugadores[i].causa() == null
+
+    /** Reglas 726.4 y 727.4: de quien cae pasa a quien tiene el turno o, si tampoco sigue, a quien venga después. */
+    private fun heredar(): Cuenta {
+        if (titulos.values.all { it.any(::sigue) }) return this
+        val heredero = jugadores.indices.map { (turno + it) % jugadores.size }.firstOrNull(::sigue) ?: return this
+        return copy(titulos = titulos.mapValues { (_, suyos) -> if (suyos.any(::sigue)) suyos else suyos + heredero })
     }
 
     private fun pasaPorQuienEmpezo(hasta: Int): Boolean {
@@ -114,7 +144,8 @@ internal data class Cuenta(
             )
         }
         val activo = calculados[turno]
-        return Estado(calculados, turno, ronda, if (avisa && activo.causa == null) activo.radiacion else 0)
+        val quien = titulos.mapNotNull { (titulo, suyos) -> suyos.firstOrNull(::sigue)?.let { titulo to it } }.toMap()
+        return Estado(calculados, turno, ronda, if (avisa && activo.causa == null) activo.radiacion else 0, quien, momento)
     }
 }
 

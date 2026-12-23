@@ -12,10 +12,13 @@ import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Formato
+import com.mesamagic.contador.juego.Gana
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.deshacer
 import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
@@ -23,8 +26,10 @@ import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.quitar
+import com.mesamagic.contador.juego.quitarACadaRival
 import com.mesamagic.contador.juego.tieneComandante
 import com.mesamagic.contador.juego.tirar
+import com.mesamagic.contador.juego.tomar
 import com.mesamagic.contador.juego.vaciarMana
 import com.mesamagic.contador.juego.vidasIniciales
 import com.mesamagic.contador.juego.vigentes
@@ -132,6 +137,13 @@ class MesaViewModel(
     fun moler(noTierras: Int) = cambiar { it.moler(noTierras.coerceAtMost(it.estado().muele), reloj()) }
 
     fun marcar(jugador: Int, marca: Marca?) = cambiar { it.marcar(jugador, marca, reloj()) }
+
+    fun tomar(jugador: Int, titulo: Titulo) = cambiar { it.tomar(jugador, titulo, reloj()) }
+
+    fun quitarACadaRival(jugador: Int, cantidad: Int, gana: Gana) =
+        cambiar { it.quitarACadaRival(jugador, cantidad, gana, reloj()) }
+
+    fun cambiarMomento() = cambiar { it.cambiarMomento(reloj()) }
 
     fun tirar(que: Azar) = cambiar { it.tirar(que, azar, reloj()) }
 
