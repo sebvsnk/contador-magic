@@ -1,0 +1,126 @@
+# Combinaciones de cartas muy conocidas, revisadas a mano con su texto oficial. Como en respuestas.txt, y además:
+# c cartas que tienen que salir, por su nombre en inglés («A/B» vale cualquiera; «+» separa cada una).
+
+sangre-exquisita
+c Exquisite Blood + Vito, Thorn of the Dusk Rose/Sanguine Bond/Marauding Blight-Priest
+= Es un bucle: ganas vidas y tus rivales las pierden hasta quedarse a 0.
+- Una carta te da vidas cuando un rival las pierde. La otra hace que las pierda cuando tú las ganas.
+- Empieza en cuanto ganes vidas o un rival las pierda, aunque sea 1.
+- Si la carta elige a un rival, cuando ese pierda la partida puedes elegir a otro.
+! Ojo: los demás pueden responder. Si quitan una de las dos cartas, se corta.
+r 603.2 Habilidades que se disparan | 733.2a Repetir un número de veces | 704.5a Perder por vidas
+
+oraculo
+c Thassa's Oracle + Demonic Consultation/Tainted Pact
+= Si te quedas sin biblioteca, al resolverse la habilidad del Oráculo ganas la partida.
+- Lo normal es lanzar la otra carta en respuesta a la habilidad del Oráculo.
+- Quitar el Oráculo en respuesta no lo evita: con 0 cartas, también vale una devoción de 0.
+- Se para contrarrestando la habilidad o el hechizo que vacía la biblioteca.
+! Ojo: Pacto corrompido se para al salir dos cartas con el mismo nombre, también tierras básicas.
+r 113.7a Independiente de su fuente | 104.2b Ganar por un efecto
+
+luna-urborg
+c Blood Moon + Urborg, Tomb of Yawgmoth
+= Manda Luna de sangre: Urborg es una Montaña y pierde su habilidad.
+- Las tierras no básicas son Montañas y solo dan maná rojo, da igual cuál entrara antes.
+- Las demás tierras no se convierten en Pantanos.
+r 305.7 Cambiar el tipo de una tierra | 613.8a Efectos que dependen de otros
+
+kiki-jiki
+c Kiki-Jiki, Mirror Breaker + Zealous Conscripts/Deceiver Exarch/Pestermite/Restoration Angel/Felidar Guardian
+= Es un bucle: cada copia vuelve a preparar a Kiki-Jiki. Salen tantas copias con prisa como quieras.
+- Kiki-Jiki copia a la otra criatura, y la copia lo endereza o lo hace salir y volver.
+- Dices cuántas veces lo repites y atacas con todas.
+! Ojo: se corta si matan a Kiki-Jiki en respuesta a la habilidad de la copia.
+r 733.2a Repetir un número de veces | 707.2 Qué se copia
+
+gemelo
+c Splinter Twin + Zealous Conscripts/Deceiver Exarch/Pestermite
+= Es un bucle: cada copia endereza a la criatura encantada. Salen tantas copias con prisa como quieras.
+- La criatura necesita estar en la mesa desde antes de tu turno, o tener prisa.
+! Ojo: se corta si matan a la criatura encantada en respuesta.
+r 733.2a Repetir un número de veces | 302.6 Mareo de invocación
+
+heliod
+c Heliod, Sun-Crowned + Walking Ballista
+= Es un bucle de daño: con vínculo vital, cada disparo de la Balista le devuelve el contador.
+- Pagas la habilidad de Heliod para darle vínculo vital a la Balista.
+- Quitas un contador, hace 1 de daño, ganas 1 vida y Heliod le pone otro contador.
+! Ojo: la Balista necesita al menos dos contadores. Con uno, muere antes de recibir el siguiente.
+r 702.15b Vínculo vital | 704.5f Resistencia 0 | 733.2a Repetir un número de veces
+
+mikaeus
+c Mikaeus, the Unhallowed + Triskelion
+= Es un bucle de daño: Trisquelión se mata a sí mismo sin contadores y vuelve con resiliencia.
+- Usa 2 contadores contra él mismo y el resto contra quien quieras.
+- Tiene que morir sin ningún contador +1/+1, o no vuelve.
+r 702.93a Resiliencia | 733.2a Repetir un número de veces
+
+cetro
+c Isochron Scepter + Dramatic Reversal
+= Con artefactos o criaturas que den 3 manás o más, es maná infinito.
+- La copia endereza todo lo que no sea tierra, también el Cetro.
+- Activarlo cuesta 2: lo que dé de más se acumula en cada vuelta.
+- Las tierras no cuentan, porque no se enderezan.
+r 707.10 Copiar un hechizo | 733.2a Repetir un número de veces
+
+basalto
+c Basalt Monolith + Rings of Brighthearth
+= Es maná incoloro infinito.
+- Enderezar el Monolito no es una habilidad de maná, así que los Anillos la pueden copiar pagando 2.
+- La copia lo endereza, lo giras otra vez y luego se resuelve la original: sobra 1 en cada vuelta.
+! Ojo: para empezar hacen falta 2 manás más.
+r 605.1a Qué es una habilidad de maná | 733.2a Repetir un número de veces
+
+pintor
+c Painter's Servant + Grindstone
+= La Muela pone en el cementerio la biblioteca entera de ese jugador.
+- Todas las cartas comparten el color elegido, así que siempre se repite.
+- Pierde cuando tenga que robar y no pueda, no antes.
+r 701.17a Moler | 704.5b Robar sin cartas
+
+micosintetico
+c Mycosynth Lattice + Karn, the Great Creator
+= Tus rivales no pueden usar ni sus tierras: todo es un artefacto.
+- Karn impide activar habilidades de artefactos, también las de maná.
+- Las habilidades que se disparan solas siguen funcionando.
+r 605.1a Qué es una habilidad de maná | 101.2 «No puede» manda
+
+dobladores
+c Doubling Season/Parallel Lives/Anointed Procession + Parallel Lives/Anointed Procession/Doubling Season
+= Se multiplican: con las dos, donde iba a salir una ficha salen cuatro.
+- Se aplica una y después la otra, cada una una sola vez.
+r 616.1 Si hay varios | 614.5 Una sola vez
+
+magistrado
+c Drannith Magistrate
+t comandante/zona-mando/cascada/retrospectiva/cementerio
+= Sus rivales solo pueden lanzar hechizos desde la mano: ni el comandante desde la zona de mando.
+- Tampoco desde el cementerio, el exilio o la biblioteca.
+- A quien lo controla no le afecta.
+r 101.2 «No puede» manda | 903.8 Lanzar al comandante
+
+descanse
+c Rest in Peace
+t comandante/morir/matar/cementerio
+= Nada llega al cementerio, así que nada muere: todo se exilia.
+- Lo de «cuando muera» no se dispara.
+- Un comandante exiliado sí se puede llevar a la zona de mando.
+r 614.1a Efectos de reemplazo | 700.4 Morir | 903.9a Del cementerio o el exilio
+
+grebas
+c Lightning Greaves
+t equipar/aura/objetivo/hechizo
+= La criatura que las lleva tiene velo: tampoco tú la puedes hacer objetivo.
+- No le puedes poner otro equipo ni lanzarle un aura mientras las lleve.
+- Las Grebas se pueden pasar a otra criatura, porque el objetivo es la nueva.
+r 702.18a Velo | 702.6a Equipar
+
+teferi
+c Teferi's Protection
+t dano/dano-comandante/atacar/destruir/veneno/morir/matar/combate
+= Hasta tu próximo turno no te hacen daño y tus permanentes están fuera de fase.
+- Con protección contra todo se previene el daño, también el de comandante.
+- «Destruye todas las criaturas» no afecta a las tuyas: es como si no estuvieran.
+! Ojo: sigues pudiendo perder por otras causas, como robar sin biblioteca.
+r 702.16e Protección y daño | 702.26b Desfase

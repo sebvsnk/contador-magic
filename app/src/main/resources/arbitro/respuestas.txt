@@ -1,0 +1,2134 @@
+# Respuestas escritas y revisadas a mano. Texto propio: el oficial, en inglés, lo descarga la app.
+#
+# «id», y debajo: t ideas que tiene que tener la pregunta («a/b» vale cualquiera) · ? formas de preguntarlo ·
+# = titular · - pasos · ! nota · e ejemplo dibujado · r reglas en las que se basa.
+
+arrollar
+t arrollar
+? ¿Qué hace arrollar?
+? ¿Cómo funciona arrollar?
+? Ataco con arrollar y me bloquean, ¿pasa daño al jugador?
+? ¿Cuánto daño pasa con arrollar si me bloquean con una criatura?
+? Ataco con un ocho ocho que arrolla y bloquean con un tres tres, ¿cuánto pasa?
+? Con arrollar, si el bloqueador no muere, ¿pasa daño?
+? Tengo arrollar y no matan al que bloquea
+= El daño que le sobra tras matar a quien bloquea pasa al jugador.
+- Primero asignas a cada criatura que bloquea el daño suficiente para matarla.
+- Lo que sobra puede ir a quien estabas atacando.
+- Cuenta el daño que la criatura ya tenía este turno: necesita menos para morir.
+! Ojo: sin arrollar, una criatura bloqueada no hace nada al jugador, por mucho daño que le sobre.
+e Ejemplo: atacas con un 6/6 y te bloquea un 4/4 | rojo 4 al bloqueador | azul 2 al jugador
+r 702.19b Arrollar
+
+arrollar-toque
+t arrollar toque-mortal
+? ¿Qué pasa si ataco con arrollar y toque mortal y me bloquea un cuatro cuatro?
+? Mi criatura tiene toque mortal y arrollar, ¿cuánto daño pasa al jugador?
+? ¿Cómo funcionan arrollar y toque mortal juntos?
+= Basta con 1 de daño al bloqueador. El resto pasa al jugador.
+- Con arrollar, primero asignas daño mortal a la criatura que bloquea.
+- Con toque mortal, 1 de daño ya cuenta como mortal, aunque tenga mucha resistencia.
+- Lo que sobra va a quien estabas atacando.
+! Ojo: si te bloquean varias, asigna al menos 1 a cada una.
+e Ejemplo: atacas con un 6/6 y te bloquea un 4/4 | rojo 1 al bloqueador | azul 5 al jugador
+r 702.19b Arrollar | 702.2c Toque mortal
+
+arrollar-indestructible
+t arrollar indestructible
+? Ataco con arrollar y me bloquea una criatura indestructible, ¿pasa el daño?
+? ¿Arrollar funciona contra un bloqueador indestructible?
+= Sí pasa: basta con asignarle el daño que la mataría si no fuera indestructible.
+- Para arrollar solo se compara el daño con la resistencia.
+- Da igual que la criatura no vaya a morir por ser indestructible.
+r 702.19b Arrollar | 702.12b Indestructible
+
+arrollar-sin-bloqueador
+t arrollar quitar-combate/sacrificar/morir/salir/rebotar/mano/matar bloquear
+? Bloquean a mi criatura con arrollar y sacrifican al bloqueador, ¿el daño pasa?
+? ¿Qué pasa si el bloqueador muere antes del daño y mi atacante tiene arrollar?
+? Bloquea y sacrifica la criatura, yo tenía arrollar
+= Sí: si ya no queda nadie bloqueando, todo el daño va al jugador.
+- La criatura sigue contando como bloqueada, pero arrollar le deja asignar el daño igualmente.
+- Como no hay a quién asignarle daño mortal, puede ir todo a quien atacabas.
+r 702.19d Arrollar sin bloqueadores
+
+bloqueada-sin-bloqueador
+t quitar-combate/sacrificar/morir/salir/rebotar/mano/matar/exiliar bloquear
+? Bloqueo y sacrifico la criatura que bloquea, ¿recibo el daño?
+? Si el bloqueador muere antes del daño, ¿el atacante me pega?
+? ¿Qué pasa si sacrifico al bloqueador en respuesta?
+? Bloqueo con una criatura y luego la devuelvo a mi mano, ¿entra el daño?
+? Bloqueo con una ficha y la sacrifico, ¿me hacen daño igual?
+? Exilio al que bloquea, ¿entra el daño?
+= No recibes daño: la atacante sigue bloqueada.
+- En cuanto se declara el bloqueo, la criatura queda bloqueada para todo el combate.
+- Que el bloqueador desaparezca no la desbloquea, así que no asigna daño a nadie.
+! Excepción: si la atacante tiene arrollar, todo su daño sí pasa.
+r 509.1h Criatura bloqueada | 510.1c A quién se asigna el daño | 702.19d Arrollar sin bloqueadores
+
+toque-mortal
+t toque-mortal
+? ¿Qué hace toque mortal?
+? ¿Cómo funciona toque mortal?
+? Un uno uno con toque mortal bloquea a un diez diez, ¿lo mata?
+? ¿Cuánto daño hace falta para matar con toque mortal?
+? ¿Toque mortal funciona fuera del combate?
+? ¿Toque mortal sirve con daño que no es de combate?
+= Cualquier daño que haga a una criatura, aunque sea 1, la destruye.
+- No importa la resistencia de la criatura dañada.
+- Vale con el daño de combate, el de una pelea y el de sus habilidades.
+- Solo afecta a criaturas: a jugadores y planeswalkers les hace su daño normal.
+! Ojo: una criatura indestructible no muere por toque mortal.
+r 702.2b Toque mortal | 704.5h Daño de toque mortal
+
+toque-indestructible
+t toque-mortal indestructible
+? ¿El toque mortal mata a una criatura indestructible?
+? Mi criatura con toque mortal pelea con una indestructible, ¿muere?
+= No. Toque mortal destruye, y lo indestructible no se puede destruir.
+- La criatura recibe el daño, pero no se destruye.
+- Sigue muriendo si su resistencia baja a 0, si se sacrifica o si la exilian.
+r 702.12b Indestructible | 702.2b Toque mortal
+
+toque-primero
+t toque-mortal primero/dos-veces
+? ¿Qué pasa con toque mortal y daña primero?
+? Mi criatura daña primero y tiene toque mortal, ¿la otra le hace daño?
+= Mata antes de que le peguen: la otra criatura no llega a hacer daño.
+- Quien daña primero hace su daño antes que las demás.
+- Con toque mortal, ese daño ya destruye a la otra criatura, que no llega a pegar.
+! Excepción: si la otra también daña primero o daña dos veces, se pegan a la vez.
+r 510.4 Primer reparto de daño | 702.7b Daña primero | 702.2b Toque mortal
+
+vinculo
+t vinculo-vital
+? ¿Qué hace vínculo vital?
+? ¿Cómo funciona el vínculo vital?
+? ¿El vínculo vital funciona con daño que no es de combate?
+? ¿Cuándo gano las vidas del vínculo vital?
+? ¿Cuántas vidas gano con el vínculo vital si hago daño?
+= Ganas tantas vidas como daño haga, en el mismo momento del daño.
+- Vale para cualquier daño: a jugadores, criaturas o planeswalkers, en combate o fuera de él.
+- No usa la pila: nadie puede responder entre el daño y las vidas.
+- Tener vínculo vital dos veces no da el doble.
+r 702.15b Vínculo vital | 120.3f Resultado del daño | 702.15f No se acumula
+
+vinculo-cero
+t vinculo-vital cero-vidas/perder/morir/dano-letal/matar
+? Me hacen daño letal y mi criatura con vínculo vital pega a la vez, ¿pierdo?
+? ¿El vínculo vital me salva si llego a cero vidas en el mismo combate?
+? Quedo en cero pero gano vidas con vínculo vital al mismo tiempo
+= Te salva si el daño es a la vez y acabas con 1 vida o más.
+- El daño de combate se hace todo a la vez, y con él ganas las vidas.
+- Solo después se mira si alguien está a 0 o menos.
+! Ojo: si la otra criatura daña primero y te deja a 0, pierdes antes de ganar las vidas.
+r 510.2 El daño es simultáneo | 702.15b Vínculo vital | 704.5a Perder por vidas
+
+primero
+t primero
+? ¿Qué hace daña primero?
+? ¿Cómo funciona daña primero?
+? Mi criatura daña primero, ¿recibe daño de la que mata?
+= Hace su daño antes que las demás, así que puede matar sin recibir nada.
+- Si alguna criatura del combate daña primero, el daño se reparte en dos tandas.
+- En la primera solo pegan las que dañan primero o dañan dos veces.
+- Las que mueren en esa tanda ya no pegan en la segunda.
+r 702.7b Daña primero | 510.4 Las dos tandas de daño
+
+dos-veces
+t dos-veces
+? ¿Qué hace daña dos veces?
+? ¿Cómo funciona daña dos veces?
+? ¿Daña dos veces es lo mismo que doble daño?
+? ¿Daña dos veces pega dos veces?
+= Pega en las dos tandas: con las que dañan primero y con las normales.
+- Hace su daño completo cada vez, y cada una cuenta como un daño distinto.
+- Lo que se dispara al hacer daño de combate se dispara las dos veces.
+r 702.4b Daña dos veces | 510.4 Las dos tandas de daño
+
+dos-veces-arrollar
+t dos-veces arrollar
+? ¿Qué pasa con daña dos veces y arrollar?
+? Daña dos veces con arrollar y mata al bloqueador en el primer golpe
+= Si mata al bloqueador en el primer golpe, el segundo va entero al jugador.
+- En la primera tanda asigna daño mortal al bloqueador y el resto al jugador.
+- Si ya no queda nadie bloqueando, en la segunda todo el daño puede ir al jugador.
+r 702.4b Daña dos veces | 702.19d Arrollar sin bloqueadores
+
+volar
+t volar
+? ¿Quién puede bloquear a una criatura que vuela?
+? ¿Qué hace vuela?
+? ¿Una criatura que vuela puede bloquear a una que no vuela?
+? ¿Puedo bloquear a una criatura voladora con una normal?
+= Solo la bloquean criaturas que vuelen o tengan alcance.
+- Una criatura que vuela sí puede bloquear a las que no vuelan.
+r 702.9b Vuela | 702.17b Alcance
+
+alcance
+t alcance
+? ¿Qué hace alcance?
+? ¿Una criatura con alcance puede bloquear voladoras?
+? ¿Alcance es lo mismo que volar?
+= Puede bloquear criaturas que vuelan, aunque ella no vuele.
+- Al atacar no le sirve de nada: la puede bloquear cualquiera.
+r 702.17b Alcance | 702.9b Vuela
+
+vigilancia
+t vigilancia
+? ¿Qué hace vigilancia?
+? ¿Una criatura con vigilancia se gira al atacar?
+? ¿Con vigilancia puedo atacar y luego bloquear?
+= Ataca sin girarse, así que luego puede bloquear.
+- Tiene que estar enderezada para poder atacar.
+- Si una carta la gira por otro motivo, se queda girada.
+r 702.20b Vigilancia
+
+prisa
+t prisa
+? ¿Qué hace prisa?
+? ¿Con prisa puedo atacar el mismo turno?
+? ¿Con prisa puedo girar la criatura el turno que entra?
+= Puede atacar y usar sus habilidades de girar el mismo turno que entra.
+- Sin prisa, hay que tenerla desde que empezó tu turno.
+r 702.10b Prisa para atacar | 702.10c Prisa para girar | 302.6 Mareo de invocación
+
+mareo
+t mareo
+? ¿Puedo atacar con mareo de invocación?
+? ¿Qué es el mareo de invocación?
+? ¿Una criatura recién lanzada puede atacar?
+? ¿Puedo atacar con una criatura el turno que entra?
+? Acabo de lanzar una criatura, ¿ataca ya?
+? Puse una criatura en la mesa este turno, ¿puede atacar?
+? Recién lancé a mi comandante, ¿puede atacar este turno?
+? ¿Las criaturas pueden atacar el mismo turno en que las lanzo?
+= No, salvo que tenga prisa.
+- Una criatura solo ataca si la controlas sin interrupción desde que empezó tu turno.
+- Tampoco puede usar habilidades que lleven el símbolo de girar.
+- Bloquear sí puede, aunque acabe de entrar.
+r 302.6 Mareo de invocación | 702.10b Prisa
+
+mareo-bloquear
+t mareo bloquear
+? ¿Puedo bloquear con una criatura con mareo de invocación?
+? ¿Una criatura recién entrada puede bloquear?
+? Acaba de entrar, ¿puede bloquear este turno?
+? ¿Una criatura recién entrada puede bloquear en el turno de un rival?
+? Me atacan y acabo de bajar una criatura, ¿puede bloquear?
+= Sí. El mareo no impide bloquear.
+- Solo impide atacar y usar habilidades con el símbolo de girar o enderezar.
+r 302.6 Mareo de invocación | 509.1a Quién puede bloquear
+
+mareo-habilidad
+t mareo habilidad/activar/girar/mana
+? ¿Puedo activar una habilidad de una criatura con mareo?
+? ¿Puedo girar una criatura recién entrada para dar maná?
+? Acabo de lanzar un elfo que da maná, ¿lo puedo girar ya?
+= Depende del coste: si lleva el símbolo de girar, no.
+- Las habilidades con el símbolo de girar o de enderezar esperan a tu próximo turno, salvo con prisa.
+- Las que solo cuestan maná, vidas o sacrificar algo se pueden usar enseguida.
+! Ojo: si el coste es de otra carta que dice «gira una criatura», como convocar o tripular, sí vale con mareo.
+r 302.6 Mareo de invocación | 602.5a Habilidades con girar
+
+mareo-control
+t mareo/atacar robar-control/control
+? Robo una criatura, ¿puedo atacar con ella este turno?
+? Gano el control de una criatura, ¿tiene mareo?
+? Si tomo el control de una criatura, ¿ataca enseguida?
+? Le quito el control de una criatura a un rival, ¿ataca enseguida?
+= No, salvo que tenga prisa: también tiene mareo.
+- Cuenta desde cuándo la controlas tú, no desde cuándo está en la mesa.
+r 302.6 Mareo de invocación
+
+mareo-artefacto
+t mareo artefacto/tierra/planeswalker
+? ¿Los artefactos tienen mareo de invocación?
+? ¿Puedo girar un artefacto recién entrado?
+? ¿Las tierras tienen mareo?
+= No. El mareo es solo de las criaturas.
+- Un artefacto o una tierra se pueden girar en cuanto entran, si no entran girados.
+- Si además es criatura, entonces sí tiene mareo.
+r 302.6 Mareo de invocación | 602.5a Habilidades con girar
+
+antimaleficio
+t antimaleficio
+? ¿Qué hace antimaleficio?
+? ¿Puedo hacer objetivo a una criatura con antimaleficio?
+? ¿Puedo hacer objetivo a mi propia criatura con antimaleficio?
+? ¿Puedo equipar o encantar a mi criatura con antimaleficio?
+= Tus rivales no la pueden hacer objetivo. Tú sí.
+- Vale contra hechizos y contra habilidades.
+- No protege de lo que no hace objetivo, como «destruye todas las criaturas».
+r 702.11b Antimaleficio
+
+velo
+t velo
+? ¿Qué hace velo?
+? ¿Qué diferencia hay entre velo y antimaleficio?
+? ¿Puedo hacer objetivo a mi criatura con velo?
+? ¿Puedo equipar a mi criatura con velo?
+= Nadie la puede hacer objetivo, ni siquiera tú.
+- Con antimaleficio, quien la controla sí puede. Con velo, no: tampoco equiparla ni lanzarle un aura.
+- No protege de lo que no hace objetivo, como «destruye todas las criaturas».
+r 702.18a Velo | 702.11b Antimaleficio
+
+indestructible
+t indestructible
+? ¿Qué hace indestructible?
+? ¿Cómo mato a una criatura indestructible?
+? ¿Una criatura indestructible muere por daño?
+? ¿Se puede exiliar una criatura indestructible?
+? ¿Se puede sacrificar una criatura indestructible?
+= No la destruyen ni el daño ni los efectos que digan «destruye».
+- Sí se puede exiliar, sacrificar, devolver a la mano o meter en la biblioteca.
+- También muere si su resistencia baja a 0.
+r 702.12b Indestructible | 704.5f Resistencia 0 | 701.21a Sacrificar no es destruir
+
+rebatir
+t rebatir
+? ¿Qué hace rebatir?
+? ¿Cómo funciona rebatir dos?
+? Hago objetivo a una criatura con rebatir, ¿tengo que pagar?
+? Quiero destruir una criatura con rebatir, ¿qué pago?
+= Si la haces objetivo y no pagas ese coste, tu hechizo o habilidad se contrarresta.
+- Se dispara cuando un rival la hace objetivo, y se puede pagar al resolverse.
+- Tus propias cartas no la disparan.
+- Si no hace objetivo, como «destruye todas las criaturas», no se dispara.
+r 702.21a Rebatir
+
+rebatir-incontrarrestable
+t rebatir no-contrarrestar
+? Lanzo un hechizo que no puede ser contrarrestado a una criatura con rebatir, ¿pago?
+? ¿Rebatir funciona contra un hechizo que no puede ser contrarrestado?
+= No hace falta pagar: rebatir no puede contrarrestarlo.
+- Rebatir se dispara igual, pero al resolverse no consigue contrarrestar el hechizo.
+r 702.21a Rebatir | 101.2 «No puede» manda
+
+amenaza
+t amenaza
+? ¿Qué hace amenaza?
+? ¿Puedo bloquear con una sola criatura a una con amenaza?
+? ¿Cuántas criaturas hacen falta para bloquear a una con amenaza?
+= Hacen falta dos criaturas o más para bloquearla.
+- Si solo tienes una criatura que pueda bloquear, no puedes bloquearla.
+r 702.111b Amenaza
+
+defensor
+t defensor
+? ¿Qué hace defensor?
+? ¿Una criatura con defensor puede atacar?
+= No puede atacar. Bloquear, sí.
+r 702.3b Defensor
+
+destello
+t destello
+? ¿Qué hace destello?
+? ¿Cuándo puedo lanzar una criatura con destello?
+? ¿Puedo lanzar una carta con destello en el turno de otro?
+? ¿Puedo bajar una criatura con destello en el turno de un rival?
+= La puedes lanzar cuando podrías lanzar un instantáneo.
+- También en el turno de otro jugador o como respuesta.
+r 702.8a Destello | 117.1a Cuándo se lanza cada cosa
+
+proteccion
+t proteccion
+? ¿Qué hace protección contra rojo?
+? ¿Cómo funciona la protección?
+? ¿De qué protege protección contra un color?
+? ¿Puedo destruir con un hechizo rojo a una criatura con protección contra rojo?
+= Impide cuatro cosas: daño, encantar o equipar, bloquear y hacer objetivo.
+- Lo de ese color no le hace daño ni la puede hacer objetivo.
+- Las criaturas de ese color no la pueden bloquear.
+- Las auras y equipos de ese color no se le pueden poner, y si los tenía se sueltan.
+! Ojo: no protege de lo que no hace ninguna de esas cosas, como «destruye todas las criaturas».
+r 702.16b Hacer objetivo | 702.16e Daño | 702.16f Bloquear | 702.16c Auras
+
+proteccion-destruir-todo
+t proteccion destruir
+? ¿La protección salva de destruir todas las criaturas?
+? Tengo protección contra blanco y destruyen todas las criaturas con una carta blanca
+= No. «Destruye todas las criaturas» no hace objetivo ni daño.
+- La protección solo impide el daño, los bloqueos, encantar o equipar y hacer objetivo.
+r 702.16b Hacer objetivo | 702.16e Daño
+
+infectar
+t infectar
+? ¿Qué hace infectar?
+? ¿Infectar quita vidas?
+? ¿Cómo funciona infectar contra criaturas?
+? ¿Infectar baja las vidas o pone veneno?
+= A los jugadores les pone veneno en vez de quitar vidas; a las criaturas, contadores −1/−1.
+- Cada punto de daño a un jugador es un contador de veneno. Con 10, pierde.
+- El daño a criaturas se queda para siempre, como contadores −1/−1.
+r 702.90b A jugadores | 702.90c A criaturas | 704.5c Diez de veneno
+
+toxico
+t toxico
+? ¿Qué hace tóxico?
+? ¿Tóxico quita vidas además de poner veneno?
+? ¿Qué diferencia hay entre tóxico e infectar?
+= Al hacer daño de combate a un jugador, además le pone ese veneno.
+- El daño quita vidas como siempre. El veneno va aparte.
+- Pone siempre el número que dice tóxico, no importa cuánto daño haga.
+- Solo con daño de combate a jugadores.
+r 702.164c Tóxico | 120.3g Resultado del daño
+
+veneno
+t veneno
+? ¿Con cuánto veneno se pierde?
+? ¿Cuántos contadores de veneno hacen falta para perder en Commander?
+? ¿Cuántos contadores de veneno matan?
+? ¿Con cuánto veneno muero?
+? ¿Cuánto veneno mata a un jugador?
+= Con 10 o más contadores de veneno se pierde. También en Commander.
+- No importa cuántas vidas tengas.
+- No cambia por empezar con 40 vidas.
+r 704.5c Diez de veneno
+
+veneno-quitar
+t veneno quitar
+? ¿Se puede quitar el veneno?
+? ¿Cómo quito los contadores de veneno?
+= Solo si una carta lo dice: no se quitan solos ni ganando vidas.
+r 704.5c Diez de veneno
+
+debilitar
+t debilitar
+? ¿Qué hace debilitar?
+= El daño a criaturas se hace con contadores −1/−1.
+- A los jugadores les quita vidas como siempre.
+r 702.80a Debilitar
+
+destreza
+t destreza
+? ¿Qué hace destreza?
+? ¿Cuándo se dispara destreza?
+? Lanzo un instantáneo, ¿crece mi criatura con destreza?
+= Cada hechizo tuyo que no sea de criatura le da +1/+1 hasta el final del turno.
+- Se dispara al lanzarlo, y se resuelve antes que el hechizo.
+- Vale aunque luego contrarresten el hechizo.
+r 702.108a Destreza
+
+exaltado
+t exaltado
+? ¿Qué hace exaltado?
+= Si una criatura tuya ataca sola, recibe +1/+1 por cada exaltado que controles.
+r 702.83a Exaltado | 506.5 Atacar sola
+
+aniquilador
+t aniquilador
+? ¿Qué hace aniquilador?
+? Me atacan con aniquilador dos, ¿cuándo sacrifico?
+? ¿Qué sacrifico con aniquilador?
+? ¿Sacrifico por aniquilador antes o después de bloquear?
+= Al atacar, el jugador atacado sacrifica ese número de permanentes.
+- Se dispara al declarar el ataque, antes de bloquear.
+- Los elige quien los sacrifica, y pueden ser tierras o fichas.
+- Ocurre aunque luego la bloquees.
+r 702.86a Aniquilador
+
+persistir
+t persistir
+? ¿Qué hace persistir?
+? ¿Cuántas veces vuelve una criatura con persistir?
+= Al morir, vuelve con un contador −1/−1 si no tenía ninguno.
+- Si muere otra vez con ese contador, ya no vuelve.
+- Un contador +1/+1 anula el −1/−1, y entonces puede volver otra vez.
+r 702.79a Persistir | 704.5q Contadores que se anulan
+
+resiliencia
+t resiliencia
+? ¿Qué hace resiliencia?
+= Al morir, vuelve con un contador +1/+1 si no tenía ninguno.
+- Si muere otra vez con un contador +1/+1, ya no vuelve.
+r 702.93a Resiliencia
+
+miriada
+t miriada
+? ¿Qué hace miríada?
+? ¿Cómo funciona miríada con varios jugadores?
+? ¿La miríada hace una copia para cada rival?
+= Al atacar, creas una copia atacando a cada uno de los demás rivales.
+- Las copias entran giradas y atacando. No las declaraste, así que no disparan «cuando ataque».
+- Se exilian al final del combate.
+- Contra un solo rival no crea copias.
+r 702.116a Miríada | 508.4 Entrar atacando
+
+cambiaformas
+t cambiaformas
+? ¿Qué hace cambiaformas?
+? ¿Una criatura cambiaformas cuenta como cualquier tipo?
+= Es de todos los tipos de criatura a la vez, y en todas partes.
+- También en la mano, en el cementerio, en el mazo y en la pila.
+r 702.73a Cambiaformas
+
+desfase
+t desfase
+? ¿Qué pasa cuando un permanente se desfasa?
+? ¿Qué es estar fuera de fase?
+? ¿Una criatura desfasada se puede destruir?
+? ¿Si se desfasa mi criatura pierde los contadores?
+= Es como si no existiera hasta que vuelve, al empezar el siguiente turno de quien la controla.
+- Nada le afecta mientras tanto, ni «destruye todas las criaturas».
+- Conserva sus contadores, auras y equipos.
+- No sale ni entra al campo: no dispara nada de eso.
+r 702.26b Desfase
+
+regenerar
+t regenerar
+? ¿Qué hace regenerar?
+? ¿Cómo funciona regenerar?
+? ¿Regenerar evita que destruyan a mi criatura?
+= La próxima vez que fuera a destruirse este turno, sobrevive.
+- En su lugar se gira, se le quita el daño y sale del combate.
+- Hay que hacerlo antes de que la destruyan.
+- No salva de ser sacrificada, exiliada o de tener resistencia 0.
+r 701.19a Regenerar | 704.5f Resistencia 0
+
+cascada
+t cascada
+? ¿Qué hace cascada?
+? ¿Cómo funciona cascada?
+? ¿La cascada funciona si contrarrestan el hechizo?
+? ¿Tengo que lanzar la carta que sale con la cascada?
+= Al lanzarlo, exilias cartas hasta una más barata que no sea tierra, y puedes lanzarla gratis.
+- Si no quieres lanzarla, puedes dejarla.
+- Más barata quiere decir de menor valor de maná.
+- Se resuelve antes que el hechizo original, aunque luego lo contrarresten.
+- Las cartas que no lances van al fondo de la biblioteca en orden al azar.
+r 702.85a Cascada
+
+tormenta
+t tormenta
+? ¿Qué hace tormenta?
+? ¿Cómo se cuenta la tormenta?
+? ¿La tormenta cuenta los hechizos de los rivales?
+? ¿Las copias de tormenta se pueden contrarrestar?
+= Se copia una vez por cada hechizo lanzado antes este turno, de cualquier jugador.
+- Cuentan también los hechizos que fueron contrarrestados.
+- Las copias no se lanzan, así que no cuentan para otra tormenta.
+- Puedes elegir objetivos nuevos para cada copia.
+- Contrarrestar el hechizo original no quita las copias: cada una hay que contrarrestarla aparte.
+r 702.40a Tormenta | 707.10 Copiar un hechizo
+
+extorsion
+t extorsion
+? ¿Qué hace extorsión?
+? ¿Cuánto gano con extorsión si somos cuatro?
+? ¿Puedo pagar la extorsión varias veces por el mismo hechizo?
+= Por cada hechizo tuyo puedes pagar 1: cada rival pierde 1 vida y ganas la suma.
+- Contra tres rivales, ganas 3.
+- Se paga una vez por cada extorsión que controles, no más.
+- No hace objetivo a nadie.
+r 702.101a Extorsión
+
+aterrizaje
+t aterrizaje
+? ¿Qué es aterrizaje?
+? ¿Cuándo se dispara aterrizaje?
+? ¿El aterrizaje se dispara si pongo una tierra con un hechizo?
+? Busco una tierra y la pongo en el campo de batalla con aterrizaje
+? Entran dos tierras a la vez, ¿son dos aterrizajes?
+= Se dispara cada vez que entra una tierra bajo tu control.
+- Vale también si la pones con un hechizo o una habilidad, no solo al jugarla.
+- Si entran dos, se dispara dos veces.
+r 603.6a Habilidades de entrar
+
+convocar
+t convocar
+? ¿Qué hace convocar?
+? ¿Puedo convocar con criaturas con mareo de invocación?
+? ¿Cómo se paga con convocar?
+= Puedes girar criaturas tuyas para pagar: cada una paga 1 o un maná de su color.
+- Valen las criaturas que acaban de entrar: girarlas así no usa su símbolo de girar.
+- No cambia el valor de maná del hechizo.
+r 702.51a Convocar | 302.6 Mareo de invocación
+
+excavar
+t excavar
+? ¿Qué hace excavar?
+= Cada carta que exilies de tu cementerio paga 1 maná genérico.
+- No paga los símbolos de color.
+r 702.66a Excavar
+
+ciclo
+t ciclo
+? ¿Qué hace ciclo?
+? ¿Puedo ciclar en el turno de otro?
+? ¿Se puede contrarrestar el ciclo?
+= Pagas, descartas la carta y robas otra.
+- Se puede hacer cuando podrías lanzar un instantáneo.
+- Es una habilidad, no un hechizo: «contrarresta el hechizo objetivo» no la para.
+r 702.29a Ciclo
+
+estimulo
+t estimulo
+? ¿Qué es estímulo?
+? ¿Cuándo se paga el estímulo?
+= Un coste extra y opcional que se paga al lanzar el hechizo.
+- Se decide al lanzarlo, no después.
+- Si lo pagas, ocurre también lo que diga «si fue estimulado».
+r 702.33a Estímulo | 601.2b Anunciar costes
+
+retrospectiva
+t retrospectiva
+? ¿Qué hace retrospectiva?
+? Si contrarrestan un hechizo con retrospectiva, ¿dónde va?
+= Lo lanzas desde tu cementerio por ese coste, y luego se exilia.
+- Se exilia también si lo contrarrestan.
+- Un conjuro sigue siendo conjuro: solo en tu fase principal.
+r 702.34a Retrospectiva
+
+demencia
+t demencia
+? ¿Qué hace demencia?
+? ¿Puedo descartar una carta con demencia y lanzarla?
+= Si la descartas, puedes lanzarla por su coste de demencia.
+- La carta se exilia al descartarla y se dispara una habilidad que te deja lanzarla.
+- Si no la lanzas entonces, va al cementerio.
+- Se puede aunque no sea tu turno o la carta sea una criatura.
+r 702.35a Demencia
+
+metamorfosis
+t metamorfosis/boca-arriba
+? ¿Qué es metamorfosis?
+? ¿Cuándo puedo poner boca arriba una criatura con metamorfosis?
+? ¿Se puede responder a poner boca arriba una carta?
+= La lanzas boca abajo como un 2/2 y la descubres cuando quieras pagando su coste.
+- Boca abajo no tiene nombre, color ni habilidades.
+- Ponerla boca arriba no usa la pila: nadie puede responder a eso.
+- Puedes hacerlo siempre que tengas prioridad, también en el turno de otro.
+r 702.37c Lanzarla boca abajo | 702.37e Ponerla boca arriba | 116.2b No usa la pila
+
+boca-abajo
+t boca-abajo
+? ¿Puedo mirar una carta boca abajo?
+? ¿Qué es una criatura boca abajo?
+? ¿Se puede ver la criatura boca abajo de un rival?
+= Es un 2/2 sin nombre ni color, y solo la mira quien la controla.
+- Las de los demás no se pueden mirar.
+- Al salir del campo hay que enseñarla.
+r 708.2 Características boca abajo | 708.5 Quién la puede mirar
+
+suspender
+t suspender
+? ¿Qué hace suspender?
+? ¿Cuándo sale una carta suspendida?
+= Pagas y la exilias con contadores de tiempo. Al quitar el último, la lanzas gratis.
+- Se quita un contador en cada mantenimiento tuyo.
+- Al lanzarse así, una criatura tiene prisa.
+- Solo puedes suspenderla cuando podrías lanzarla.
+r 702.62a Suspender
+
+ninjutsu
+t ninjutsu
+? ¿Cómo funciona ninjutsu?
+? ¿Cuándo puedo usar ninjutsu?
+? ¿El ninjutsu se puede contrarrestar?
+= Devuelves a la mano una atacante sin bloquear y pones el ninja atacando en su lugar.
+- Se usa después de declarar bloqueos: hace falta una criatura no bloqueada.
+- Entra girado y atacando al mismo jugador.
+- Es una habilidad, no un hechizo: «contrarresta el hechizo objetivo» no la para.
+r 702.49a Ninjutsu | 509.1h Criatura no bloqueada
+
+ninjutsu-comandante
+t ninjutsu comandante/impuesto
+? ¿El ninjutsu de comandante paga impuesto?
+? ¿El ninjutsu desde la zona de mando cuesta dos más?
+? ¿Usar ninjutsu de comandante aumenta el impuesto?
+= No paga impuesto ni lo aumenta: no se está lanzando.
+- El impuesto solo cuenta las veces que se lanza desde la zona de mando.
+- Ninjutsu de comandante lo pone en el campo directamente, desde la mano o la zona de mando.
+r 702.49d Ninjutsu de comandante | 903.8 Impuesto de comandante
+
+evocar
+t evocar
+? ¿Qué hace evocar?
+? Si evoco una criatura, ¿hace su efecto al entrar?
+= La lanzas por ese coste y, al entrar, la sacrificas.
+- Lo que hace «cuando entre» ocurre igual.
+- Las dos cosas se disparan a la vez: tú eliges el orden.
+r 702.74a Evocar | 603.3b Orden de las habilidades
+
+fraccion
+t fraccion
+? ¿Qué es fracción de segundo?
+? ¿Puedo responder a un hechizo con fracción de segundo?
+= Mientras está en la pila, nadie puede lanzar hechizos ni activar habilidades.
+- Sí se puede obtener maná.
+- Las habilidades que se disparan solas siguen funcionando.
+r 702.61a Fracción de segundo
+
+sobrecarga
+t sobrecarga
+? ¿Qué hace sobrecarga?
+? ¿La sobrecarga afecta a criaturas con antimaleficio?
+? Si pago la sobrecarga, ¿afecta a todos?
+= Cambia «objetivo» por «cada»: afecta a todos y ya no hace objetivo.
+- Por eso alcanza a criaturas con antimaleficio, velo o rebatir.
+r 702.96a Sobrecarga
+
+milagro
+t milagro
+? ¿Cómo funciona milagro?
+= Si es la primera carta que robas ese turno, puedes enseñarla y lanzarla por su coste de milagro.
+- Hay que enseñarla en cuanto se roba, antes de juntarla con la mano.
+- Vale en el turno de cualquiera.
+r 702.94a Milagro
+
+mantenimiento-acumulativo
+t mantenimiento-acumulativo
+? ¿Cómo funciona el mantenimiento acumulativo?
+? ¿Cuánto pago de mantenimiento acumulativo?
+= En cada mantenimiento tuyo pones un contador y pagas el coste por cada uno, o la sacrificas.
+- El primer turno pagas una vez, el segundo dos, y así.
+r 702.24a Mantenimiento acumulativo
+
+dragar
+t dragar
+? ¿Qué hace dragar?
+? ¿Cuándo puedo dragar en vez de robar?
+= En vez de robar, puedes moler ese número de cartas y devolver esta del cementerio a la mano.
+- Hace falta tener al menos ese número de cartas en la biblioteca.
+- Sustituye cada robo por separado.
+r 702.52a Dragar
+
+companero
+t companero
+? ¿Cómo funciona el compañero?
+? ¿Cuánto cuesta el compañero?
+= Se queda fuera de la partida. Una vez, puedes pagar 3 y ponerlo en tu mano.
+- Tu mazo tiene que cumplir su condición desde el principio.
+- Se paga cuando podrías lanzar un conjuro.
+r 702.139a Compañero
+
+camarada
+t camarada
+? ¿Puedo tener dos comandantes?
+? ¿Qué es camarada?
+? ¿Cómo funcionan los comandantes con camarada?
+= Sí, si los dos lo permiten: con camarada, los dos tienen que tenerlo.
+- El mazo usa los colores de los dos.
+- Cada uno lleva su propio impuesto y su propio daño de comandante.
+r 702.124a Dos comandantes | 702.124h Camarada | 903.8 Impuesto | 903.10a Daño
+
+mutar
+t mutar
+? ¿Cómo funciona mutación?
+? ¿Una criatura mutada tiene mareo?
+= Se une a una criatura tuya que no sea Humano, encima o debajo.
+- Es una sola criatura con las habilidades de todas las cartas.
+- Se ve el nombre, la fuerza y la resistencia de la de arriba.
+- Si la de debajo ya podía atacar, sigue pudiendo.
+r 702.140a Mutación | 731.1 Unirse a un permanente
+
+profetizar
+t profetizar
+? ¿Qué hace profetizar?
+? ¿Puedo lanzar una carta el mismo turno en que la profeticé?
+= Pagas 2 en tu turno para exiliarla boca abajo y la lanzas otro turno por su coste de profetizar.
+- No se puede lanzar el mismo turno en que la profetizas.
+r 702.143a Profetizar
+
+afinidad
+t afinidad
+? ¿Qué hace afinidad?
+? ¿Qué es afinidad por artefactos?
+= Cuesta 1 menos por cada cosa de ese tipo que controles.
+- Solo rebaja el maná genérico, no los símbolos de color.
+r 702.41a Afinidad
+
+ascender
+t ascender
+? ¿Qué es la bendición de la ciudad?
+? ¿Pierdo la bendición de la ciudad si bajo de diez permanentes?
+= La consigues con 10 permanentes o más, y ya no se pierde.
+r 702.131b Ascender
+
+tripular
+t tripular
+? ¿Cómo funciona tripular?
+? ¿Puedo tripular con una criatura con mareo?
+? ¿Puedo tripular con criaturas giradas?
+= Giras criaturas tuyas que sumen esa fuerza y el vehículo es criatura hasta el final del turno.
+- Valen las que acaban de entrar, pero no las que ya están giradas.
+- El propio vehículo sí tiene mareo: para atacar tienes que tenerlo desde que empezó tu turno.
+- Se puede tripular en el turno de otro, para bloquear.
+r 702.122a Tripular | 302.6 Mareo de invocación
+
+ensillar
+t ensillar
+? ¿Cómo funciona ensillar?
+= Giras otras criaturas que sumen esa fuerza y la montura queda ensillada este turno.
+- Solo cuando podrías lanzar un conjuro.
+- Por sí solo no hace nada más: lo usan las habilidades que digan «mientras esté ensillada».
+r 702.171a Ensillar | 702.171b Estar ensillada
+
+equipar
+t equipar
+? ¿Cuándo puedo equipar?
+? ¿Puedo equipar en el turno de otro?
+? ¿Cómo funciona equipar?
+? ¿Equipar se hace como un conjuro?
+? ¿Puedo mover un equipo a otra criatura en combate?
+? ¿Puedo equipar como si fuera un instantáneo?
+? ¿Equipar cuesta maná cada vez que lo muevo?
+? ¿Puedo equipar durante el combate?
+= Solo en tu fase principal, con la pila vacía y a una criatura tuya.
+- Pagas el coste y el equipo pasa a esa criatura, aunque ya estuviera en otra.
+- La criatura puede tener mareo: no se gira.
+r 702.6a Equipar
+
+equipar-muere
+t equipar morir/salir/robar-control/rebotar/matar
+? Si muere la criatura equipada, ¿qué pasa con el equipo?
+? ¿El equipo va al cementerio si muere la criatura?
+? Me roban la criatura equipada, ¿de quién es el equipo?
+? Muere mi criatura, ¿pierdo el equipo?
+? Muere la criatura, ¿el equipo se queda en la mesa?
+= El equipo se queda en la mesa, suelto, y sigue siendo tuyo.
+- Si te roban la criatura, el equipo sigue puesto en ella, pero solo tú puedes moverlo.
+r 704.5n Equipo suelto | 301.5d Quién lo controla
+
+aura-muere
+t aura morir/salir/destruir/rebotar/ultima-info/matar
+? Si muere la criatura encantada, ¿qué pasa con el aura?
+? ¿El aura va al cementerio cuando la criatura sale del campo?
+= El aura va al cementerio de su dueño.
+- Un aura no puede quedarse sin nada a lo que encantar.
+r 704.5m Aura suelta | 303.4c Encantar algo ilegal
+
+aura-objetivo
+t aura objetivo/antimaleficio/velo
+? ¿Un aura hace objetivo?
+? ¿Puedo poner un aura en una criatura con antimaleficio?
+= Al lanzarla, sí hace objetivo. Si entra de otra forma, no.
+- Por eso no puedes lanzarla sobre una criatura rival con antimaleficio o velo.
+- Si una carta la pone directamente en el campo, eliges a quién encanta sin hacer objetivo.
+r 702.5a Encantar | 303.4f Aura que entra sin lanzarse
+
+adivinar
+t adivinar
+? ¿Qué hace adivinar?
+? ¿Qué es adivinar dos?
+? ¿Adivinar cuenta como robar?
+= Miras esas cartas de arriba de tu biblioteca y dejas cada una arriba o al fondo.
+- Las pones en el orden que quieras.
+- No es robar: siguen en la biblioteca.
+r 701.22a Adivinar
+
+vigilar
+t vigilar
+? ¿Qué hace vigilar dos?
+? ¿Qué diferencia hay entre vigilar y adivinar?
+= Miras esas cartas de arriba y dejas cada una arriba o en tu cementerio.
+- Se parece a adivinar, pero descarta al cementerio en vez de al fondo.
+r 701.25a Vigilar | 701.22a Adivinar
+
+moler
+t moler
+? ¿Qué es moler?
+? ¿Moler cuenta como descartar?
+? ¿Pierdo si me muelen todo el mazo?
+= Poner cartas de arriba de la biblioteca en el cementerio.
+- No es robar ni descartar.
+- Quedarte sin biblioteca no te hace perder: pierdes cuando tienes que robar y no hay.
+r 701.17a Moler | 704.5b Robar sin cartas
+
+proliferar
+t proliferar
+? ¿Qué hace proliferar?
+? ¿Proliferar pone veneno?
+? ¿Puedo proliferar los contadores de lealtad?
+? ¿Puedo proliferar los contadores más uno más uno de mis criaturas?
+= Eliges jugadores y permanentes con contadores, y das uno más de cada tipo que ya tengan.
+- Eliges a cuáles: no hace falta incluirlos a todos.
+- Vale para veneno, radiación, energía, lealtad y cualquier otro contador.
+- No hace objetivo.
+r 701.34a Proliferar
+
+proliferar-dano
+t proliferar dano-comandante
+? ¿Proliferar aumenta el daño de comandante?
+= No. El daño de comandante no son contadores.
+r 701.34a Proliferar | 903.10a Daño de comandante
+
+poblar
+t poblar
+? ¿Qué hace poblar?
+= Creas una copia de una ficha de criatura que ya controles.
+- Si no tienes ninguna, no pasa nada.
+r 701.36a Poblar
+
+incitar
+t incitar
+? ¿Qué es incitar?
+? ¿Una criatura incitada puede atacarme?
+? ¿Una criatura incitada tiene que atacar?
+? ¿Es obligatorio que ataque una criatura incitada?
+= Tiene que atacar si puede, y a alguien que no seas tú, si puede.
+- Dura hasta tu próximo turno.
+- Si no puede atacar a nadie más, puede atacarte a ti.
+- Si está girada o con mareo, no ataca.
+r 701.15b Incitar | 701.15a Cuánto dura
+
+pelear
+t pelear
+? ¿Cómo funciona luchar?
+? ¿El daño de una pelea es de combate?
+? ¿Una pelea dispara el vínculo vital?
+? ¿Luchar es daño de combate?
+= Cada criatura hace daño a la otra igual a su fuerza, a la vez.
+- No es daño de combate, así que daña primero y arrollar no cuentan.
+- Toque mortal y vínculo vital sí funcionan.
+- No importa que estén giradas o tengan mareo.
+r 701.14a Luchar | 701.14d No es de combate
+
+investigar
+t investigar
+? ¿Qué es una pista?
+? ¿Qué hace investigar?
+= Un artefacto que, por 2 manás y sacrificándolo, te da una carta.
+- Investigar crea una ficha de Pista.
+- Se puede usar en cuanto entra, también en el turno de otro.
+r 111.10f Pista | 701.16a Investigar
+
+tesoro
+t tesoro
+? ¿Qué hace un tesoro?
+? ¿Puedo usar un tesoro el turno que lo creo?
+? ¿Cómo funcionan los tesoros?
+? ¿Cómo se usa una ficha de tesoro?
+? ¿Puedo sacrificar un tesoro en el turno de otro jugador?
+= Lo giras y lo sacrificas para un maná de cualquier color.
+- Se puede usar en cuanto entra, si no entra girado: es un artefacto y no tiene mareo.
+- Vale también en el turno de otro.
+- Es una habilidad de maná: nadie puede responder.
+r 111.10a Tesoro | 605.3b Habilidades de maná
+
+comida
+t comida
+? ¿Qué hace una ficha de comida?
+= Pagas 2, la giras y la sacrificas para ganar 3 vidas.
+r 111.10b Comida
+
+explorar
+t explorar
+? ¿Qué hace explorar?
+= Enseñas la primera carta: si es tierra, a tu mano; si no, contador +1/+1.
+- Si no era tierra, eliges dejarla arriba o ponerla en el cementerio.
+r 701.44a Explorar
+
+aprender
+t aprender
+? ¿Qué hace aprender?
+= Puedes descartar una carta para robar otra, o coger una Lección de fuera de la partida.
+r 701.48a Aprender
+
+mazmorra
+t mazmorra
+? ¿Cómo funciona aventurarse en la mazmorra?
+= Avanzas una sala en tu mazmorra. Si no estás en ninguna, eliges una y entras.
+- Cada sala tiene una habilidad que se dispara al entrar.
+r 701.49a Aventurarse en la mazmorra
+
+anillo
+t anillo
+? ¿Qué pasa cuando el Anillo te tienta?
+? ¿Cómo funciona el portador del Anillo?
+? ¿Qué hace el Anillo la tercera vez que me tienta?
+= Eliges una criatura tuya como portadora, y el Anillo gana una habilidad más.
+- Primera vez: la portadora es legendaria y no la bloquean criaturas con más fuerza.
+- Las siguientes veces suma, por orden, hasta cuatro habilidades.
+- Si la portadora se va, conservas lo ganado y eliges otra la próxima vez.
+r 701.54a Portador del Anillo | 701.54c Habilidades del Anillo
+
+manifestar
+t manifestar
+? ¿Qué es manifestar?
+? ¿Puedo poner boca arriba una carta manifestada?
+= Pones la carta boca abajo como un 2/2.
+- Si es una criatura, puedes ponerla boca arriba cuando tengas prioridad pagando su coste de maná.
+- Si no es criatura, se queda como 2/2.
+r 701.40a Manifestar | 116.2b Poner boca arriba
+
+arma-viviente
+t arma-viviente
+? ¿Qué hace arma viviente?
+= Al entrar, crea un Germen 0/0 y se le equipa.
+- Si le quitas el equipo, el Germen se queda en 0/0 y muere.
+r 702.92a Arma viviente | 704.5f Resistencia 0
+
+saga
+t saga
+? ¿Cómo funciona una saga?
+? ¿Cuándo se sacrifica una saga?
+? ¿Cuándo se pone el contador de una saga?
+? ¿Cuándo sale del campo una saga?
+? ¿La saga avanza también en el turno de los demás?
+= Entra con un contador, y suma otro cada turno tuyo tras robar. Cada número dispara su capítulo.
+- Se sacrifica cuando su último capítulo ha terminado de resolverse.
+- Si le quitas contadores, puede repetir capítulos.
+r 715.3 Contadores de sabiduría | 704.5s Cuándo se sacrifica
+
+planeswalker
+t planeswalker
+? ¿Cuándo puedo usar un planeswalker?
+? ¿Puedo activar dos habilidades de un planeswalker en el mismo turno?
+? ¿Cuántas veces se activa un planeswalker por turno?
+? ¿Puedo usar un planeswalker el turno que entra?
+? ¿Puedo activar un planeswalker en el turno de otro?
+= Una habilidad por turno, en tu fase principal y con la pila vacía.
+- También el turno que entra: no tiene mareo.
+- Si tienes dos planeswalkers, puedes usar uno de cada.
+- Muere cuando su lealtad llega a 0.
+r 606.3 Habilidades de lealtad | 704.5i Lealtad 0
+
+planeswalker-atacar
+t planeswalker atacar
+? ¿Puedo atacar a un planeswalker?
+? ¿Cómo se ataca a un planeswalker?
+? ¿Quién bloquea si atacan a mi planeswalker?
+= Sí. Al declarar el ataque eliges, para cada criatura, si va al jugador o a su planeswalker.
+- Bloquea el jugador que lo controla, como siempre.
+- El daño le quita ese número de contadores de lealtad.
+r 306.6 Atacar planeswalkers | 306.8 Daño a planeswalkers | 508.1a Declarar atacantes
+
+planeswalker-arrollar
+t planeswalker arrollar
+? Ataco a un planeswalker con arrollar, ¿el daño que sobra va al jugador?
+? ¿Arrollar pasa el daño del planeswalker al jugador?
+= No. Con arrollar normal, lo que sobra se queda en el planeswalker.
+- Arrollar solo pasa el daño que sobra de los bloqueadores a lo que estabas atacando.
+- Solo pasa al jugador si la carta dice «arrolla sobre planeswalkers».
+r 702.19b Arrollar | 702.19c Arrollar sobre planeswalkers
+
+planeswalker-dano
+t planeswalker dano/lanzar
+? ¿Qué pasa si le hago daño a un planeswalker?
+? ¿Puedo tirar un rayo a un planeswalker?
+= Pierde tantos contadores de lealtad como daño reciba.
+- Un hechizo puede dañarlo si dice «cualquier objetivo» o nombra planeswalkers.
+- Con 0 de lealtad va al cementerio.
+r 306.8 Daño a planeswalkers | 704.5i Lealtad 0
+
+batalla
+t batalla
+? ¿Cómo funcionan las batallas?
+? ¿Cómo se ataca a una batalla?
+= Se atacan como a un planeswalker: el daño le quita contadores de defensa.
+- Al entrar un Asedio, quien lo lanza elige a un rival para que lo proteja. Los demás lo pueden atacar.
+- Cuando pierde el último contador, se exilia y puedes lanzar su otra cara gratis.
+r 310.5 Atacar batallas | 310.12a Quién la protege | 310.12b Al quedarse a cero
+
+leyenda
+t leyenda
+? ¿Puedo tener dos legendarias iguales?
+? ¿Qué pasa si tengo dos copias de una legendaria?
+? ¿Cómo funciona la regla de leyendas?
+? Si otro jugador tiene la misma legendaria, ¿pasa algo?
+? Un rival tiene la misma legendaria que yo
+? ¿Puedo tener la misma legendaria dos veces?
+? ¿Por qué muere una de mis dos legendarias iguales?
+? ¿Puedo tener dos comandantes legendarios con el mismo nombre?
+? Tengo dos legendarias iguales en la mesa
+= Si controlas dos con el mismo nombre, eliges una y la otra va al cementerio.
+- No es sacrificar ni destruir, así que ser indestructible no la salva.
+- Si una es tuya y la otra de un rival, no pasa nada.
+- Las dos llegan a entrar, así que sus habilidades de entrar se disparan.
+r 704.5j Regla de leyendas
+
+leyenda-copia
+t leyenda copiar
+? Si copio a mi comandante legendario, ¿pierdo uno?
+? ¿Qué pasa si hago una copia de una legendaria mía?
+? Clono mi propia criatura legendaria
+? Si clono a una legendaria mía, ¿qué pasa?
+? ¿Si clono mi propia legendaria, qué pasa?
+= La copia también es legendaria: eliges una y la otra va al cementerio.
+- Solo te libras si la carta dice que la copia no es legendaria.
+- Copiar la legendaria de un rival no da problema.
+r 704.5j Regla de leyendas | 707.2 Qué se copia
+
+transformar
+t transformar
+? ¿Cuál es el valor de maná de la cara de atrás?
+? ¿Una carta transformada qué coste tiene?
+? ¿Si se transforma pierde los contadores?
+= Es el mismo permanente: conserva contadores, auras y daño, y el valor de maná de la cara delantera.
+r 202.3b Valor de maná de la cara de atrás | 701.27a Transformar
+
+dia-noche
+t dia-noche
+? ¿Cómo se cambia de día a noche?
+? ¿Cuándo se hace de noche?
+? ¿Cuándo vuelve a ser de día?
+= Es de noche si en el turno anterior quien jugaba no lanzó nada. Vuelve el día si lanzó dos o más.
+- Se mira al empezar cada turno, al enderezar.
+- Solo cuentan los hechizos de quien tenía el turno.
+- Hasta que una carta lo traiga, no es ni de día ni de noche.
+r 732.2 Cuándo se mira | 732.2a De día a noche | 732.2b De noche a día
+
+monarca
+t monarca
+? ¿Qué hace el monarca?
+? ¿Cómo se pierde el monarca?
+? ¿Cómo robo el monarca?
+? ¿Cuándo roba el monarca?
+? ¿Qué gana quien es el monarca?
+? ¿Pierdo el monarca si me hacen daño?
+= Roba una carta más al final de su turno, y lo pierde ante quien le haga daño de combate.
+- Si una criatura le hace daño de combate, el monarca pasa a ser quien la controla.
+- Solo puede haber uno a la vez.
+r 726.2 Qué hace el monarca | 726.3 Solo uno
+
+monarca-se-va
+t monarca se-va/perder/rendirse/morir/matar
+? ¿Quién es el monarca si eliminan al monarca?
+? Si el monarca pierde la partida, ¿quién se lo queda?
+? Eliminan al jugador que era el monarca
+= Pasa a quien tiene el turno. Si era su turno, al siguiente.
+r 726.4 Si el monarca se va
+
+iniciativa
+t iniciativa
+? ¿Qué es la iniciativa?
+? ¿Cómo se roba la iniciativa?
+= Quien la toma se aventura en la Subciudad, y otra vez en cada mantenimiento suyo.
+- Se la queda quien le haga daño de combate con una criatura.
+- Solo la tiene un jugador a la vez.
+r 727.2 Qué hace la iniciativa | 727.3 Solo uno
+
+radiacion
+t radiacion
+? ¿Qué hace la radiación?
+? ¿Cuándo me muele la radiación?
+? ¿Cómo funcionan los contadores de radiación?
+= Al empezar tu primera fase principal, mueles una carta por contador.
+- Por cada carta que no sea tierra, pierdes 1 vida y se quita un contador de radiación.
+- Si todas eran tierras, los contadores se quedan igual.
+r 729.1 Radiación
+
+energia
+t energia
+? ¿Qué es la energía?
+? ¿La energía se pierde al final del turno?
+? ¿La energía se guarda de un turno a otro?
+= Son contadores tuyos que se gastan cuando una carta lo pide. No se pierden al pasar turno.
+r 107.14 Pagar energía
+
+mana-flotante
+t mana-flotante
+? ¿El maná flotante se pierde?
+? ¿Puedo guardar el maná para otra fase?
+? ¿Cuándo se vacía el maná?
+? ¿Qué pasa con el maná que me sobra?
+? ¿El maná que no gasto me hace daño?
+? Giré tres tierras y gasté dos, ¿qué pasa con el resto del maná?
+= Se pierde al terminar cada paso y cada fase. No hace daño.
+- No pasa del mantenimiento al robo ni de una fase principal a otra.
+- Solo lo conservas si una carta lo dice.
+r 106.4 La reserva de maná | 500.5 Cuándo se vacía
+
+habilidad-mana
+t habilidad-mana
+? ¿Se puede responder a una habilidad de maná?
+? ¿Puedo contrarrestar que alguien gire una tierra?
+? ¿Qué es una habilidad de maná?
+? ¿Puedo destruir una tierra en respuesta a que la giren por maná?
+= No se puede responder: da el maná en el acto, sin pasar por la pila.
+- Es la que da maná, no hace objetivo y no es de lealtad.
+- Puedes destruir la tierra después, pero el maná ya lo tiene.
+r 605.3b No usa la pila | 605.1a Qué es una habilidad de maná
+
+pila
+t pila/resolver
+? ¿Cómo funciona la pila?
+? ¿En qué orden se resuelven las cosas?
+? ¿En qué orden se resuelve la pila?
+= Lo último en entrar es lo primero en resolverse.
+- Cada hechizo o habilidad se pone encima de lo que ya había.
+- Se resuelve el de arriba cuando todos pasan seguidos sin responder.
+- Después de cada uno se puede volver a responder.
+r 405.5 Orden de la pila | 117.4 Cuándo se resuelve
+
+prioridad
+t prioridad/seguidos
+? ¿Qué es la prioridad?
+? ¿Quién tiene la prioridad?
+? ¿Cómo se pasa la prioridad?
+? Lanzo un hechizo, ¿quién tiene la prioridad después?
+? ¿Puedo lanzar dos hechizos seguidos antes de que nadie responda?
+= Es el permiso para actuar. La tiene primero quien está en su turno, y va pasando por orden.
+- Tras lanzar algo, la conservas: puedes lanzar otra cosa encima antes de que nadie responda.
+- Tras resolverse algo, vuelve a quien tiene el turno.
+- Si todos pasan seguidos, se resuelve lo de arriba de la pila o se acaba el paso.
+r 117.3b Tras resolverse | 117.3c Tras lanzar | 117.4 Si todos pasan
+
+responder
+t responder
+? ¿Cuándo puedo responder a un hechizo?
+? ¿Puedo responder a mi propio hechizo?
+? ¿Con qué puedo responder?
+= Después de que se lance y antes de que se resuelva, con instantáneos, destello o habilidades.
+- Lo que respondas se resuelve antes.
+- Una vez resuelto, ya es tarde.
+r 117.1a Cuándo se lanza cada cosa | 117.4 Cuándo se resuelve
+
+responder-tierra
+t responder tierra
+? ¿Puedo responder a que jueguen una tierra?
+? ¿Se puede responder a jugar una tierra?
+= No. Jugar una tierra no usa la pila.
+- Sí puedes responder a las habilidades que se disparen al entrar.
+r 305.1 Jugar tierras | 116.2a No usa la pila
+
+contrarrestar-tierra
+t contrarrestar tierra
+? ¿Se puede contrarrestar una tierra?
+= No. Las tierras se juegan, no se lanzan: nunca son un hechizo.
+r 305.1 Jugar tierras
+
+contrarrestar
+t contrarrestar
+? ¿Qué pasa con un hechizo contrarrestado?
+? ¿Qué es contrarrestar?
+? ¿Dónde va un hechizo contrarrestado?
+? Si me contrarrestan un hechizo, ¿recupero el maná?
+? Contrarrestan mi hechizo, ¿pierdo el maná que pagué?
+? Me contrarrestan un hechizo, ¿pierdo el maná?
+? ¿Un hechizo contrarrestado va al exilio o al cementerio?
+= No se resuelve, no hace nada y va al cementerio de su dueño.
+- El maná y lo que hayas pagado no se recupera.
+- Haberlo lanzado sí cuenta: lo que se dispara «al lanzar» ocurre igual.
+r 701.6a Contrarrestar
+
+contrarrestar-habilidad
+t contrarrestar habilidad/disparar/activar
+? ¿Se puede contrarrestar una habilidad?
+? ¿Un contrahechizo para una habilidad?
+? ¿Puedo contrarrestar una habilidad activada con «contrarresta el hechizo objetivo»?
+? ¿Puedo contrarrestar una habilidad disparada?
+= Solo con cartas que digan que contrarrestan habilidades.
+- «Contrarresta el hechizo objetivo» solo vale para hechizos.
+- Una habilidad activada tiene la forma «coste: efecto». Una disparada empieza por «cuando», «siempre que» o «al comienzo».
+r 112.1 Qué es un hechizo | 113.3b Habilidades activadas | 113.3c Habilidades disparadas
+
+contrarrestar-criatura
+t contrarrestar entrar/campo
+? ¿Puedo contrarrestar una criatura que ya ha entrado?
+? Si contrarrestan mi criatura, ¿se dispara lo de entrar al campo?
+? ¿Contrarrestar una criatura evita su habilidad de entrar?
+? ¿Se puede contrarrestar una criatura que ya está en la mesa?
+= Contrarrestada no llega a entrar, así que lo de «cuando entre» no ocurre.
+- Hay que hacerlo mientras está en la pila. Una vez en el campo, ya no es un hechizo.
+- Entonces solo se puede contrarrestar su habilidad, con una carta que contrarreste habilidades.
+r 701.6a Contrarrestar | 603.6a Habilidades de entrar
+
+no-contrarrestar
+t no-contrarrestar
+? ¿Qué pasa si intento contrarrestar algo que no puede ser contrarrestado?
+? ¿Se puede hacer objetivo con un contrahechizo a un hechizo que no puede ser contrarrestado?
+= Se puede intentar, pero el hechizo se resuelve igual.
+- El contrahechizo lo puede hacer objetivo y se gasta.
+- Lo demás que haga el contrahechizo sí ocurre.
+r 101.2 «No puede» manda | 701.6a Contrarrestar
+
+objetivo
+t objetivo
+? ¿Cómo sé si una carta hace objetivo?
+? ¿Qué significa hacer objetivo?
+? ¿Destruir todas las criaturas hace objetivo?
+? ¿Cuándo se eligen los objetivos?
+? ¿«Cada jugador sacrifica una criatura» hace objetivo?
+= Solo si el texto dice la palabra «objetivo».
+- Se eligen al lanzar el hechizo o al poner la habilidad en la pila, no al resolverse.
+- «Destruye todas», «cada jugador» o «elige una criatura» no hacen objetivo.
+- Encantar con un aura, equipar y otras mecánicas también lo hacen, aunque no lo diga la carta.
+r 115.10a Qué es un objetivo | 115.1 Cuándo se eligen
+
+objetivo-ilegal
+t objetivo/objetivo-ilegal objetivo-ilegal/sacrificar/morir/salir/ultima-info/matar
+? ¿Qué pasa si el objetivo desaparece antes de resolverse?
+? Me hacen objetivo una criatura y la sacrifico en respuesta, ¿qué pasa con el hechizo?
+? ¿Qué ocurre si el objetivo ya no es legal?
+? Un hechizo sin objetivo legal
+? Sacrifican el objetivo de mi hechizo en respuesta
+? Si la criatura objetivo ya no está, ¿se pierde el hechizo?
+= Si todos sus objetivos ya no son legales, no se resuelve y no hace nada.
+- Tampoco ocurre lo demás que dijera, como robar una carta.
+- Si tenía varios y queda alguno legal, hace lo que pueda con ese.
+r 608.2b Comprobar los objetivos
+
+cambiar-objetivo
+t cambiar-objetivo
+? ¿Puedo cambiar el objetivo de un hechizo después de lanzarlo?
+= No, salvo que una carta te deje.
+- Si se cambia, el objetivo nuevo tiene que ser legal.
+r 115.1 Cuándo se eligen | 115.7 Cambiar objetivos
+
+fuente-se-va
+t ultima-info/morir/salir/matar/sacrificar ultima-info/habilidad/activar
+? Si matan la criatura en respuesta, ¿la habilidad se resuelve?
+? Activo una habilidad y destruyen la criatura en respuesta, ¿qué pasa?
+? ¿La habilidad sigue en la pila si la fuente desaparece?
+? Matan a mi criatura con su habilidad en la pila
+? Matan a mi criatura en respuesta, ¿su habilidad se resuelve?
+? Sacrifico la criatura después de activar su habilidad, ¿se cumple?
+= La habilidad se resuelve igual: ya no depende de su fuente.
+- Una vez en la pila, quitar la carta que la creó no la para.
+- Si necesita sus datos, como la fuerza, se usan los últimos que tuvo.
+! Ojo: con «lucha» es distinto, porque necesita que las dos criaturas estén en el campo.
+r 113.7a Independiente de su fuente | 608.2h Última información
+
+varias-disparadas
+t varias-disparadas/simultaneo/orden
+? ¿En qué orden se ponen varias habilidades que se disparan a la vez?
+? Dos habilidades se disparan al mismo tiempo, ¿cuál va primero?
+? ¿Quién elige el orden de las habilidades disparadas?
+? Si se disparan habilidades de varios jugadores a la vez, ¿cuál se resuelve antes?
+? Tengo dos habilidades al comienzo del mantenimiento, ¿cuál va primero?
+= Quien tiene el turno pone las suyas primero, así que se resuelven las últimas.
+- Cada jugador ordena las suyas como quiera.
+- Después las ponen los demás, por orden de turno.
+- La última en ponerse es la primera en resolverse.
+r 603.3b Orden de las habilidades | 101.4 Orden entre jugadores
+
+disparada
+t disparar
+? ¿Qué es una habilidad disparada?
+? ¿Cómo sé si una habilidad se dispara?
+? ¿Se puede responder a una habilidad disparada?
+= La que empieza por «cuando», «siempre que» o «al comienzo de».
+- Se dispara sola y va a la pila la próxima vez que alguien vaya a tener prioridad.
+- Se puede responder a ella como a un hechizo.
+r 603.2 Cuándo se dispara | 603.3 Cómo va a la pila | 113.3c Habilidades disparadas
+
+activada
+t activar
+? ¿Cuándo puedo activar una habilidad?
+? ¿Cuántas veces puedo activar una habilidad?
+? ¿Puedo activar la habilidad de una criatura en el turno de otro?
+= Cuando tengas prioridad, también en el turno de otro, y las veces que puedas pagar.
+- Tiene la forma «coste: efecto».
+- Si el coste es girarse, solo una vez hasta que se enderece.
+- Algunas dicen «solo como conjuro» o «una vez por turno».
+r 113.3b Habilidades activadas
+
+condicion-si
+t si-intermedio
+? ¿Qué pasa si la condición deja de cumplirse antes de resolverse?
+? La habilidad dice si controlas y luego una condición, ¿cuándo se mira?
+= Se mira dos veces: al dispararse y al resolverse.
+- Si al dispararse no se cumple, no se dispara.
+- Si al resolverse ya no se cumple, no hace nada.
+! Ojo: vale para las que ponen el «si» justo después de la condición de disparo.
+r 603.4 Condición «si»
+
+entrar
+t entrar
+? ¿Cuándo se dispara una habilidad de entrar al campo?
+? ¿Se puede responder a una habilidad de entrar al campo?
+? Si matan mi criatura al entrar, ¿hace su efecto?
+= Cuando el permanente ya está en el campo. Matarlo en respuesta no la evita.
+- La habilidad va a la pila y se puede responder a ella.
+- Se dispara también si no se lanzó: si vuelve del cementerio, es una ficha o parpadea.
+r 603.6a Habilidades de entrar | 113.7a Independiente de su fuente
+
+entrar-simultaneo
+t entrar simultaneo
+? Dos criaturas entran a la vez, ¿se ven entre ellas?
+? Si entran varias criaturas al mismo tiempo, ¿se disparan todas?
+= Sí. Las que entran a la vez se ven entre ellas.
+r 603.6a Habilidades de entrar
+
+morir
+t morir/matar
+? ¿Qué significa morir?
+? ¿Exiliar cuenta como morir?
+? ¿Sacrificar cuenta como morir?
+? ¿Una ficha que va al cementerio muere?
+? ¿Devolver a la mano una criatura es morir?
+= Ir del campo de batalla al cementerio, por el motivo que sea.
+- Vale si la destruyen, si se sacrifica o si se queda con resistencia 0.
+- Exiliarla o devolverla a la mano no es morir.
+- Las fichas también mueren.
+r 700.4 Morir
+
+morir-simultaneo
+t morir/matar simultaneo/destruir
+? Si mueren todas las criaturas a la vez, ¿se disparan sus habilidades?
+? Destruyen todas las criaturas y la mía dice cuando otra criatura muera, ¿se dispara?
+? Mueren varias a la vez, ¿se ven morir entre ellas?
+= Sí. Las que mueren a la vez se ven morir entre ellas.
+- Estas habilidades miran cómo estaba el campo justo antes.
+r 603.10a Mirar hacia atrás
+
+morir-comandante
+t comandante morir/matar/destruir/zona-mando/cementerio/exiliar
+? Si mi comandante muere, ¿se dispara lo de cuando muera?
+? ¿Mi comandante va al cementerio o a la zona de mando?
+? ¿Qué pasa cuando muere mi comandante?
+? Matan a mi comandante, ¿puedo ponerlo en la zona de mando?
+? Destruyen a mi comandante, ¿adónde va?
+= Va al cementerio, cuenta como muerto y después puedes llevarlo a la zona de mando.
+- Las habilidades de «cuando muera» se disparan.
+- Es opcional: puedes dejarlo en el cementerio.
+- Lo mismo si lo exilian.
+r 903.9a Del cementerio o el exilio | 700.4 Morir
+
+comandante-mano
+t comandante rebotar/biblioteca/mano
+? Me devuelven el comandante a la mano, ¿puede ir a la zona de mando?
+? ¿Qué pasa si meten a mi comandante en la biblioteca?
+? Si mi comandante vuelve a la mano, ¿puedo elegir la zona de mando?
+= Puedes ponerlo en la zona de mando en vez de en la mano o la biblioteca.
+- En este caso no llega a pasar por allí.
+- Si lo dejas en la mano, lanzarlo desde ahí no paga impuesto.
+r 903.9b De la mano o la biblioteca | 903.8 Impuesto de comandante
+
+impuesto
+t impuesto/comandante impuesto/coste/pagar/veces
+? ¿Cómo funciona el impuesto de comandante?
+? ¿Cuánto sube el impuesto de comandante?
+? ¿Cuánto cuesta volver a lanzar a mi comandante?
+? ¿El impuesto de comandante se paga si lo lanzo desde la mano?
+? Si contrarrestan a mi comandante, ¿sube el impuesto?
+? Lanzo a mi comandante por segunda vez, ¿cuánto pago?
+? ¿El impuesto de comandante sube cada vez que muere?
+= Cada vez que lo lanzas desde la zona de mando cuesta 2 más que la anterior.
+- Sube al lanzarlo, no al morir.
+- Solo cuentan las veces que se lanzó desde la zona de mando, aunque lo contrarrestaran.
+- Desde la mano o el cementerio no se paga impuesto ni sube.
+r 903.8 Impuesto de comandante
+
+impuesto-gratis
+t impuesto coste-alternativo
+? ¿Se paga el impuesto si lanzo a mi comandante sin pagar su coste?
+? ¿Lanzar gratis al comandante quita el impuesto?
+? ¿El impuesto se paga con un coste alternativo?
+= Sí: el impuesto es un coste extra y se paga igual.
+- «Sin pagar su coste de maná» perdona el coste impreso, no los añadidos.
+r 903.8 Impuesto de comandante | 118.9 Costes alternativos
+
+impuesto-reducir
+t impuesto reducir
+? ¿Una carta que reduce costes rebaja el impuesto de comandante?
+? ¿Se puede reducir el impuesto de comandante?
+= Sí. Las rebajas se aplican al total, impuesto incluido.
+- Lo normal es que solo rebajen maná genérico, y el impuesto lo es.
+r 601.2f Calcular el coste total | 903.8 Impuesto de comandante
+
+dano-comandante
+t dano-comandante
+? ¿Cómo funciona el daño de comandante?
+? ¿Con cuánto daño de comandante se pierde?
+? ¿El daño de comandante se suma entre varios comandantes?
+? ¿Cuenta el daño que no es de combate como daño de comandante?
+? Me han hecho once de daño dos comandantes distintos, ¿pierdo?
+? Dos comandantes me han pegado once cada uno, ¿pierdo?
+= Con 21 de daño de combate de un mismo comandante, pierdes.
+- Se cuenta por separado para cada comandante, durante toda la partida.
+- Solo cuenta el daño de combate.
+- También baja tus vidas, como cualquier daño. Ganar vidas no lo borra.
+r 903.10a Daño de comandante
+
+dano-comandante-copia
+t comandante/dano-comandante copiar/ficha
+? ¿Una copia de mi comandante hace daño de comandante?
+? ¿Una ficha copia del comandante cuenta como comandante?
+= No. Ser comandante es de la carta, y no se copia.
+r 903.3 Qué es un comandante | 903.10a Daño de comandante
+
+dano-comandante-robado
+t dano-comandante robar-control/control/robar-comandante
+? Si me roban el comandante y me pega, ¿es daño de comandante?
+? Robo un comandante y ataco con él, ¿cuenta como daño de comandante?
+= Sí. Sigue siendo comandante lo controle quien lo controle.
+- Cuenta el daño de ese comandante a cada jugador, también a su propio dueño.
+r 903.3 Qué es un comandante | 903.10a Daño de comandante
+
+dano-comandante-infectar
+t dano-comandante infectar
+? ¿Un comandante con infectar hace daño de comandante?
+= Sí: pone veneno y además suma daño de comandante.
+- El daño se hace igual, aunque no quite vidas.
+r 120.3b Daño con infectar | 903.10a Daño de comandante
+
+comandante-robado
+t robar-comandante/comandante robar-comandante/robar-control/control
+? ¿Qué pasa si me roban el comandante?
+? Me roban el comandante, ¿puedo devolverlo a la zona de mando?
+? Un rival toma el control de mi comandante, ¿qué puedo hacer?
+= Sigue siendo tu comandante, pero no puedes moverlo mientras esté en el campo.
+- Cuando muera o lo exilien, tú decides si va a la zona de mando.
+r 903.3 Qué es un comandante | 903.9a Del cementerio o el exilio
+
+comandante-quien
+t ser-comandante
+? ¿Qué cartas pueden ser comandante?
+? ¿Un planeswalker puede ser mi comandante?
+? ¿Un vehículo legendario puede ser comandante?
+= Una criatura legendaria, un vehículo legendario o una nave espacial legendaria con fuerza y resistencia.
+- También las cartas que lo dicen en su texto, como algunos planeswalkers.
+r 903.3 Qué es un comandante
+
+mazo-commander
+t mazo comandante
+? ¿Cuántas cartas tiene un mazo de Commander?
+? ¿Cuántas cartas lleva la baraja de Commander?
+? ¿Puedo repetir cartas en un mazo de Commander?
+= 100 cartas justas, contando al comandante, y sin repetir.
+- Las tierras básicas sí se pueden repetir.
+r 903.5a Tamaño del mazo | 903.5b Sin repetir
+
+identidad
+t identidad/color identidad/mazo/comandante
+? ¿Qué es la identidad de color?
+? ¿Un maná híbrido cuenta para la identidad de color?
+? ¿Qué colores puedo llevar en mi mazo?
+? ¿La identidad de color mira el texto de la carta?
+? ¿Puedo llevar una carta verde en el mazo si mi comandante es negro?
+? ¿Puedo llevar tierras de otro color en Commander?
+= Los colores de todos los símbolos de maná de la carta, en el coste y en el texto.
+- Un símbolo híbrido cuenta los dos colores.
+- Todas las cartas del mazo tienen que caber en la de tu comandante.
+- También cuenta la cara de atrás. El texto entre paréntesis, no.
+r 903.4 Identidad de color | 903.5c Qué cabe en el mazo | 903.4d Cara de atrás
+
+mulligan
+t mulligan
+? ¿Cómo funciona el mulligan?
+? ¿Cuántas cartas robo después de un mulligan?
+? ¿El primer mulligan es gratis?
+? No me gusta mi mano inicial, ¿puedo cambiarla?
+? Mi mano inicial no tiene tierras
+? ¿Cómo se hace un mulligan en Commander?
+= Barajas, robas otras 7 y pones al fondo una carta por cada mulligan.
+- Con más de dos jugadores, el primero es gratis: no pones ninguna al fondo. En Brawl, también.
+r 103.5 Mulligan | 103.5c Primer mulligan gratis
+
+mano-maxima
+t mano-maxima
+? ¿Cuál es el tamaño máximo de mano?
+? ¿Cuándo descarto por tener más de siete cartas en la mano?
+? ¿Cuántas cartas puedo tener en la mano?
+= Puedes tener las que quieras, pero al final de tu turno descartas hasta quedarte con 7.
+- Solo en tu propio turno, en el paso de limpieza.
+r 402.2 Tamaño máximo de mano | 514.1 Descartar al final
+
+primer-turno
+t primer-turno
+? ¿El primer jugador roba carta en su primer turno?
+? ¿Se roba en el primer turno en Commander?
+? ¿Quien empieza la partida roba?
+= Con dos jugadores, quien empieza no roba en su primer turno. Con más, sí roba.
+r 103.8a Con dos jugadores | 103.8c Con más jugadores
+
+sin-cartas
+t sin-cartas
+? ¿Qué pasa si me quedo sin cartas en la biblioteca?
+? ¿Pierdo si no tengo cartas para robar?
+? ¿Cuándo pierdo por quedarme sin mazo?
+? ¿Puedo seguir jugando sin cartas en el mazo?
+= Pierdes cuando tienes que robar y no queda ninguna, no antes.
+- Quedarse a cero no hace perder: hay que intentar robar.
+r 704.5b Robar sin cartas | 121.4 Biblioteca vacía
+
+cero-vidas
+t cero-vidas
+? ¿Qué pasa si llego a cero vidas?
+? ¿Puedo responder si llego a cero vidas?
+? Si llego a cero vidas pero en respuesta gano vidas, ¿sigo vivo?
+? ¿Se puede seguir con vidas negativas?
+? Llego a cero, ¿me muero?
+? Tengo menos dos vidas, ¿sigo en la partida?
+? Llego a cero, ¿puedo usar un instantáneo que da vidas?
+= Pierdes en cuanto alguien fuera a tener prioridad: no da tiempo a responder.
+- Si durante la misma resolución subes por encima de 0, te salvas.
+- Solo sigues si una carta dice que no puedes perder.
+r 704.5a Perder por vidas | 704.3 Cuándo se comprueba | 704.4 Durante una resolución
+
+pagar-vida
+t pagar-vida/vida pagar-vida/pagar
+? ¿Puedo pagar vidas si me quedo a cero?
+? ¿Puedo pagar más vidas de las que tengo?
+? ¿Pagar vidas es perder vidas?
+? ¿Pagar vidas cuenta como daño?
+? Tengo tres vidas, ¿puedo pagar cuatro?
+= Puedes pagar hasta todas las que tienes, no más. Si te quedas a 0, pierdes.
+- Pagar vidas es perder vidas, así que dispara lo que mire eso.
+- No es daño: no se puede prevenir.
+r 119.4 Pagar vidas | 704.5a Perder por vidas
+
+perder-vida-dano
+t perder-vida dano/prevenir
+? ¿Perder vidas es lo mismo que recibir daño?
+? ¿El daño cuenta como perder vidas?
+? ¿Se puede prevenir la pérdida de vidas?
+= El daño hace perder vidas, pero perder vidas no es daño.
+- Lo que previene daño no evita «pierde 3 vidas».
+- Lo que se dispara al perder vidas también se dispara con el daño.
+r 120.3a Daño a un jugador | 119.3 Perder vidas
+
+no-ganar-vida
+t no-ganar
+? ¿Qué pasa si no puedo ganar vidas y tengo vínculo vital?
+? Un jugador no puede ganar vidas, ¿qué pasa si gana?
+= No las gana, y no se dispara nada que mire «siempre que ganes vidas».
+- El resto del efecto sí ocurre.
+r 119.7 No poder ganar vidas | 101.2 «No puede» manda
+
+ganar-vida-disparo
+t ganar-vida/ganar/vida disparar/veces
+? Si gano tres vidas, ¿cuántas veces se dispara siempre que ganes vidas?
+? Gano varias vidas a la vez, ¿se dispara una vez o varias?
+? Gano varias vidas de golpe, ¿cuántas veces se dispara?
+= Una vez por cada ocasión en que ganas, no por cada vida.
+- Ganar 3 de golpe es una sola vez.
+- Dos criaturas con vínculo vital que pegan a la vez son dos veces.
+r 119.9 Contar las ganancias | 702.15e Varios vínculos vitales
+
+se-va
+t se-va/rendirse/perder
+? ¿Qué pasa con las cartas de un jugador eliminado?
+? Cuando un jugador pierde, ¿qué pasa con sus permanentes?
+? Un jugador se va de la partida, ¿qué pasa con lo que me había robado?
+? Eliminan a un jugador, ¿se quedan sus hechizos en la pila?
+? Murió un jugador, ¿qué pasa con sus cartas de la mesa?
+? Cuando alguien pierde, ¿qué pasa con sus fichas?
+? Se fue un jugador, ¿qué pasa con sus permanentes?
+= Todo lo suyo desaparece de la partida, y lo que te había robado vuelve a ti.
+- Sus hechizos y habilidades en la pila también desaparecen.
+- Si tú controlabas algo suyo, también se va.
+- Lo que había puesto en juego desde tu cementerio se exilia.
+- No es morir ni ir al cementerio.
+r 800.4a Cuando alguien se va
+
+se-va-robado
+t se-va/rendirse/perder robar-control
+? Si eliminan a quien me robó una criatura, ¿la recupero?
+? Tengo una criatura robada de un jugador que pierde, ¿me la quedo?
+? Pierde el jugador que me había robado una criatura, ¿vuelve a mí?
+= Lo que era tuyo vuelve a ti. Lo que era suyo se va con esa persona.
+r 800.4a Cuando alguien se va
+
+rendirse
+t rendirse
+? ¿Puedo rendirme en cualquier momento?
+? ¿Cuándo se puede conceder la partida?
+= Sí, en cualquier momento, y nadie puede responder a eso.
+- Dejas la partida en el acto.
+r 104.3a Rendirse
+
+empate
+t empate/simultaneo perder/empate/morir/cero-vidas/matar
+? ¿Qué pasa si todos pierden a la vez?
+? Si los dos llegamos a cero vidas al mismo tiempo, ¿quién gana?
+? ¿Puede acabar en empate?
+? Todos perdemos a la vez, ¿quién gana?
+= Si todos los que quedan pierden a la vez, es empate.
+- Si queda alguien en pie, gana esa persona.
+r 104.4a Perder a la vez
+
+bucle
+t bucle
+? ¿Qué pasa con un bucle infinito?
+? Tengo un combo infinito, ¿cómo se resuelve?
+? ¿Un bucle infinito es empate?
+? ¿Cuántas veces puedo repetir un combo infinito?
+? ¿Un bucle que nadie puede parar es empate?
+? Tengo un combo que da vidas infinitas, ¿cuántas gano?
+= Si alguien puede pararlo, se elige un número de veces. Si nadie puede, es empate.
+- Si es tuyo y opcional, dices cuántas veces lo repites. Los demás pueden cortarlo antes.
+- Si todo es obligatorio y nadie lo corta, la partida acaba en empate.
+- Si el bucle hace perder a alguien por el camino, eso ocurre primero.
+r 733.2a Repetir un número de veces | 104.4b Bucle obligatorio
+
+fichas-salir
+t ficha salir/morir/rebotar/exiliar/parpadear/mano/cementerio/matar
+? ¿Qué pasa si una ficha sale del campo?
+? ¿Una ficha puede volver a la mano?
+? ¿Puedo parpadear una ficha?
+? ¿Las fichas van al cementerio?
+? Me devuelven una ficha a la mano
+? ¿Una ficha puede volver a la mano de su dueño?
+= Llega a esa zona, dispara lo que toque y deja de existir. No puede volver.
+- Una ficha que muere sí dispara «cuando muera».
+- Si la exilias para que vuelva, no vuelve.
+r 111.7 Fichas fuera del campo | 111.8 No pueden volver
+
+ficha-dueno
+t ficha dueno/control
+? ¿Quién es el dueño de una ficha que crea otro para mí?
+? ¿Quién controla una ficha que crea otro jugador?
+= De quien la crea: es quien recibe la ficha bajo su control.
+r 111.2 Dueño de una ficha
+
+copiar-hechizo
+t copiar hechizo
+? ¿Copiar un hechizo cuenta como lanzarlo?
+? ¿Una copia de un hechizo se puede contrarrestar?
+? Si copio un hechizo, ¿puedo cambiar los objetivos?
+= Una copia no se lanza, pero sí se puede contrarrestar.
+- No dispara lo de «siempre que lances».
+- Tiene los mismos objetivos y el mismo valor de X, salvo que te dejen elegir objetivos nuevos.
+r 707.10 Copiar un hechizo | 707.10c Objetivos de la copia
+
+copiar-criatura
+t copiar
+? Si copio una criatura con contadores, ¿la copia los tiene?
+? ¿Qué copia un clon?
+? ¿Clonar una criatura copia sus contadores?
+? ¿Un clon hace objetivo?
+? Copio una criatura con dos contadores, ¿cómo entra la copia?
+? Copio una criatura equipada, ¿se copia el equipo?
+= Copia lo impreso en la carta: ni contadores, ni auras, ni si está girada.
+- Sí copia si es una ficha o una copia de otra cosa.
+- Lo de «cuando entre» de la copiada también se dispara.
+r 707.2 Qué se copia
+
+contadores-anulan
+t contador-mas contador-menos
+? ¿Qué pasa si una criatura tiene un contador más uno más uno y otro menos uno menos uno?
+? ¿Se anulan los contadores más uno y menos uno?
+= Se anulan por parejas: se quitan los dos.
+r 704.5q Contadores que se anulan
+
+contadores-salir
+t contador/contador-mas salir/morir/rebotar/exiliar/parpadear/volver/cementerio/matar
+? ¿Una criatura pierde los contadores si sale del campo?
+? Si mi criatura muere y vuelve, ¿conserva los contadores?
+= Los pierde: al volver es un objeto nuevo.
+r 400.7 Objeto nuevo
+
+escudo
+t escudo
+? ¿Qué hace un contador de escudo?
+= Si fuera a recibir daño o a ser destruida por un efecto, se quita el contador y no pasa nada.
+- No protege de sacrificar, exiliar ni resistencia 0.
+r 122.1c Contador de escudo
+
+aturdir
+t aturdir
+? ¿Qué hace un contador de aturdimiento?
+= Cuando fuera a enderezarse, quita un contador en su lugar y sigue girada.
+r 122.1d Contador de aturdimiento
+
+parpadear
+t parpadear
+? ¿Qué pasa si exilio una criatura y vuelve enseguida?
+? ¿Una criatura que parpadea tiene mareo?
+? ¿El parpadeo salva de un hechizo que la hace objetivo?
+? Parpadeo una criatura en respuesta a un hechizo que la hace objetivo
+= Vuelve como una criatura nueva: sin contadores, sin auras y con mareo.
+- Se dispara otra vez lo de «cuando entre».
+- Lo que la tenía como objetivo ya no la encuentra.
+- Si estaba atacando, sale del combate.
+r 400.7 Objeto nuevo | 302.6 Mareo de invocación
+
+cero-resistencia
+t cero-resistencia
+? ¿Qué pasa si una criatura tiene resistencia cero?
+? ¿Una indestructible con resistencia cero muere?
+? ¿Se puede regenerar una criatura con resistencia cero?
+? ¿Qué pasa si baja la resistencia a cero?
+= Va al cementerio, aunque sea indestructible.
+- No es destruirla, así que ni regenerar ni indestructible la salvan.
+r 704.5f Resistencia 0
+
+dano-turno
+t dano-turno
+? ¿Cuándo se quita el daño de las criaturas?
+? ¿El daño de una criatura dura hasta el final del turno?
+? ¿Se cura el daño de las criaturas?
+? ¿La criatura sigue herida el turno siguiente?
+= Se quita al final de cada turno, a la vez que acaba lo de «hasta el final del turno».
+- Hasta entonces se va sumando: dos daños de 2 matan a una criatura de resistencia 4.
+r 514.2 Limpieza | 120.6 Daño marcado
+
+hasta-final
+t final
+? ¿Cuándo acaba un efecto de hasta el final del turno?
+? ¿Qué pasa en el paso final?
+? ¿Puedo lanzar algo al final del turno del rival?
+= En la limpieza, después del paso final y de la última oportunidad de actuar.
+- En el paso final aún se puede responder y lanzar instantáneos.
+- Lo de «al comienzo del paso final» se dispara antes de eso.
+r 513.1 Paso final | 514.2 Limpieza
+
+atacar-girada
+t atacar girar/sin-girar
+? ¿Puedo atacar con una criatura girada?
+? ¿Las criaturas se giran al atacar?
+? ¿Hace falta que la criatura esté enderezada para atacar?
+= No. Para atacar tiene que estar enderezada, y al atacar se gira.
+- Con vigilancia no se gira.
+r 508.1a Quién puede atacar | 508.1f Girarse al atacar
+
+bloquear-girada
+t bloquear girar
+? ¿Puedo bloquear con una criatura girada?
+? ¿Una criatura girada puede bloquear?
+? ¿Bloquear gira la criatura?
+? Ataqué y mi criatura quedó girada, ¿puede bloquear?
+= No. Para bloquear tiene que estar enderezada, y bloquear no la gira.
+r 509.1a Quién puede bloquear
+
+girar-atacante
+t girar declarado
+? Si giran a mi criatura después de declararla como atacante, ¿sigue atacando?
+? Giro una criatura que ya está bloqueando, ¿deja de bloquear?
+= Girarla después de declararla no la saca del combate, y hace su daño igual.
+- Para evitar que ataque o bloquee hay que girarla antes de que se declare.
+r 508.1a Declarar atacantes | 509.1a Declarar bloqueadores | 506.4 Salir del combate
+
+bloqueo-varios
+t bloqueo-varios
+? ¿Pueden bloquear dos criaturas a la misma atacante?
+? Me bloquean dos criaturas, ¿cómo reparto el daño?
+? ¿Cuántas criaturas pueden bloquear a una?
+= Pueden bloquearla varias. Quien ataca reparte el daño entre ellas como quiera.
+- No hay que matar a una antes de pasar a la siguiente.
+- Todas las que bloquean le hacen daño a ella.
+r 510.1c Repartir el daño | 509.1a Declarar bloqueadores
+
+bloquear-varias
+t bloquear-varias
+? ¿Una criatura puede bloquear a dos atacantes?
+? ¿Puedo bloquear a varias con la misma criatura?
+= No, salvo que una carta se lo permita. Cada una bloquea a una sola atacante.
+r 509.1a Declarar bloqueadores
+
+atacar-varios
+t atacar-varios
+? ¿Puedo atacar a varios jugadores en el mismo combate?
+? ¿Puedo repartir mis atacantes entre distintos rivales?
+? ¿Puedo atacar a todos los rivales a la vez?
+? ¿Puedo mandar una criatura a cada rival?
+? ¿Puedo atacar a un rival con unas criaturas y a otro rival con otras?
+= Sí. Para cada criatura eliges a qué rival, planeswalker o batalla ataca.
+- Cada jugador bloquea solo a las criaturas que le atacan a él o a sus planeswalkers.
+r 802.1 Atacar a varios | 802.2 Quién defiende | 509.1a Quién bloquea
+
+no-bloquear-otro
+t bloquear otro-jugador/rival/multi
+? ¿Puedo bloquear una criatura que ataca a otro jugador?
+? ¿Puedo defender a otro jugador bloqueando?
+? ¿Puedo proteger a otro jugador con mis criaturas?
+= No. Solo bloqueas a las que te atacan a ti, a tus planeswalkers o a las batallas que proteges.
+r 509.1a Declarar bloqueadores
+
+atacar-lanzar
+t atacar/bloquear/declarado instantaneo
+? ¿Puedo lanzar un instantáneo después de declarar atacantes?
+? ¿Puedo lanzar un instantáneo entre bloqueos y daño?
+= Sí. Hay oportunidad de actuar tras declarar atacantes y tras declarar bloqueadores.
+- Después, el daño se hace de golpe: ya no se puede responder.
+r 510.2 El daño no usa la pila | 117.1a Cuándo se lanza cada cosa | 117.3a Quién actúa
+
+dano-responder
+t responder/pila dano/dano-combate
+? ¿Se puede responder al daño de combate?
+? ¿El daño de combate usa la pila?
+= No. Se asigna y se hace de golpe, sin pasar por la pila.
+- La última oportunidad es tras declarar bloqueadores.
+r 510.2 El daño no usa la pila
+
+atacar-tierra
+t atacar tierra
+? ¿Puedo atacar tierras?
+= No. Se ataca a jugadores, planeswalkers y batallas.
+r 508.1b A qué se puede atacar
+
+tierra-por-turno
+t tierra lanzar
+? ¿Cuántas tierras puedo jugar por turno?
+? ¿Puedo jugar dos tierras en un turno?
+? ¿Puedo jugar una tierra en el turno de otro?
+= Una por turno, en tu fase principal y con la pila vacía.
+- Algunas cartas te dejan jugar más.
+- Si un efecto la «pone en el campo», no cuenta como jugarla.
+r 305.2 Una tierra por turno | 116.2a Cuándo se juega
+
+tierra-basica
+t tierra-basica
+? ¿Qué es una tierra básica?
+? ¿Una tierra que dice Isla es básica?
+= La que dice «básica» en su línea de tipo. Tener el tipo Isla o Bosque no basta.
+- Una tierra con tipo Isla da maná azul, sea básica o no.
+r 205.4a Supertipos | 305.6 Tipos de tierra básica
+
+conjuro
+t conjuro
+? ¿Cuándo puedo lanzar un conjuro?
+? ¿Puedo lanzar un conjuro en el turno de otro?
+? ¿Puedo lanzar un conjuro en combate?
+? ¿Puedo lanzar un conjuro en el mantenimiento?
+= Solo en tu fase principal y con la pila vacía.
+- Lo mismo para criaturas, artefactos, encantamientos y planeswalkers sin destello.
+r 117.1a Cuándo se lanza cada cosa | 505.6a Fase principal
+
+instantaneo
+t instantaneo
+? ¿Cuándo puedo lanzar un instantáneo?
+? ¿Puedo lanzar un instantáneo en el turno de otro?
+? ¿Qué diferencia hay entre instantáneo y conjuro?
+= Siempre que tengas prioridad, en el turno de cualquiera.
+- Los conjuros solo en tu fase principal y con la pila vacía.
+r 117.1a Cuándo se lanza cada cosa
+
+criatura-cuando
+t lanzar criatura turno-ajeno/combate/mi-turno
+? ¿Puedo lanzar una criatura en el turno de otro?
+? ¿Puedo lanzar criaturas durante el combate?
+? ¿Las criaturas se lanzan solo en mi turno?
+= Solo si tiene destello. Si no, en tu fase principal y con la pila vacía.
+r 117.1a Cuándo se lanza cada cosa | 702.8a Destello
+
+enderezar-responder
+t enderezar
+? ¿Puedo lanzar algo en el paso de enderezar?
+? ¿Se puede actuar en el paso de enderezar?
+? ¿Cuándo se enderezan mis permanentes?
+= Se endereza todo a la vez al empezar tu turno, y ahí nadie puede actuar.
+- La primera oportunidad es en el mantenimiento.
+r 502.3 Enderezar | 502.4 Sin prioridad
+
+mantenimiento-robar
+t mantenimiento
+? ¿Qué es el mantenimiento?
+? ¿Puedo lanzar instantáneos en el mantenimiento de un rival?
+? ¿Qué va antes, el mantenimiento o robar?
+= Es el paso entre enderezar y robar. Se pueden lanzar instantáneos.
+- Lo de «al comienzo de tu mantenimiento» se dispara ahí, antes de robar.
+r 501.1 Orden del comienzo | 503.1 Mantenimiento
+
+destruir-exiliar
+t exiliar destruir/cementerio
+? ¿Destruir es lo mismo que exiliar?
+? ¿Qué diferencia hay entre destruir y exiliar?
+? ¿Una criatura exiliada va al cementerio?
+= No. Lo destruido va al cementerio; lo exiliado, a otra zona, y no cuenta como morir.
+- Indestructible y regenerar solo salvan de destruir.
+r 701.8a Destruir | 701.13a Exiliar
+
+destruir-sacrificar
+t destruir sacrificar
+? ¿Sacrificar es destruir?
+? ¿Qué diferencia hay entre destruir y sacrificar?
+= No. Sacrificar lo hace quien lo controla, y nada lo impide: ni indestructible ni regenerar.
+r 701.21a Sacrificar
+
+sacrificar
+t sacrificar
+? ¿Puedo sacrificar una criatura que no es mía?
+? ¿Se puede responder a un sacrificio?
+? ¿Puedo sacrificar la misma criatura para dos cosas?
+= Solo puedes sacrificar lo que controlas, y una sola vez.
+- Si el sacrificio es un coste, nadie puede evitarlo respondiendo: ya está pagado.
+- Si robaste una criatura, puedes sacrificarla. Va al cementerio de su dueño.
+r 701.21a Sacrificar | 601.2h Pagar costes
+
+sacrificar-antimaleficio
+t sacrificar antimaleficio/velo/indestructible/rebatir/proteccion
+? ¿Antimaleficio protege de sacrificar?
+? Me obligan a sacrificar y solo tengo una criatura con antimaleficio
+? ¿Un efecto de sacrificar mata a una indestructible?
+= No protege: el objetivo es el jugador, que elige qué sacrifica.
+r 701.21a Sacrificar | 702.11b Antimaleficio
+
+descartar
+t descartar
+? ¿Quién elige la carta al descartar?
+? Me hacen descartar, ¿elijo yo?
+= La elige quien descarta, salvo que la carta diga otra cosa o sea al azar.
+r 701.9b Quién elige
+
+buscar
+t buscar
+? ¿Tengo que encontrar la carta si busco en la biblioteca?
+? ¿Puedo buscar y no coger nada?
+? Busco en mi biblioteca y no quiero la carta
+? ¿Es obligatorio encontrar la carta al buscar?
+= Si pide algo concreto, como «una criatura», puedes decir que no la encuentras.
+- Si solo pide «una carta», tienes que coger una.
+- Después se baraja igual.
+r 701.23b No encontrar
+
+robar-varias
+t robar disparar/veces/robar
+? Si robo tres cartas, ¿cuántas veces se dispara siempre que robes una carta?
+? ¿Robar dos cartas cuenta como dos robos?
+? Un efecto se dispara cuando un rival roba y roba tres
+= Una vez por cada carta: se roban de una en una.
+r 121.2 Robar de una en una
+
+cementerio-orden
+t cementerio
+? ¿Puedo mirar el cementerio de otro jugador?
+? ¿Se puede ver el cementerio de un rival?
+= Sí, cuando quieras: los cementerios son públicos.
+r 404.2 El cementerio
+
+exilio-mirar
+t exiliar
+? ¿Se pueden mirar las cartas exiliadas?
+? ¿Puede volver una carta exiliada?
+= Están a la vista de todos, salvo las que se exilian boca abajo. Solo vuelven si una carta lo dice.
+r 406.3 El exilio
+
+equis
+t equis
+? ¿Cuánto vale X?
+? ¿Cuánto vale X si lanzo el hechizo sin pagar su coste?
+? ¿Cuál es el valor de maná de una carta con X?
+= Lo eliges al lanzarlo y pagas ese maná. Si no pagas su coste, X es 0.
+- En la pila, X vale lo que elegiste. En cualquier otro sitio, vale 0.
+r 107.3a Elegir X | 107.3b Sin pagar el coste | 107.3g Fuera de la pila
+
+hibrido
+t hibrido
+? ¿Cómo se paga un maná híbrido?
+? ¿Una carta híbrida es de los dos colores?
+? Un símbolo mitad de un color y mitad de otro
+= Con cualquiera de sus dos mitades. La carta es de los dos colores, pagues lo que pagues.
+r 107.4e Maná híbrido
+
+pirexiano
+t pirexiano
+? ¿Cómo se paga el maná pirexiano?
+? ¿Qué es el maná pirexiano?
+? ¿Puedo pagar maná pirexiano con vidas?
+? ¿El maná pirexiano se paga con vida?
+? ¿Cuántas vidas cuesta un símbolo pirexiano?
+= Con un maná de su color o con 2 vidas.
+- Se decide al lanzarlo.
+r 107.4f Maná pirexiano
+
+valor-mana
+t valor-mana
+? ¿Qué es el valor de maná?
+? ¿El valor de maná cambia si pago menos?
+? ¿El valor de maná de una ficha?
+? ¿El valor de maná baja con las rebajas?
+= La suma del coste impreso de la carta, pagues lo que pagues.
+- Rebajas, costes extra o lanzarla gratis no lo cambian.
+r 202.3 Valor de maná | 118.7 Costes reducidos
+
+dos-costes-alternativos
+t coste-alternativo
+? ¿Puedo usar dos costes alternativos a la vez?
+? ¿Puedo lanzar gratis un hechizo y pagar la sobrecarga?
+? ¿Se pagan los costes adicionales si lanzo gratis?
+= Solo un coste alternativo por hechizo. Los adicionales sí se suman.
+- «Sin pagar su coste», sobrecarga o evocar son alternativos: no se combinan.
+- Estímulo o el impuesto de comandante son adicionales: se pagan aparte.
+r 118.9a Un solo coste alternativo | 118.8 Costes adicionales
+
+opcional
+t opcional
+? ¿Puedo negarme a una habilidad disparada?
+? Se me olvidó una habilidad, ¿qué pasa?
+? ¿Es obligatorio hacer lo que dice la carta?
+? La carta dice que puedes robar, ¿tengo que hacerlo?
+? ¿Puedo elegir no hacer una habilidad que se dispara?
+= Si dice «puedes», eliges. Si no lo dice, es obligatorio.
+- Si se olvida algo obligatorio, lo normal entre amigos es hacerlo en cuanto se note.
+r 603.2 Las habilidades se disparan solas | 608.2d Elegir al resolver
+
+capas-orden
+t capas
+? ¿Cómo funcionan las capas?
+? Una carta la hace uno uno y otra le da más tres, ¿qué queda?
+? Mi criatura se convierte en uno uno y tiene un contador más uno más uno
+= Se aplica por capas: primero lo que fija la fuerza y la resistencia, después lo que suma.
+- Un 5/5 convertido en 1/1 con un contador +1/+1 es un 2/2.
+- Dentro de la misma capa manda lo más reciente.
+r 613.1 Las capas | 613.4 Fuerza y resistencia | 613.7 Lo más reciente
+
+reemplazo
+t reemplazo
+? ¿Qué es un efecto de reemplazo?
+? Dos efectos de reemplazo a la vez, ¿cuál se aplica?
+= Cambia lo que iba a pasar antes de que pase. No usa la pila.
+- Suele decir «en lugar de eso», «en vez de» o «entra con».
+- Si hay varios, elige el orden el jugador afectado o quien controla el permanente.
+r 614.1a Efectos de reemplazo | 616.1 Si hay varios
+
+reemplazo-doble
+t doblar
+? Tengo dos cartas que doblan las fichas, ¿cuántas creo?
+? Dos efectos que doblan contadores, ¿se multiplican?
+? Dos cartas doblan fichas, ¿cuántas salen?
+= Se aplican uno tras otro: dos que doblan hacen cuatro veces más.
+- Cada efecto se aplica una sola vez.
+r 616.1 Si hay varios | 614.5 Una sola vez
+
+prevenir
+t prevenir
+? ¿Si previenen el daño, el vínculo vital funciona?
+? ¿Qué pasa cuando se previene el daño?
+= Ese daño no ocurre: ni quita vidas, ni da vidas, ni dispara nada.
+r 615.1 Efectos de prevención
+
+turno-extra
+t turno-extra
+? ¿Cuándo se juega un turno extra?
+? Si dos jugadores tienen turno extra, ¿quién va primero?
+? ¿Cómo van dos turnos extra seguidos?
+= Justo después del turno actual. Si hay varios, primero el último que se creó.
+- Después sigue el orden normal.
+r 500.7 Turnos extra
+
+desde-fuera
+t desde-fuera
+? ¿Puedo buscar cartas fuera del juego en Commander?
+? ¿Funcionan los deseos en Commander?
+= En Commander, no: las cartas de fuera de la partida no se pueden traer.
+- La excepción son las reglas que lo dicen, como el compañero.
+r 903.11 Cartas de fuera
+
+emblema
+t emblema
+? ¿Se puede quitar un emblema?
+? ¿Qué es un emblema?
+? ¿Se puede destruir un emblema?
+= Una marca con una habilidad que dura toda la partida. Casi nada puede quitarla.
+r 114.1 Emblemas | 408.1 Zona de mando
+
+dueno
+t dueno/cementerio/morir/matar dueno/robar-control/control
+? ¿Dónde va una carta robada cuando muere?
+? ¿A qué cementerio va una criatura que robé?
+? ¿Cuál es la diferencia entre dueño y controlador?
+? Un rival usó mi criatura y murió, ¿va a mi cementerio?
+= Va siempre al cementerio, mano o biblioteca de su dueño.
+- Dueño es quien la llevaba en su mazo. Controlador, quien la usa ahora.
+r 108.3 Dueño | 110.2 Controlador
+
+leyenda-tierra
+t leyenda tierra
+? ¿Puedo tener dos tierras legendarias iguales?
+= No: eliges una y la otra va al cementerio.
+- Antes puedes girar la primera para maná y luego jugar la segunda.
+r 704.5j Regla de leyendas
+
+vigilancia-prisa
+t vigilancia prisa/mareo
+? ¿Vigilancia deja atacar el turno que entra?
+= No. Vigilancia evita girarse, pero el mareo sigue. Para eso hace falta prisa.
+r 702.20b Vigilancia | 302.6 Mareo de invocación
+
+volar-pierde
+t volar/alcance bloquear/declarado quitar/perder
+? Si le quitan volar a una criatura después de bloquear, ¿sigue bloqueando?
+= Sí. Una vez declarado, el bloqueo ya no cambia.
+r 509.1h Criatura bloqueada
+
+sin-turno
+t se-va/perder turno/turno-ajeno
+? Si elimino a un jugador en su turno, ¿qué pasa con el turno?
+= El turno sigue hasta el final sin él, y luego va el siguiente.
+r 800.4 Cuando alguien se va

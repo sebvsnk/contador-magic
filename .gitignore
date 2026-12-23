@@ -6,3 +6,6 @@ local.properties
 *.apk
 *.keystore
 .superpowers/
+
+# Reglamento y cartas de verdad, para las pruebas que los necesitan. No son nuestros.
+/datos/

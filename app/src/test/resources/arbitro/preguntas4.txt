@@ -1,0 +1,84 @@
+arrollar | ¿qué hago con el daño que sobra si arrollo?
+bloqueada-sin-bloqueador | mi rival bloqueó y sacrificó su criatura, ¿igual le entra?
+toque-mortal | ¿el toque mortal sirve con daño que no es de combate?
+vinculo | ¿gano vida cada vez que mi criatura con vínculo vital pega?
+primero/toque-primero | mi criatura daña primero y mata al bloqueador, ¿recibe daño?
+volar | ¿qué criaturas pueden parar a una voladora?
+vigilancia | ¿vigilancia hace que no se gire?
+mareo | ¿por qué no puedo atacar con lo que acabo de bajar?
+mareo-bloquear | me atacan y recién bajé una criatura, ¿puede bloquear?
+antimaleficio | ¿mis hechizos pueden apuntar a mi criatura con antimaleficio?
+indestructible | ¿se puede devolver a la mano algo indestructible?
+rebatir | ¿el costo de rebatir lo paga el que hace el objetivo?
+destello | ¿con destello la puedo jugar cuando quiera?
+infectar | le hice cuatro de daño con infectar a una criatura, ¿qué pasa?
+veneno | ¿cuánto veneno mata a un jugador?
+aniquilador | ¿aniquilador se activa aunque me bloqueen?
+desfase | ¿lo que está desfasado puede atacar?
+cascada | ¿la cascada se hace antes que el hechizo?
+extorsion | ¿puedo extorsionar dos veces con el mismo hechizo si tengo dos cartas?
+ciclo | ¿cuándo se puede ciclar?
+retrospectiva | ¿qué pasa con la carta después de lanzarla con retrospectiva?
+ninjutsu | ¿qué criatura vuelve a la mano con ninjutsu?
+evocar | ¿para qué evocaría una criatura?
+tripular | ¿la criatura que tripula se gira?
+equipar | ¿equipar cuesta maná cada vez?
+equipar-muere | si se muere la criatura, ¿la espada se queda en la mesa?
+adivinar | ¿qué es eso de adivinar uno?
+moler | ¿moler hace perder la partida?
+proliferar | ¿prolifero también los contadores de lealtad?
+incitar | ¿qué pasa con una criatura incitada si no puede atacar a nadie más?
+tesoro | ¿de qué color es el maná del tesoro?
+saga | ¿cuántos capítulos avanza una saga por turno?
+planeswalker | ¿cuántas habilidades de planeswalker uso por turno?
+planeswalker-atacar | ¿puedo bloquear si atacan a mi planeswalker?
+leyenda | ¿por qué se me murió una de mis dos legendarias iguales?
+monarca | ¿qué carta roba el monarca y cuándo?
+dia-noche | nadie lanzó hechizos este turno, ¿se hace de noche?
+mana-flotante | ¿el maná se acumula de un turno a otro?
+habilidad-mana | ¿girar una tierra por maná usa la pila?
+pila | ¿qué es la pila?
+prioridad | ¿cuándo me toca la prioridad?
+responder | ¿puedo responder con una habilidad?
+contrarrestar | ¿un hechizo contrarrestado va al exilio?
+contrarrestar-criatura | ¿puedo contrarrestar una criatura que ya está en la mesa?
+objetivo | ¿todas las cartas hacen objetivo?
+objetivo-ilegal | mi hechizo tenía dos objetivos y uno desapareció
+varias-disparadas | yo tengo dos habilidades al comienzo del mantenimiento, ¿cuál va primero?
+entrar/copiar-criatura | ¿si copio una criatura se dispara lo de entrar?
+morir-comandante | cuando destruyen a mi comandante, ¿dónde va?
+comandante-mano | ¿qué hago si me rebotan el comandante?
+impuesto | ¿el impuesto de comandante sube cada vez que muere?
+dano-comandante | me han pegado dos comandantes distintos, once cada uno, ¿perdí?
+identidad | ¿puedo llevar tierras de otro color en Commander?
+mulligan | ¿cómo se hace un mulligan en Commander?
+sin-cartas | mi biblioteca está vacía, ¿cuándo pierdo?
+cero-vidas | estoy en menos dos vidas, ¿sigo jugando?
+se-va | se fue un jugador, ¿qué pasa con sus permanentes?
+bucle | ¿qué pasa si el combo no se puede parar?
+fichas-salir | ¿las fichas pueden ir al cementerio?
+copiar-criatura | ¿la copia de una criatura girada entra girada?
+cero-resistencia | una criatura con cero de resistencia, ¿se muere sola?
+atacar-varios | ¿puedo atacar a uno con unas criaturas y a otro con otras?
+no-bloquear-otro | ¿puedo proteger a otro jugador con mis criaturas?
+tierra-por-turno | ¿bajar una tierra se puede en el turno del otro?
+instantaneo | ¿cuándo se juegan los instantáneos?
+mantenimiento-robar | ¿qué se hace en el mantenimiento?
+destruir-exiliar | ¿una criatura exiliada va al cementerio?
+buscar | ¿tengo que mostrar que no encontré la carta?
+descartar | ¿el que descarta elige?
+equis | ¿puedo poner cualquier número en X?
+pirexiano | ¿cuántas vidas cuesta un símbolo pirexiano?
+reemplazo | dos efectos quieren reemplazar lo mismo, ¿cuál va?
+- | ¿Me pasas la sal?
+- | ¿Cuántas cartas tiene el rival en la mano?
+- | ¿Vamos a jugar otra partida?
+- | Este juego es muy difícil
+- | ¿Cuál es la carta más cara?
+- | ¿La pistas cuentan para el arma viviente?
+- | ¿Una criatura boca abajo con escudo que se transforma pierde el escudo?
+- | ¿Puedo hacer mulligan si soy el monarca?
+- | ¿Se puede suspender una carta con rebatir?
+- | ¿Un emblema puede tener prisa?
+- | ¿Mi energía sirve para tripular?
+- | ¿Si una saga es copiada con extorsión cuenta doble?

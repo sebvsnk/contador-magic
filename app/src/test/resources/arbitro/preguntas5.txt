@@ -1,0 +1,88 @@
+arrollar | si arrollo y el bloqueador tiene resistencia dos, ¿qué hago con el resto?
+bloqueada-sin-bloqueador | bloquean, y después exilio al que bloquea, ¿pega mi criatura?
+toque-mortal | mi criatura chica con toque mortal bloqueó a una grande, ¿se mueren las dos?
+vinculo | ¿el vínculo vital funciona si le pego a una criatura y no al jugador?
+primero | las dos se pegan pero una daña primero, ¿cómo queda?
+volar | no tengo voladoras, ¿cómo paro a las que vuelan?
+mareo | ¿las criaturas pueden atacar el mismo turno en que las lanzo?
+mareo-bloquear | ¿bloquear se puede con mareo?
+mareo-artefacto | ¿un artefacto nuevo sufre mareo?
+antimaleficio | ¿con qué puedo sacar una criatura que tiene antimaleficio?
+indestructible | ¿ser indestructible salva del exilio?
+rebatir | si me hacen objetivo a mi criatura con rebatir, ¿qué tiene que pagar el otro?
+amenaza | tiene amenaza, ¿cuántos bloqueadores necesito?
+proteccion | ¿qué cosas evita la protección contra azul?
+infectar | ¿infectar y vidas, cómo va eso?
+veneno | ¿en Commander también son diez de veneno?
+aniquilador | me van a atacar con aniquilador, ¿sacrifico antes o después de bloquear?
+persistir | mi criatura con persistir murió dos veces, ¿vuelve otra vez?
+cascada | ¿qué carta sale con la cascada?
+extorsion | ¿la extorsión me da vidas por cada rival?
+ciclo | ¿ciclar cuenta como lanzar?
+retrospectiva | ¿puedo contrarrestar algo lanzado con retrospectiva y se exilia igual?
+ninjutsu | ¿puedo usar ninjutsu antes de que bloqueen?
+tripular | ¿los vehículos atacan solos?
+equipar | ¿puedo equipar en mitad del combate?
+equipar-muere | se fue la criatura equipada, ¿dónde queda el equipo?
+adivinar | ¿adivinar es robar?
+moler | ¿las cartas molidas van al cementerio?
+proliferar | ¿proliferar afecta a los contadores de mis rivales?
+incitar | ¿cuánto dura estar incitada?
+pelear | cuando luchan dos criaturas, ¿sirve el toque mortal?
+tesoro | ¿puedo sacrificar un tesoro en el turno de otro?
+saga | ¿mi saga avanza en el turno de los demás?
+planeswalker | ¿puedo usar mi planeswalker dos veces?
+planeswalker-atacar | ¿cómo ataco al planeswalker de alguien?
+leyenda | ¿puedo tener dos comandantes legendarios con el mismo nombre?
+monarca | ¿cómo me convierto en monarca si ya lo es otro?
+mana-flotante | ¿pierdo el maná que no uso?
+habilidad-mana | ¿se puede evitar que alguien gire sus tierras para maná?
+pila | yo lanzo algo y me responden, ¿qué se resuelve antes?
+responder | ¿en qué momento puedo responder?
+contrarrestar | cuando te contrarrestan algo, ¿qué pasa con la carta?
+contrarrestar-habilidad | ¿las habilidades se contrarrestan con un contrahechizo normal?
+objetivo | ¿cómo sé si un hechizo hace objetivo?
+objetivo-ilegal | ¿qué pasa si mi objetivo se muere antes de que se resuelva?
+fuente-se-va | si sacrifico la criatura, ¿la habilidad que activé se cumple?
+varias-disparadas | hay tres habilidades disparándose a la vez, ¿en qué orden se resuelven?
+entrar | mi criatura entra y me la matan en respuesta, ¿pierdo su efecto?
+morir | ¿se considera muerta una criatura exiliada?
+morir-comandante | murió mi comandante, ¿lo vuelvo a la zona de mando?
+impuesto | ¿cuánto se paga de más por volver a lanzar el comandante?
+dano-comandante | ¿veintiuno de daño de comandante es entre todos o de uno solo?
+dano-comandante-copia | ¿un clon de mi comandante hace daño de comandante?
+comandante-quien | ¿quién puede ser comandante?
+identidad | ¿cómo sé la identidad de color de una carta?
+mulligan | ¿cuántos mulligan gratis hay?
+mano-maxima | ¿hay límite de cartas en la mano?
+sin-cartas | ¿cuándo se pierde por no tener mazo?
+cero-vidas | si llego a cero pero tengo un instantáneo que da vidas, ¿lo uso?
+pagar-vida | ¿se puede pagar vida estando a uno?
+se-va | ¿qué pasa con las cosas de un jugador que perdió?
+rendirse | ¿alguien se puede rendir para fastidiar?
+fichas-salir | ¿puedo devolver una ficha a la mano de su dueño?
+copiar-criatura | clono una criatura equipada, ¿se copia el equipo?
+contadores-salir | ¿los contadores se quedan si la criatura se va y vuelve?
+cero-resistencia | ¿qué pasa si la resistencia baja a cero?
+atacar-girada | ¿tengo que tener la criatura enderezada para atacar?
+bloqueo-varios | ¿dos criaturas pueden bloquear a una sola?
+bloquear-varias | ¿una criatura mía bloquea a dos a la vez?
+tierra-por-turno | ¿se puede jugar más de una tierra?
+conjuro | ¿cuándo se pueden lanzar los conjuros?
+robar-varias | si alguien roba siete cartas, ¿se dispara siete veces?
+equis | ¿X cuánto vale si no pagué el coste?
+valor-mana | ¿cómo se calcula el valor de maná?
+opcional | ¿puedo elegir no hacer algo que se dispara?
+turno-extra | ¿dos turnos extra seguidos cómo van?
+- | ¿Qué opinas de esta jugada?
+- | Voy al baño
+- | ¿A quién le toca?
+- | ¿Me prestas un dado?
+- | ¿Cuánto daño he hecho en total?
+- | ¿Se puede jugar con siete personas?
+- | ¿La iniciativa se puede proliferar?
+- | ¿Si me vuelvo monarca durante la cascada robo antes?
+- | ¿Puede un vehículo tener vínculo vital y tripular a otro?
+- | ¿Una tierra convertida en criatura con persistir vuelve girada?
+- | ¿Mi emblema se va si pierdo el planeswalker por veneno?
+- | ¿Puedo evocar una criatura con cascada desde el exilio?

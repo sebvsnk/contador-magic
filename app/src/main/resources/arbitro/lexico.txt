@@ -1,0 +1,240 @@
+# id! : formas en español, con lo que suele escribir el dictado : palabras en inglés : Nombre
+# Con «!», la idea cambia de qué trata la pregunta. «*» vale por cualquier final.
+
+# --- Habilidades de criatura ---
+arrollar! : arroll*, arroy*, enroll*, trample : trample : Arrollar
+toque-mortal! : toque mortal, toque de muerte, deathtouch : deathtouch : Toque mortal
+vinculo-vital! : vinculo vital, vinculos vitales, vincula vital, lifelink : lifelink : Vínculo vital
+primero! : dana primero, dano primero, danar primero, danan primero, hace dano primero, golpea primero, first strike : first strike : Daña primero
+dos-veces! : doble dano, dana doble, double strike, dana 2 =veces, dano 2 =veces, danar 2 =veces, danan 2 =veces, golpea 2 =veces : double strike : Daña dos veces
+volar! : vuela*, volar, volador*, voland*, vuelo, flying : flying : Vuela
+alcance! : alcance, reach : reach : Alcance
+vigilancia! : vigilancia, vigilance : vigilance : Vigilancia
+prisa! : prisa, haste : haste : Prisa
+enseguida : =al tiro, altiro, enseguida, inmediat* : immediately : Enseguida
+antimaleficio! : antimaleficio*, anti maleficio*, hexproof : hexproof : Antimaleficio
+velo! : velo, shroud : shroud : Velo
+indestructible! : indestructible*, indestruible*, no puede ser destruid*, no pueden ser destruid* : indestructible : Indestructible
+rebatir! : rebat*, ward : ward : Rebatir
+amenaza! : amenaza, menace : menace : Amenaza
+defensor! : defensor : defender : Defensor
+destello! : destello, flash : flash : Destello
+proteccion! : proteccion*, protection : protection : Protección
+infectar! : infect*, infectad* : infect : Infectar
+toxico! : toxic* : toxic poison : Tóxico
+debilitar! : debilitar, wither : wither : Debilitar
+temor! : inspir* temor : fear : Inspirar temor
+intimidar! : intimidar : intimidate : Intimidar
+cruza! : cruza isla*, cruza pantano*, cruza bosque*, cruza montana*, cruza llanura* : landwalk : Cruza tierras
+destreza! : destreza, prowess : prowess : Destreza
+exaltado! : exaltad* : exalted : Exaltado
+aniquilador! : aniquilador* : annihilator : Aniquilador
+persistir! : persistir, persiste, persist : persist : Persistir
+resiliencia! : resilienc*, resistencia de no muerto, undying : undying : Resiliencia
+miriada! : miriad*, myriad : myriad : Miríada
+cambiaformas! : cambiaforma*, cambia forma*, changeling : changeling every creature type : Cambiaformas
+desfase! : desfas*, fuera de fase, sale de fase, salir de fase, cambia de fase, desaparec* en fase, phasing, =esta desfas* : phases out phasing : Desfase
+regenerar! : regener* : regenerate : Regenerar
+
+# --- Otras mecánicas ---
+cascada! : cascada : cascade : Cascada
+tormenta! : tormenta, storm : storm : Tormenta
+extorsion! : extors* : extort : Extorsión
+aterrizaje! : aterrizaj*, landfall : landfall land enters : Aterrizaje
+convocar! : convoc* : convoke : Convocar
+excavar! : excav* : delve : Excavar
+ciclo! : ciclo, ciclar, ciclo*, cycling : cycling : Ciclo
+estimulo! : estimulo*, kicker : kicker : Estímulo
+retrospectiva! : retrospectiva, flashback : flashback : Retrospectiva
+demencia! : demencia, madness : madness : Demencia
+metamorfosis! : metamorfosis, morph, disfraz* : morph face down disguise : Metamorfosis
+boca-abajo! : boca abajo, bocabajo : face down : Boca abajo
+boca-arriba! : boca arriba, bocarriba, destap*, descubr* : turn face up : Poner boca arriba
+suspender! : suspend* : suspend time counter : Suspender
+ninjutsu! : ninjutsu, ninyutsu, ninjitsu, ninyitsu, ninja* : ninjutsu : Ninjutsu
+evocar! : evocar, evoc* : evoke : Evocar
+fraccion! : fraccion de segundo, split second : split second : Fracción de segundo
+sobrecarga! : sobrecarg*, overload : overload : Sobrecarga
+milagro! : milagro* : miracle : Milagro
+mantenimiento-acumulativo! : mantenimiento acumulativo, mantenimiento acumulado : cumulative upkeep age counter : Mantenimiento acumulativo
+dragar! : dragar, draga : dredge : Dragar
+escape! : escapatoria : escape : Escapatoria
+companero! : companero*, companion : companion : Compañero
+camarada! : camarada*, partner*, =con 2 comandantes, =tener 2 comandantes, =tengo 2 comandantes, llevar 2 comandantes, 2 comandantes mazo : partner : Camarada
+mutar! : mut* : mutate merge : Mutación
+profetizar! : profeti*, foretell : foretell : Profetizar
+concesion! : concesion, bestow : bestow : Concesión
+afinidad! : afinidad : affinity : Afinidad
+ascender! : ascender, bendicion de la ciudad : ascend city's blessing : Ascender
+tripular! : tripul*, vehiculo*, crew : crew vehicle : Tripular
+ensillar! : ensill*, montura* : saddle mount : Ensillar
+equipar! : equip*, espada, armadura, botas : equip equipment attach : Equipar
+aura! : aura, auras, encanta la criatura, encantar criatura : aura enchant attached : Aura
+adivinar! : adivin*, scry : scry : Adivinar
+vigilar! : vigilar, vigila 1, vigila 2, vigila 3, surveil : surveil : Vigilar
+moler! : moler, muel*, molid*, molie*, mill : mill : Moler
+proliferar! : prolifer* : proliferate counter : Proliferar
+poblar! : poblar, puebla : populate token : Poblar
+incitar! : incit*, provocar, goad*, hostig* : goad goaded : Incitar
+pelear! : pelea*, luch*, fight : fight damage : Luchar
+investigar! : investig*, pista, pistas : investigate clue : Pistas
+tesoro! : tesoro* : treasure token : Tesoro
+comida! : comida* : food token : Comida
+explorar! : explora* : explore : Explorar
+aprender! : aprender, aprende : learn lesson : Aprender
+mazmorra! : mazmorra*, aventurar* : venture dungeon : Mazmorra
+anillo! : anillo tient*, tient* anillo, tient*, tentar, tentado, portador anillo : ring tempts you ring-bearer : El Anillo
+manifestar! : manifest* : manifest : Manifestar
+aventura! : aventura, aventuras : adventure : Aventura
+monarca! : monarca*, monarquia : monarch : Monarca
+iniciativa! : iniciativa : initiative undercity : Iniciativa
+dia-noche! : dia y noche, =de dia, =de noche, =se hace noche, =se hace dia, diurno, nocturno, dia noche, noche : day night daybound nightbound : Día y noche
+radiacion! : radiacion*, radiactiv*, radioactiv*, rads : rad counter mill : Radiación
+energia! : energia : energy counter : Energía
+experiencia! : experiencia : experience counter : Experiencia
+veneno! : veneno*, envenen* : poison counter : Veneno
+saga! : saga, sagas : saga lore counter chapter : Saga
+batalla! : batalla, batallas, asedio* : battle siege defense counter : Batalla
+planeswalker! : planeswalker*, plains walker, planes walker, plane walker*, plainswalker, caminante* de planos, caminaplanos, lealtad : planeswalker loyalty : Planeswalker
+emblema! : emblema* : emblem : Emblema
+leyenda! : legendari*, leyenda*, 2 copias legendari*, 2 copias =de =mi legendari* : legendary legend rule same name : Regla de leyendas
+transformar! : transform*, 2 caras, doble cara, cara de atras : transform double-faced : Transformar
+arma-viviente! : arma viviente, arma vivienta : living weapon germ : Arma viviente
+
+# --- Partes de la partida ---
+comandante! : comandante*, commander : commander command zone : Comandante
+ser-comandante! : =ser comandante*, =sea comandante, sirv* =de comandante, us* =de comandante, usar =como comandante, llev* =de comandante : can be your commander legendary creature : Quién puede ser comandante
+impuesto! : impuesto*, tasa de comandante, cuesta 2 mas, cuesta volver lanzar comandante, volver lanzar comandante, cuesta comandante, cuesta mas comandante : commander tax additional cost command zone : Impuesto de comandante
+dano-comandante! : dano de comandante, dano del comandante, dano comandante, 21 de dano, 21 danos, 21 puntos de dano, dano 2 comandantes, 2 comandantes peg*, 2 comandantes distintos, 2 comandantes =me =han peg*, peg* 2 comandantes : 21 combat damage same commander : Daño de comandante
+identidad! : identidad de color, identidad, colores : color identity : Identidad de color
+color : color, rojo*, roja*, azul*, verde*, negro*, negra*, blanco*, blanca*, incolor* : color : Color
+zona-mando! : zona de mando, zona del comandante, zona comandante : command zone : Zona de mando
+mazo! : mazo*, baraja*, deck, construir* mazo, 100 cartas : deck : Mazo
+sin-cartas! : sin cartas en biblioteca, sin cartas para robar, quedo sin cartas, queda sin cartas, no quedan cartas, no me quedan cartas, no le quedan cartas, acab* biblioteca, acab* mazo, acab* las cartas, biblioteca vacia, mazo vacio, quedarse sin cartas, quedar sin cartas, no =tengo cartas, no =tiene cartas, no =hay cartas, no quedan cartas, sin biblioteca, sin mazo, qued* sin cartas, qued* sin biblioteca, sin cartas, no tener mazo, no tener cartas, no =tener mazo, no =tener cartas : draw empty library loses : Quedarse sin cartas
+biblioteca : biblioteca*, libreria : library : Biblioteca
+mulligan! : mulligan*, muligan*, mulligans, moligan*, mano inicial, mano de inicio, cambi* mano, cambi* la mano, robar otra mano, no gusta mano, no gusto mano, gusta mano, gusto mano : mulligan opening hand : Mulligan
+mano : mano, manos : hand : Mano
+mano-maxima! : maximo de mano, tamano de mano, limite de mano, tamano maximo de mano, mas de 7 cartas, 7 cartas en mano, 8 cartas en mano, maximo de cartas, =cuantas cartas mano, 10 cartas mano, 9 cartas mano, maximo mano, 8 cartas, 9 cartas, 10 cartas, 11 cartas, 12 cartas, limite cartas, limite mano : maximum hand size discard : Tamaño máximo de mano
+cementerio! : cementerio* : graveyard : Cementerio
+exiliar! : exili*, exilio : exile : Exilio
+campo : campo de batalla, campo, mesa : battlefield : Campo de batalla
+pila! : pila : stack : Pila
+prioridad! : prioridad : priority : Prioridad
+seguidos! : seguido*, mant* prioridad, conserv* prioridad : hold priority : Seguidos
+responder! : responder*, respond*, en respuesta, respuesta : respond priority stack : Responder
+turno : turno, turnos : turn : Turno
+turno-ajeno! : turno =de =otro, turno =de =otros, turno =de =otra, turno rival*, turno oponente*, turno ajeno, turno contrario, turno demas : opponent turn instant : Turno de otro
+mi-turno : =mi turno : your turn : Mi turno
+turno-extra! : turno extra, turnos extra, turno adicional, turnos adicionales, =mi turno extra, =mis turnos extra : extra turn : Turno extra
+primer-turno! : primer turno, empieza la partida, empiezo la partida, jugador inicial, empieza primero, empiezo primero, juega primero, juego primero, sale primero, =quien empieza, =el =que empieza, =el =que =parte, =quien =parte, roba primer turno : starting player first turn draw : Primer turno
+mantenimiento! : mantenimiento, upkeep : upkeep : Mantenimiento
+paso-robar! : paso de robar, robar del turno, robo del turno : draw step : Paso de robar
+enderezar! : endere*, desgir*, untap, enderec* : untap : Enderezar
+principal! : fase principal, principal : main phase : Fase principal
+final! : paso final, fin de turno, fin del turno, final del turno, final de turno, acaba el turno, termina el turno, terminar el turno, limpieza, hasta final turno : end step cleanup until end of turn : Final del turno
+
+# --- Acciones ---
+quitar : quit* : remove : Quitar
+atacar : atac*, ataque*, =puede pegar, =puedo pegar, mand* criatura*, mand* =a atacar, =la mando : attack : Atacar
+bloquear : bloque*, defend*, proteger, protejo : block : Bloquear
+bloqueo-varios! : varias criaturas bloquean, varios bloqueadores, 2 bloqueadores, 3 bloqueadores, 2 criaturas bloquean, bloquean 2 criaturas, bloquean entre 2, doble bloqueo, bloquean entre varias, bloque* =con 2, bloque* =con varias, bloquear entre 2, bloquear entre varias, bloquean varias, bloquean 2, bloquean 3, =cuantas criaturas bloque*, =cuantas criaturas =pueden bloque*, =pueden bloque* 2, 2 criaturas =pueden bloque*, 3 criaturas =pueden bloque* : blocked by two or more creatures assign damage : Varios bloqueadores
+bloquear-varias! : bloquear a 2, bloquear varias, bloquear mas de 1, bloquear a varias, bloquea a 2, bloquea 2, bloquear 2 atacantes, bloque* =a 2 : block additional creature : Bloquear a varias
+atacar-varios! : atacar a varios, atacar a 2, atacar a 3, atacar jugadores distintos, atacar a jugadores distintos, atacar a jugadores diferentes, atacar jugadores diferentes, repartir ataque*, repartir atacantes, repartir el ataque, dividir ataque*, dividir atacantes, atacar =a =todos, atac* =a =cada, criatura* =a =cada rival, mand* criatura* =a =cada, =a =uno =y =a =otro, =a =unos =y =a =otros, atac* rival criatura* rival : attack multiple players : Atacar a varios
+girar : girar*, gir*, tapear, tapead*, tap : tap tapped : Girar
+declarado! : despues declar*, despues =de atacar, despues =de bloquear, =ya =estaba atacando, estaba atacando, =esta atacando, estaba bloqueando, =esta bloqueando, atacando =ya, =sigue atacando, =sigue bloqueando, deja =de bloquear, =ya declar* : removed from combat attacking blocking declared : Ya atacando o bloqueando
+sin-girar! : sin girar, no girad*, =esté enderezad*, =este enderezad*, criatura enderezad* para : untapped : Sin girar
+mareo! : mareo de invocacion, mareo*, maread*, mareo invocacion, invocacion, recien entrad*, recien lanzad*, recien jugad*, acaba de entrar, acabo de lanzar, acabo de jugar, recien bajad*, acabo de bajar, acaba de bajar, mismo turno que entra, turno que entra, turno en que entra, puse criatura, puse =una criatura, acabo =de poner, acaba =de llegar, acabo =de sacar, baje criatura, =este turno criatura, recien, turno =en =que lanz*, turno =que lanz*, =mismo turno lanz* : summoning sickness haste since turn began : Mareo de invocación
+lanzar : lanz*, juego, jugar, juega, juegan, tirar, tiro, cast, castear, bajar, bajo, baja, baje, bajan, jugada, jugado, jugue : cast spell play : Lanzar
+activar : activ* : activate activated ability : Activar
+disparar! : dispar*, trigger* : triggered ability triggers : Habilidad disparada
+habilidad : habilidad* : ability : Habilidad
+hechizo : hechizo* : spell : Hechizo
+conjuro! : conjuro* : sorcery : Conjuro
+instantaneo! : instantane*, instant* : instant : Instantáneo
+criatura : criatura*, bicho* : creature : Criatura
+artefacto! : artefacto* : artifact : Artefacto
+encantamiento : encantamiento* : enchantment : Encantamiento
+tierra! : tierra, tierras : land : Tierra
+tierra-basica! : tierra basica, tierras basicas, basica, basicas : basic land : Tierra básica
+permanente : permanente* : permanent : Permanente
+ficha! : ficha, fichas, token* : token : Ficha
+copiar! : clon*, copi* : copy : Copiar
+doblar! : dobl*, duplic*, multiplic* : twice that many double : Doblar
+contrarrestar! : contrarrest*, contra restar*, contrarest*, contrahechizo*, counterear, conterear, neutraliz*, =me =lo paran, =lo =pueden parar : counter target spell : Contrarrestar
+no-contrarrestar! : no puede ser contrarrestad*, no pueden ser contrarrestad*, no se puede contrarrestar, incontrarrestable* : can't be countered : No puede ser contrarrestado
+destruir! : destru*, destroz* : destroy : Destruir
+sacrificar! : sacrific*, sacrifi* : sacrifice : Sacrificar
+morir! : muer*, mori*, muri*, muriendo : dies graveyard battlefield : Morir
+matar : matar*, mata, matan, mato, mate, maten, mataron, matado, matando : destroy dies : Matar
+descartar! : descart* : discard : Descartar
+robar! : robar, robo, roba, roban, robe, robos : draw card : Robar
+veces : =cuantas =veces, 2 =veces, 3 =veces, 1 =vez, =una =vez, tercera =vez, segunda =vez, cuarta =vez, 2 =vez, 3 =vez, otra =vez : each time : Cuántas veces
+buscar! : tutor*, busc*, busqu*, encontr* : search library : Buscar en la biblioteca
+revelar : revel*, ensenar, mostrar : reveal : Revelar
+objetivo! : objetivo*, target, apunt* : target : Objetivo
+objetivo-ilegal! : objetivo ilegal, objetivo desaparece, objetivo ya no, sin objetivo, objetivo muere, sacrifico objetivo, sacrifica objetivo, pierde objetivo : illegal target doesn't resolve : Objetivo ilegal
+cambiar-objetivo! : cambiar objetivo, cambiar el objetivo, redirig*, nuevos objetivos : change target : Cambiar el objetivo
+resolver! : resolv*, resuelv* : resolve : Resolver
+pagar! : pag* : pay cost : Pagar
+coste : coste*, costo*, cuesta : cost : Coste
+coste-alternativo! : sin pagar su coste, sin pagar el coste, sin pagar mana, gratis, sin pagar, cost* alternativ* : alternative cost without paying : Coste alternativo
+reducir! : reduc*, cuesta menos, cuestan menos, mas barat*, cuest* menos, cost* menos, rebaj* : cost less reduce : Reducir el coste
+equis! : equis, x, xx : X value : El valor de X
+hibrido! : hibrid*, mitad azul, mitad rojo, mitad verde, mitad negro, mitad blanco, simbolo mitad, mitad =de color : hybrid mana : Maná híbrido
+pirexiano! : pirexian*, phyrexian*, firexian* : phyrexian mana 2 life : Maná pirexiano
+mana : mana, manas : mana : Maná
+mana-flotante! : mana flotante, manas flotantes, flotand*, flota, mana sin gastar, guardar mana, guardar el mana, mana que sobra, sobra mana, mana sobrante, pierd* mana, perder mana, quemadura de mana, vaci* mana, vac* mana, mana no gast*, no gast* mana, mana guard*, mana =me sobra, sobr* mana, mana sobr*, resto mana, gast* mana, mana flot*, dejar mana, mana acumul*, acumul* mana : unspent mana empties : Maná sin gastar
+habilidad-mana! : habilidad de mana, habilidades de mana, habilidad mana, gir* tierra*, gir* mana, tierra* mana, mana =con respuesta : mana ability : Habilidad de maná
+valor-mana! : valor de mana, coste convertido, coste de mana convertido, cmc : mana value : Valor de maná
+contador : contador, contadores : counter : Contadores
+contador-mas! : contador* mas 1 mas 1, contador mas 1, contadores mas 1, mas 1 mas 1, 1 1 contador*, =un mas 1 : +1/+1 counter : Contador +1/+1
+contador-menos! : contador* menos 1 menos 1, menos 1 menos 1, menos 1 : -1/-1 counter : Contador −1/−1
+escudo! : contador* de escudo, escudo : shield counter : Contador de escudo
+aturdir! : contador* de aturdimiento, aturd* : stun counter : Contador de aturdimiento
+finalidad! : contador* de finalidad, finalidad : finality counter : Contador de finalidad
+dano : dano, danos, danar, dana, peg*, rayo*, entra dano, dano entr*, =le entra, =me entra : damage : Daño
+dano-letal! : dano letal, letal : lethal damage : Daño letal
+dano-combate! : dano de combate, dano combate : combat damage : Daño de combate
+dano-turno! : dano se cura, dano se quita, dano desaparece, curar dano, dano marcado, dura el dano, dano se queda, dano acumul*, cura* dano, quit* dano, dano criatura* dura, dura dano, borra* dano, herid*, dano =sigue, cura* criatura*, criatura* cura* : damage marked cleanup : Daño marcado
+prevenir! : preven*, previen* : prevent damage : Prevenir
+ganar-vida : gan* vida*, gan* puntos : gain life : Ganar vidas
+vida : vida, vidas, puntos =de vida : life total : Vidas
+no-ganar! : no puede ganar vida*, no pueden ganar vida*, no puedo ganar vida* : can't gain life : No poder ganar vidas
+perder-vida! : pierd* vida*, perder vida*, perdida de vida*, pierd* 1 vida, pierd* 2 vidas, pierd* 3 vidas, baj* vida*, quit* vida* : lose life : Perder vidas
+pagar-vida! : pag* vida*, pag* 1 vida, pag* 2 vidas, pag* 50 vidas, pag* con vida*, pag* mas vida* : pay life : Pagar vidas
+cero-vidas! : 0 vidas, 0 vida, 0 de vida, vida negativa, vidas negativas, menos vidas, lleg* 0, qued* 0, dej* 0, baj* 0, menos 1 vida*, menos 2 vida*, menos 3 vida*, menos 4 vida*, menos 5 vida*, menos 6 vida*, menos 7 vida*, menos 8 vida*, menos 9 vida* : 0 or less life loses : Llegar a 0 vidas
+perder : pierd*, perder, perd* : loses the game : Perder
+ganar : gan* partida, ganar, gana, gano, ganador* : wins the game : Ganar
+empate! : empat* : draw game : Empate
+bucle! : bucle*, loop*, infinit*, combo* : loop mandatory actions : Bucle
+rendirse! : rend*, conced*, rindo, rinde, abandon*, rind* : concede leaves the game : Rendirse
+se-va! : eliminad*, jugador fuera, sale de la partida, deja la partida, dejar la partida, jugador pierde, jugador muere, muere jugador, pierde jugador, =se =va =de partida, =se =va =un jugador, jugador =se =va, elimin*, muer* jugador, mur* jugador, mat* jugador, perd* jugador, jugador perd*, elimine, =se =fue =un jugador, jugador =se =fue : player leaves the game : Alguien se va
+otro-jugador : =otro jugador, =otra persona, =otros jugadores, amigo*, =por =otro : another player : Otro jugador
+control! : control* : control : Control
+dueno! : dueno*, propietari* : owner : Dueño
+robar-control! : gan* control, gan* el control, tomar control, tomo control, tomar el control, rob* criatura*, criatura* robe, criatura* robad*, robad*, gan* control, tom* control, uso criatura, usa criatura, uso mi criatura, =me robaron, =me =han robado : gain control : Ganar el control
+robar-comandante! : rob* comandante, quit* comandante, comandante robad*, control comandante, control =de =mi comandante, control =del comandante, comandante =que =me rob*, comandante robaron : gain control commander : Robar un comandante
+simultaneo! : simultane*, =a =la =vez, =mismo tiempo, =misma =vez : order simultaneously active player : Orden
+orden : orden, primero, antes, ultimo : order : Orden
+varias-disparadas! : 2 habilidades, varias habilidades, 2 disparos, varios disparos, 2 disparadas, habilidades =a =la =vez, dispar* =a =la =vez, dispar* =mismo tiempo, dispar* 2 habilidades : triggered abilities order APNAP : Varias habilidades a la vez
+reemplazo! : reemplaz*, sustitu*, =en lugar =de =eso, =en =vez =de =eso : replacement effect instead : Efecto de reemplazo
+capas! : capas, sello de tiempo, marca de tiempo, =la =hace 1 1, conviert* 1 1, base 1 1, capa : layers timestamp : Capas
+entrar! : entra, entrar, entran, entrad*, entro, entre campo, etb : enters the battlefield : Entrar
+salir! : sale, salir, salen, dejar campo, deja campo, abandona campo, desaparec*, =se =va =del campo, =se =va, =se =fue : leaves the battlefield : Salir
+volver : vuelv*, volver*, regres*, devuelv*, devolv* : return : Volver
+rebotar! : rebot*, regresa* mano, regreso mano, devolver mano, vuelve mano, volver mano, devuelv* mano, regres* a la mano : return to hand : Volver a la mano
+parpadear! : parpade*, blink, flicker, sale y vuelve, exilia y regresa, salir y volver, exilio y vuelve, exili* =y vuelve, exili* criatura vuelve, vuelve enseguida : exile return new object : Salir y volver
+cero-resistencia! : resistencia 0, 0 de resistencia, 0 resistencia, resistencia menos, baj* resistencia 0, menos 2 menos 2, menos 3 menos 3, menos 4 menos 4, menos 5 menos 5, menos 6 menos 6, menos x menos x, resistencia baj* 0, resistencia =a 0, resistencia lleg* 0, resistencia qued* 0 : toughness 0 : Resistencia 0
+fuerza : fuerza : power : Fuerza
+resistencia : resistencia, dureza : toughness : Resistencia
+ultima-info! : ultima informacion, fuente desaparece, matar la fuente, matan la fuente, quitan la fuente, mata* criatura en respuesta, matan criatura respuesta, matar criatura respuesta, destruyen en respuesta, destruyo en respuesta, =ya no =esta, mat* criatura respuesta, mat* respuesta, destru* criatura respuesta, destru* respuesta : source left stack independent : Si la fuente ya no está
+si-intermedio! : condicion : intervening if condition : Condición «si…»
+opcional! : opcional*, obligatori*, obligad*, forzos*, olvid*, negarme, negarse, negar, dice =puedes, dice =que =puede, elegir no hac*, no hac* habilidad, no quiero hac* : optional mandatory may : Obligatorio u opcional
+modal! : modo, modos, elige 1, elegir 1, elige 2 : modal mode choose : Modos
+desde-fuera! : fuera del juego, fuera de la partida, sideboard, banquillo, fuera juego, deseo, deseos, wish : outside the game : Fuera del juego
+rival : rival*, oponente*, contrari*, enemig* : opponent : Rival
+multi! : 3 jugadores, 4 jugadores, 5 jugadores, 6 jugadores, multijugador, varios jugadores : multiplayer : Multijugador
+combate! : combate, combates : combat phase : Combate
+quitar-combate! : fuera del combate, sacar del combate, quit* del combate, quit* de combate : removed from combat : Fuera del combate
+sin-dano! : no hace dano, sin hacer dano, no hacer dano : no combat damage : No hacer daño
+legal! : prohibid*, legal, legales, banead*, baneo*, permitid*, ban : banned legal format : Legalidad

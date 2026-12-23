@@ -1,0 +1,140 @@
+arrollar | arrollar, explícame cómo es
+arrollar | le pego con un ocho ocho que arrolla a uno que bloquea con un tres tres, ¿cuánto pasa?
+arrollar-toque | combinar toque mortal con arrollar, ¿cómo reparto?
+bloqueada-sin-bloqueador | me bloqueó y después se llevó la criatura a la mano, ¿le hago el daño?
+bloqueada-sin-bloqueador | si desaparece el que bloqueaba, ¿pasa el daño al jugador?
+toque-mortal | una rata uno uno con toque mortal contra un dragón enorme, ¿el dragón se muere?
+toque-indestructible | tengo una indestructible y me pegan con toque mortal
+vinculo | mi vampiro con vínculo vital peleó con otra criatura, ¿gano vidas también?
+primero | ¿qué ventaja tiene dañar primero?
+dos-veces | la criatura dice daña dos veces, ¿qué significa?
+volar | mi rival me ataca volando y yo no tengo voladoras, ¿lo puedo bloquear?
+vigilancia | mi criatura atacó con vigilancia, ¿queda enderezada?
+mareo | puse una criatura en mesa ahora, ¿la puedo mandar a atacar?
+mareo-habilidad | la criatura acaba de entrar y tiene una habilidad de girarse, ¿la uso?
+mareo-control | le quité el control de una criatura a mi rival, ¿puede atacar al tiro?
+antimaleficio | un rival tiene una criatura con antimaleficio, ¿le puedo tirar un hechizo?
+antimaleficio | ¿destruir todas las criaturas le pega a una con antimaleficio?
+indestructible | ¿qué puedo hacer contra algo indestructible?
+rebatir | quiero matar a un bicho con rebatir dos, ¿qué hago?
+amenaza | solo tengo una criatura para bloquear y la otra tiene amenaza
+destello | ¿qué significa que una carta tenga destello?
+proteccion | ¿puedo matar con un hechizo rojo a algo con protección contra rojo?
+infectar | me pegaron tres con infectar, ¿pierdo vidas?
+toxico | tóxico dos y me pega por cinco, ¿cuánto veneno me queda?
+veneno | tengo nueve de veneno, ¿cuántos me faltan para morir?
+aniquilador | me ataca uno con aniquilador cuatro, ¿qué tengo que hacer?
+cascada | ¿puedo no lanzar la carta que sale con cascada?
+tormenta | lancé tres hechizos y luego uno con tormenta, ¿cuántas copias?
+extorsion | ¿la extorsión se paga una vez por hechizo?
+aterrizaje | ¿dos tierras a la vez son dos aterrizajes?
+ciclo | ¿me pueden contrarrestar cuando ciclo una carta?
+estimulo | ¿el estímulo es obligatorio?
+retrospectiva | ¿puedo lanzar algo del cementerio con retrospectiva?
+ninjutsu | ¿puedo hacer ninjutsu si me bloquearon?
+evocar | evoco una criatura, ¿cuándo se sacrifica?
+fraccion | ¿qué puedo hacer contra un hechizo con fracción de segundo?
+sobrecarga | ¿sobrecarga hace objetivo?
+camarada | ¿cómo funciona eso de tener dos comandantes?
+tripular | ¿cuántas criaturas giro para tripular tres?
+equipar | ¿equipar se hace a velocidad de conjuro?
+equipar-muere | mataron a mi criatura equipada, ¿pierdo el equipo?
+aura-muere | me devuelven a la mano la criatura encantada, ¿y mi aura?
+adivinar | adivino dos, ¿puedo dejar una arriba y otra abajo?
+vigilar | ¿qué significa vigilar tres?
+moler | me quedé sin cartas porque me molieron, ¿perdí?
+proliferar | ¿qué puedo elegir cuando prolifero?
+incitar | me incitaron una criatura, ¿a quién tengo que atacar?
+pelear | dos criaturas pelean, ¿se hacen daño a la vez?
+tesoro | ¿cómo uso una ficha de tesoro?
+tesoro | ¿alguien puede responder cuando uso un tesoro?
+anillo | ¿qué hace el anillo la segunda vez que me tienta?
+saga | ¿cuándo se va una saga del campo?
+planeswalker | ¿se puede usar la habilidad de un planeswalker en el turno de otro?
+planeswalker-atacar | me atacan al planeswalker, ¿lo puedo defender con mis criaturas?
+leyenda | tengo una legendaria y bajo otra igual
+leyenda-copia | ¿puedo copiar a mi propio comandante legendario?
+dia-noche | ¿quién decide si es de día o de noche?
+monarca | ¿cómo le quito el monarca a otro?
+monarca-se-va | se rindió el que tenía el monarca, ¿ahora quién es?
+iniciativa | ¿qué pasa cuando tomo la iniciativa?
+radiacion | ¿cuándo se quitan los contadores de radiación?
+mana-flotante | giré cinco tierras y gasté tres, ¿qué pasa con el resto del maná?
+mana-flotante | ¿puedo dejar maná flotando hasta el turno siguiente?
+habilidad-mana | ¿me pueden responder cuando giro mis tierras?
+pila | dos hechizos en la pila, ¿cuál se hace primero?
+prioridad | ¿puedo lanzar dos hechizos seguidos sin que me respondan?
+responder | ¿puedo responder a una respuesta?
+responder-tierra | ¿puedo responder cuando alguien juega una tierra?
+contrarrestar | me contrarrestaron un hechizo, ¿el maná lo pierdo?
+contrarrestar-habilidad | quiero contrarrestar la habilidad de una criatura, ¿puedo?
+contrarrestar-criatura | si me contrarrestan la criatura, ¿hace su habilidad de entrar?
+objetivo | ¿«elige una criatura» es hacer objetivo?
+objetivo-ilegal | mi hechizo tenía como objetivo una criatura que ya murió
+fuente-se-va | si matan mi criatura con su habilidad en la pila, ¿la habilidad se hace?
+varias-disparadas | ¿cuál habilidad va primero si se disparan las mías y las del rival?
+entrar | ¿pueden responder a la habilidad de cuando entra mi criatura?
+morir | ¿una ficha que se sacrifica muere?
+morir-comandante | exiliaron a mi comandante, ¿lo puedo mandar a la zona de mando?
+morir-comandante | ¿es obligatorio mandar el comandante a la zona de mando cuando muere?
+comandante-mano | me meten el comandante en la biblioteca, ¿qué hago?
+impuesto | lanzo a mi comandante por tercera vez, ¿cuánto pago de más?
+impuesto | si lanzo el comandante desde mi mano, ¿pago impuesto?
+dano-comandante | llevo veinte de daño de comandante, ¿con uno más pierdo?
+dano-comandante | ¿el daño de comandante se borra si gano vidas?
+dano-comandante-robado | un rival me robó mi comandante y me ataca con él, ¿suma daño de comandante?
+comandante-robado | alguien tomó el control de mi comandante, ¿qué hago?
+comandante-quien | ¿cualquier criatura legendaria puede ser comandante?
+mazo-commander | ¿puedo llevar dos cartas iguales en mi mazo de Commander?
+identidad | ¿puedo meter una carta azul en mi mazo si mi comandante es rojo y verde?
+mulligan | ¿cuántas cartas bajo si hago dos mulligan?
+primer-turno | somos cuatro, ¿quien empieza roba carta?
+sin-cartas | ¿puedo seguir jugando sin cartas en el mazo?
+cero-vidas | ¿puedo estar en vidas negativas?
+pagar-vida | tengo dos vidas, ¿puedo pagar tres?
+se-va | murió un jugador, ¿qué hago con sus cartas en la mesa?
+se-va-robado | yo le había robado una criatura a un jugador y perdió, ¿me la quedo?
+empate | si los dos quedamos en cero a la vez, ¿quién gana?
+bucle | tengo un combo infinito de vidas, ¿cuántas gano?
+fichas-salir | ¿una ficha exiliada puede regresar?
+copiar-hechizo | copié un hechizo, ¿puedo elegir otro objetivo?
+copiar-criatura | ¿una copia de una criatura tiene sus mismas auras?
+cero-resistencia | a mi indestructible le dan menos cinco menos cinco, ¿se muere?
+dano-turno | le hicieron dos de daño a mi criatura, ¿el próximo turno sigue herida?
+atacar-girada | mi criatura está girada, ¿ataca?
+bloquear-girada | ataqué el turno pasado y quedó girada, ¿puede bloquear?
+bloqueo-varios | me bloquean con tres criaturas, ¿a cuál le hago daño?
+atacar-varios | ¿puedo mandar una criatura a cada rival?
+no-bloquear-otro | atacan a mi amigo, ¿puedo bloquear yo?
+tierra-por-turno | ¿cuántas tierras se pueden bajar?
+conjuro | ¿los conjuros se pueden lanzar en combate?
+instantaneo | ¿puedo jugar un instantáneo cuando no es mi turno?
+enderezar-responder | ¿puedo lanzar algo mientras enderezo?
+destruir-sacrificar/regenerar | ¿regenerar sirve si me hacen sacrificar?
+buscar | ¿estoy obligado a encontrar una carta cuando busco?
+cementerio-orden | ¿se puede mirar los cementerios?
+equis | ¿cuánto vale la X de una carta que está en la mano?
+opcional | la carta dice que puedes robar, ¿es obligatorio?
+emblema | ¿cómo me saco un emblema de encima?
+dueno | mi rival usó mi criatura y murió, ¿va a mi cementerio?
+turno-extra | ¿el turno extra va después del mío?
+- | ¿Cuántos jugadores pueden jugar?
+- | ¿Qué carta me recomiendas para mi mazo?
+- | Pásame la bebida
+- | ¿Quién gana si jugamos otra?
+- | ¿Cuánto vale esa carta en dólares?
+- | ¿Qué hace esa carta?
+- | Espera, déjame leer mi carta
+- | ¿Puedo devolver a la mano un encantamiento desfasado con una saga?
+- | ¿Una ficha de comida puede ser equipada si es criatura?
+- | ¿Mi comandante con infectar y tóxico proliferado por dos cuánto veneno pone?
+- | ¿Puedo sacrificar una criatura que estoy tripulando para pagar otro coste?
+- | ¿El ninjutsu funciona con un planeswalker?
+- | ¿Qué pasa si copio una habilidad de aniquilador con miríada?
+- | ¿Puedo convocar con criaturas enemigas incitadas?
+- | ¿Los tesoros cuentan para afinidad?
+- | ¿Mi criatura con defensor puede atacar si tiene prisa?
+- | ¿Si transformo un planeswalker conserva la lealtad?
+- | ¿Puede un cambiaformas ser mi compañero y mi comandante?
+- | ¿Una batalla puede ser equipada?
+- | ¿Se gana la partida si el rival no tiene criaturas?

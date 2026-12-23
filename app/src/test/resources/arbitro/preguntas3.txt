@@ -1,0 +1,113 @@
+arrollar | si tengo arrollar y no matan al bloqueador, ¿igual pasa algo?
+arrollar-toque | un cinco cinco con arrollar y toque mortal bloqueado por dos criaturas
+bloqueada-sin-bloqueador | sacrifiqué a mi bloqueador antes del daño, ¿estoy a salvo?
+toque-mortal | ¿un solo punto de daño con toque mortal basta?
+vinculo | ¿vínculo vital funciona cuando bloqueo?
+primero | ¿daña primero sirve al bloquear?
+dos-veces | con doble daño, ¿cuántas veces pega la criatura?
+volar | ¿mi criatura voladora puede bloquear a una terrestre?
+alcance | ¿una araña con alcance vuela?
+prisa | le doy prisa a mi criatura, ¿puede atacar ya?
+mareo | recién saqué a mi comandante, ¿puede atacar este turno?
+mareo-habilidad | mi elfo acaba de entrar, ¿lo puedo girar para sacar maná?
+velo | ¿puedo equipar a una criatura mía que tiene velo?
+indestructible | ¿una indestructible se muere si le pegan mucho?
+rebatir | ¿rebatir se paga siempre que la hago objetivo?
+amenaza | ¿una sola criatura puede bloquear a otra con amenaza?
+proteccion | mi criatura tiene protección contra criaturas, ¿la pueden bloquear?
+infectar | ¿infectar le quita vida al jugador?
+veneno | en commander son diez o quince de veneno para perder?
+destreza | lancé un instantáneo, ¿sube mi criatura con destreza?
+persistir | ¿por qué vuelve una criatura con persistir?
+desfase | ¿qué significa que se desfase?
+cascada | me salió una tierra con cascada, ¿la juego?
+tormenta | ¿las copias de tormenta cuentan como hechizos lanzados?
+aterrizaje | jugué una tierra que busca otra, ¿cuántos aterrizajes son?
+convocar | ¿con convocar puedo girar criaturas de cualquier color?
+retrospectiva | ¿una carta con retrospectiva se puede usar dos veces?
+suspender | ¿cuándo sale una carta suspendida?
+ninjutsu | ¿el ninja entra atacando?
+sobrecarga | ¿pagar sobrecarga afecta a todos?
+milagro | saqué una carta con milagro, ¿qué hago?
+mantenimiento-acumulativo | mi encantamiento tiene mantenimiento acumulativo uno, ¿qué pago este turno?
+companero | ¿el compañero va dentro del mazo?
+tripular | ¿puedo tripular un vehículo para bloquear?
+equipar | ¿cuándo puedo mover una espada equipada a otra criatura?
+aura-muere | la criatura que tenía mi encantamiento aura se murió
+proliferar | ¿puedo proliferar mis propios contadores más uno?
+incitar | incité a una criatura, ¿me puede atacar a mí?
+investigar | ¿cómo se usa una pista?
+tesoro | ¿los tesoros tienen mareo?
+planeswalker | acabo de lanzar un planeswalker, ¿lo uso ya?
+planeswalker-atacar | ¿tengo que atacar al jugador o puedo ir por su planeswalker?
+planeswalker-dano | tiene tres de lealtad y le pego cinco, ¿qué pasa?
+leyenda | ¿puedo tener la misma leyenda dos veces?
+monarca | ¿en qué momento roba el monarca?
+mana-flotante | me sobró un maná, ¿lo pierdo al cambiar de fase?
+pila | ¿la pila se resuelve de arriba para abajo?
+contrarrestar-tierra | ¿existe forma de contrarrestar una tierra que juegan?
+contrarrestar-habilidad | ¿puedo contrarrestar una habilidad activada?
+no-contrarrestar | mi carta no puede ser contrarrestada, ¿y si igual me la contrarrestan?
+objetivo | ¿cada jugador sacrifica una criatura hace objetivo?
+objetivo-ilegal | si la criatura objetivo ya no está, ¿el hechizo se pierde?
+fuente-se-va | respondieron matando a mi criatura, ¿su habilidad igual resuelve?
+varias-disparadas | tres jugadores tienen habilidades al comienzo del turno, ¿en qué orden van?
+entrar | ¿se dispara la habilidad de entrar si vuelve del cementerio?
+morir | ¿devolver a la mano es morir?
+morir-comandante | mi comandante murió, ¿puedo dejarlo en el cementerio?
+impuesto | ya lancé dos veces a mi comandante, ¿cuánto me cuesta ahora?
+impuesto-reducir | ¿las rebajas de coste sirven para el impuesto del comandante?
+dano-comandante | ¿cuánto daño de comandante mata?
+dano-comandante | ¿un rayo de mi comandante cuenta como daño de comandante?
+comandante-robado | ¿puedo mandar a la zona de mando un comandante que me robaron?
+mazo-commander | ¿cuántas tierras básicas iguales puedo tener en el mazo de commander?
+identidad | ¿qué es eso de la identidad de color?
+mulligan | mi mano inicial no tiene tierras, ¿qué hago?
+mano-maxima | tengo nueve cartas al terminar mi turno
+sin-cartas | tengo que robar y no me quedan cartas
+cero-vidas | llegué a cero, ¿estoy muerto?
+pagar-vida | ¿puedo pagar vidas que no tengo?
+no-ganar-vida | dice que los rivales no pueden ganar vidas y uno tiene vínculo vital
+se-va | cuando alguien pierde, ¿sus fichas desaparecen?
+rendirse | ¿se puede abandonar la partida en medio de un ataque?
+fichas-salir | exilio mi ficha con un parpadeo, ¿vuelve?
+copiar-criatura | si copio un cinco cinco con dos contadores, ¿cómo entra la copia?
+copiar-hechizo | ¿copiar un hechizo dispara lo de lanzar?
+contadores-anulan | un más uno y un menos uno en la misma criatura
+parpadear | parpadeé mi criatura, ¿puede atacar?
+dano-turno | ¿las criaturas se curan solas?
+hasta-final | ¿cuándo se pasa el efecto de hasta el final del turno?
+girar-atacante | si me giran al bloqueador, ¿sigue bloqueando?
+bloqueo-varios | bloqueo con dos, ¿cómo se reparte el daño?
+atacar-varios | ¿puedo atacar a dos jugadores en el mismo turno?
+dano-responder | ¿se puede responder después de que se hace el daño de combate?
+tierra-por-turno | ya jugué tierra, ¿puedo jugar otra?
+conjuro | ¿puedo lanzar un conjuro en el mantenimiento?
+instantaneo | ¿un instantáneo se puede lanzar en cualquier fase?
+criatura-cuando | ¿las criaturas se lanzan solo en mi turno?
+mantenimiento-robar | ¿se roba antes o después del mantenimiento?
+destruir-exiliar | ¿exiliar es más fuerte que destruir?
+sacrificar | ¿puedo sacrificar una criatura que robé?
+robar-varias | si robo cinco cartas, ¿son cinco disparos?
+equis | ¿puedo elegir X igual a cero?
+hibrido | un símbolo mitad azul mitad rojo, ¿qué pago?
+valor-mana | ¿el valor de maná de un hechizo gratis es cero?
+capas-orden | mi criatura se convierte en uno uno y tiene un contador, ¿cuánto mide?
+reemplazo | ¿qué significa «en lugar de eso»?
+turno-extra | gané un turno extra, ¿cuándo lo juego?
+- | ¿Alguien quiere pizza?
+- | Pon música
+- | ¿Cuántas vidas me quedan?
+- | ¿De quién es el turno?
+- | ¿Cuál es el mejor color?
+- | Creo que me toca a mí
+- | ¿Puedo volver atrás una jugada?
+- | ¿Cuánto dura una partida?
+- | ¿Si un vehículo con vigilancia se desfasa sigue tripulado?
+- | ¿Un jugador con protección puede ser el monarca?
+- | ¿Las copias de extorsión se pagan con convocar?
+- | ¿Una criatura manifestada con mutación se puede transformar?
+- | ¿El mareo afecta a las sagas que se vuelven criaturas?
+- | ¿Puedo proliferar el contador de día y noche?
+- | ¿Si robo un aura, quién la controla cuando cambia el comandante?
+- | ¿El anillo se puede equipar?
