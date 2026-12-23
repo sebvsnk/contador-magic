@@ -1,5 +1,12 @@
 package com.mesamagic.contador.arbitro
 
+import com.mesamagic.contador.cartas.Descarga
+import com.mesamagic.contador.cartas.Descargas
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.zip.GZIPOutputStream
+
 /** Un reglamento y unas cartas que no existen, con la forma de los de verdad. Los de verdad no van en el repositorio. */
 val REGLAMENTO = """
     Invented Rules
@@ -86,3 +93,31 @@ val CARTAS_INVENTADAS = archivoMtg(
     listOf(caraMtg("Joke", "Creature", broma = true)),
     listOf(caraMtg("Some Plane", "Plane — Nowhere", disposicion = "planar")),
 )
+
+fun comprimido(texto: String): ByteArray = ByteArrayOutputStream().also { b -> GZIPOutputStream(b).use { it.write(texto.toByteArray()) } }.toByteArray()
+
+/** Los sitios de los que se bajan el reglamento y las cartas, con lo inventado. Con [cortada], como sin conexión. */
+class DescargasFalsas : Descargas {
+    val pedidas = CopyOnWriteArrayList<String>()
+
+    @Volatile var cortada = false
+    @Volatile var edicion = "20310303"
+    @Volatile var version = "9.9.9"
+    @Volatile var reglas = REGLAMENTO
+    @Volatile var cartas = comprimido(CARTAS_INVENTADAS)
+    @Volatile var pagina: String? = null
+
+    override fun abrir(url: String): Descarga {
+        pedidas += url
+        if (cortada) throw IOException("Sin conexión")
+        val cuerpo = when {
+            url == "https://magic.wizards.com/en/rules" ->
+                (pagina ?: """<a href="https://media.wizards.com/2031/downloads/MagicCompRules $edicion.txt">TXT</a>""").toByteArray()
+            url.endsWith("/Meta.json") -> """{"meta":{"date":"2031-01-01","version":"$version"},"data":{}}""".toByteArray()
+            url.endsWith("/AtomicCards.json.gz") -> cartas
+            url.startsWith("https://media.wizards.com/") && ' ' !in url -> reglas.toByteArray()
+            else -> throw IOException("Ha respondido 404")
+        }
+        return Descarga(cuerpo.inputStream(), cuerpo.size.toLong())
+    }
+}
