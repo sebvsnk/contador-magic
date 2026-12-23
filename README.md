@@ -4,7 +4,9 @@ App Android para llevar las vidas de una partida de Magic: The Gathering de 2 a 
 
 En la tablet aparece con el nombre **Mesa Magic**.
 
-![La mesa con seis jugadores: cada uno tiene su vidriera de color, sus vidas y sus contadores](docs/capturas/mesa.png)
+![La mesa con seis jugadores: cada uno ve la ilustración de su comandante, sus vidas y sus contadores; en los dos eliminados queda el cristal roto](docs/capturas/mesa.png)
+
+<sub>Ilustraciones de Magali Villeneuve, Lie Setiawan, Ryan Pancoast y Kai Carpenter. © Wizards of the Coast LLC.</sub>
 
 ## Qué hace
 
@@ -61,6 +63,6 @@ Kotlin y Jetpack Compose, en un solo módulo:
 ## Licencias y marcas
 
 - Proyecto de aficionados, sin relación con Wizards of the Coast ni aprobado por ellos. Magic: The Gathering es una marca de Wizards of the Coast LLC.
-- Las cartas y sus ilustraciones vienen de [Scryfall](https://scryfall.com) mientras se usa la app, que nombra a cada artista. Son de Wizards of the Coast y de sus autores, y no están en este repositorio. Las pruebas usan cartas inventadas.
+- Las cartas y sus ilustraciones vienen de [Scryfall](https://scryfall.com) mientras se usa la app, que nombra a cada artista. Son de Wizards of the Coast y de sus autores. En este repositorio solo aparecen las de la captura de la mesa. Las pruebas usan cartas inventadas.
 - Tipografías [Grenze Gotisch](docs/licencias/OFL-grenze-gotisch.txt) y [Alegreya Sans](docs/licencias/OFL-alegreya-sans.txt), con licencia SIL Open Font License.
 - El código no tiene todavía una licencia que permita reutilizarlo.
