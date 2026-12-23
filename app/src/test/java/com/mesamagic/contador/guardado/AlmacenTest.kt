@@ -1,18 +1,24 @@
 package com.mesamagic.contador.guardado
 
 import com.mesamagic.contador.juego.Contador.COMANDANTE
+import com.mesamagic.contador.juego.Contador.MANA
 import com.mesamagic.contador.juego.Contador.RADIACION
+import com.mesamagic.contador.juego.Contador.TESOROS
+import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Arte
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.deshacer
+import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.mesa
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
+import com.mesamagic.contador.juego.quitar
+import com.mesamagic.contador.juego.vaciarMana
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -30,6 +36,7 @@ class AlmacenTest {
     @Test fun loGuardadoSeLeeIgual() {
         val p = mesa().ajustar(1, RADIACION, 3, 10).ajustar(0, COMANDANTE, 4, 20, origen = 2).pasarTurno(30)
             .moler(2, 40).marcar(3, Marca.SALE, 50).marcar(3, null, 60).deshacer(70)
+            .elegir(1, TESOROS, 80).ajustar(1, MANA, 2, 90, origen = 1).vaciarMana(1, 100).quitar(1, MANA, 110)
         almacen.guardar(p)
         assertEquals(p, almacen.leer())
     }
@@ -39,11 +46,14 @@ class AlmacenTest {
         archivo("partida.json").writeText(
             """{"version":1,"partida":{"config":{"formato":"COMMANDER","vidas":40,"jugadores":[{"nombre":"Ana",""" +
                 """"comandante":"Ondra"},{}],"empieza":1},"cambios":[{"type":"ajuste","id":0,"hora":5,"jugador":0,""" +
-                """"contador":"VIDA","cantidad":-3}]}}""",
+                """"contador":"VIDA","cantidad":-3},{"type":"ajuste","id":1,"hora":6,"jugador":1,""" +
+                """"contador":"VENENO","cantidad":2}]}}""",
         )
         val p = almacen.leer()!!
         assertEquals(listOf(Jugador("Ana", "Ondra"), Jugador()), p.config.jugadores)
         assertEquals(37, p.estado().jugadores[0].vida)
+        assertEquals("El veneno que ya tenía sigue a la vista", listOf(VENENO), p.estado().jugadores[1].elegidos)
+        assertEquals(2, p.estado().jugadores[1].valor(VENENO))
     }
 
     @Test fun laCartaElegidaSeGuarda() {

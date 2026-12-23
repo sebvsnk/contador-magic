@@ -6,7 +6,12 @@ enum class Causa { SIN_VIDAS, VENENO, COMANDANTE, SALE }
 const val VENENO_MORTAL = 10
 const val COMANDANTE_MORTAL = 21
 
-/** [lanzamientos] son las veces que se ha pagado impuesto; [dano], el recibido de cada comandante. */
+private val SIN_MANA = Mana.entries.map { 0 }
+
+/**
+ * [lanzamientos] son las veces que se ha pagado impuesto; [dano], el recibido de cada comandante; [mana], el que
+ * flota de cada [Mana]. [elegidos] son los contadores de los tres puntos que tiene a la vista, por orden de llegada.
+ */
 data class EstadoJugador(
     val vida: Int,
     val veneno: Int,
@@ -16,13 +21,19 @@ data class EstadoJugador(
     val grieta: Int,
     val marca: Marca?,
     val causa: Causa?,
+    val elegidos: List<Contador>,
+    val mana: List<Int>,
+    private val recursos: Map<Contador, Int>,
 ) {
+    /** El del maná sin [origen] es el total. */
     fun valor(contador: Contador, origen: Int? = null): Int = when (contador) {
         Contador.VIDA -> vida
         Contador.COMANDANTE -> dano[origen!!]
         Contador.VENENO -> veneno
         Contador.RADIACION -> radiacion
         Contador.IMPUESTO -> lanzamientos
+        Contador.MANA -> if (origen == null) mana.sum() else mana[origen]
+        else -> recursos[contador] ?: 0
     }
 }
 
@@ -45,6 +56,9 @@ internal data class Numeros(
     val lanzamientos: Int = 0,
     val dano: List<Int>,
     val marca: Marca? = null,
+    val elegidos: List<Contador> = emptyList(),
+    val mana: List<Int> = SIN_MANA,
+    val recursos: Map<Contador, Int> = emptyMap(),
 )
 
 /**
@@ -67,12 +81,16 @@ internal data class Cuenta(
             turno = cambio.jugador,
             ronda = if (pasaPorQuienEmpezo(cambio.jugador)) ronda + 1 else ronda,
             turnoId = cambio.id,
+            // El maná no pasa de un turno a otro, y la tormenta cuenta lo lanzado en el turno.
+            jugadores = jugadores.map { it.copy(mana = SIN_MANA, recursos = it.recursos - Contador.TORMENTA) },
             avisa = jugadores[cambio.jugador].radiacion > 0,
         )
         is Molida -> cambiar(cambio.jugador) {
             it.copy(vida = it.vida - cambio.noTierras, radiacion = it.radiacion - cambio.noTierras)
         }.copy(avisa = false)
         is Marcado -> cambiar(cambio.jugador) { it.copy(marca = cambio.marca) }
+        is Elegido -> cambiar(cambio.jugador) { it.con(cambio) }
+        is Vaciado -> cambiar(cambio.jugador) { it.copy(mana = SIN_MANA) }
         is Deshacer -> this
     }
 
@@ -89,7 +107,7 @@ internal data class Cuenta(
         val calculados = jugadores.map { n ->
             EstadoJugador(
                 n.vida, n.veneno, n.radiacion, n.lanzamientos, n.dano,
-                grieta(n.vida, config.vidas), n.marca, n.causa(),
+                grieta(n.vida, config.vidas), n.marca, n.causa(), n.elegidos, n.mana, n.recursos,
             )
         }
         val activo = calculados[turno]
@@ -99,14 +117,29 @@ internal data class Cuenta(
 
 private fun Numeros.con(a: Ajuste): Numeros = when (a.contador) {
     Contador.VIDA -> copy(vida = vida + a.cantidad)
-    Contador.COMANDANTE -> copy(
-        vida = vida - a.cantidad,
-        dano = dano.mapIndexed { i, d -> if (i == a.origen) d + a.cantidad else d },
-    )
+    Contador.COMANDANTE -> copy(vida = vida - a.cantidad, dano = dano.sumar(a))
+    Contador.IMPUESTO -> copy(lanzamientos = lanzamientos + a.cantidad)
+    // Las partidas de antes de los tres puntos no guardaban la elección: haberlo tocado ya cuenta.
+    else -> aLaVista(a.contador).sumar(a)
+}
+
+private fun Numeros.con(e: Elegido): Numeros = when {
+    !e.si -> copy(elegidos = elegidos - e.contador)
+    e.contador == Contador.MANA -> aLaVista(e.contador)
+    else -> aLaVista(e.contador).sumar(Ajuste(e.id, e.hora, e.jugador, e.contador, 1))
+}
+
+private fun Numeros.aLaVista(contador: Contador) =
+    if (contador in elegidos) this else copy(elegidos = elegidos + contador)
+
+private fun Numeros.sumar(a: Ajuste) = when (a.contador) {
     Contador.VENENO -> copy(veneno = veneno + a.cantidad)
     Contador.RADIACION -> copy(radiacion = radiacion + a.cantidad)
-    Contador.IMPUESTO -> copy(lanzamientos = lanzamientos + a.cantidad)
+    Contador.MANA -> copy(mana = mana.sumar(a))
+    else -> copy(recursos = recursos + (a.contador to (recursos[a.contador] ?: 0) + a.cantidad))
 }
+
+private fun List<Int>.sumar(a: Ajuste) = mapIndexed { i, n -> if (i == a.origen) n + a.cantidad else n }
 
 private fun Numeros.causa(): Causa? = when {
     marca == Marca.SALE -> Causa.SALE

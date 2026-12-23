@@ -16,11 +16,14 @@ import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.deshacer
+import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
+import com.mesamagic.contador.juego.quitar
 import com.mesamagic.contador.juego.tieneComandante
+import com.mesamagic.contador.juego.vaciarMana
 import com.mesamagic.contador.juego.vidasIniciales
 import com.mesamagic.contador.juego.vigentes
 import kotlinx.coroutines.CoroutineDispatcher
@@ -112,6 +115,12 @@ class MesaViewModel(
 
     fun tocar(jugador: Int, contador: Contador, cantidad: Int, origen: Int? = null) =
         cambiar { it.ajustar(jugador, contador, cantidad, reloj(), origen) }
+
+    fun elegir(jugador: Int, contador: Contador) = cambiar { it.elegir(jugador, contador, reloj()) }
+
+    fun quitar(jugador: Int, contador: Contador) = cambiar { it.quitar(jugador, contador, reloj()) }
+
+    fun vaciarMana(jugador: Int) = cambiar { it.vaciarMana(jugador, reloj()) }
 
     fun pasarTurno() = cambiar { it.pasarTurno(reloj()) }
 

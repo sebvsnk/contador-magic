@@ -59,6 +59,19 @@ private fun linea(cambio: Cambio, antes: Cuenta, despues: Cuenta, anulada: Boole
             null,
             cambio.jugador,
         )
+        is Elegido -> {
+            val quien = config.nombre(cambio.jugador)
+            when {
+                !cambio.si -> con("$quien deja de contar ${cambio.contador.enFrase}", null, cambio.jugador)
+                cambio.contador == Contador.MANA ->
+                    con("$quien empieza a contar ${cambio.contador.enFrase}", null, cambio.jugador)
+                else -> con(
+                    texto(Ajuste(cambio.id, cambio.hora, cambio.jugador, cambio.contador, 1), config),
+                    valor(cambio.contador), cambio.jugador,
+                )
+            }
+        }
+        is Vaciado -> con("${config.nombre(cambio.jugador)} vacía su maná", valor(Contador.MANA), cambio.jugador)
         is Turno, is Deshacer -> error("No tienen línea propia")
     }
 }
@@ -79,8 +92,29 @@ private fun texto(a: Ajuste, config: Config): String {
             n == 1 -> "$quien vuelve a lanzar su comandante"
             else -> "$quien lanza su comandante $n veces más"
         }
+        Contador.TESOROS, Contador.PISTAS, Contador.COMIDA, Contador.ENERGIA ->
+            "$quien ${if (sube) "consigue" else "gasta"} ${a.contador.contado(n)}"
+        Contador.EXPERIENCIA -> "$quien ${if (sube) "gana" else "pierde"} $n de experiencia"
+        Contador.TORMENTA -> "$quien ${if (sube) "sube" else "baja"} $n la tormenta"
+        Contador.MANA -> "$quien ${if (sube) "añade" else "gasta"} $n de maná ${Mana.entries[a.origen!!].name.lowercase()}"
     }
 }
+
+private fun Contador.contado(n: Int) = when (this) {
+    Contador.TESOROS -> if (n == 1) "1 tesoro" else "$n tesoros"
+    Contador.PISTAS -> if (n == 1) "1 pista" else "$n pistas"
+    Contador.COMIDA -> if (n == 1) "1 comida" else "$n comidas"
+    else -> "$n de $enFrase"
+}
+
+/** Su nombre en medio de una frase. */
+private val Contador.enFrase
+    get() = when (this) {
+        Contador.MANA -> "maná flotante"
+        Contador.RADIACION -> "radiación"
+        Contador.ENERGIA -> "energía"
+        else -> name.lowercase()
+    }
 
 private fun vidas(n: Int) = if (n == 1) "1 vida" else "$n vidas"
 
@@ -89,4 +123,6 @@ private fun valor(contador: Contador): (Numeros) -> String = when (contador) {
     Contador.VENENO -> { n -> "${n.veneno}" }
     Contador.RADIACION -> { n -> "${n.radiacion}" }
     Contador.IMPUESTO -> { n -> "+${n.lanzamientos * 2}" }
+    Contador.MANA -> { n -> "${n.mana.sum()}" }
+    else -> { n -> "${n.recursos[contador] ?: 0}" }
 }

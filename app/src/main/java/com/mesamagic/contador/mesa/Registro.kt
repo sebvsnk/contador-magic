@@ -50,6 +50,7 @@ import com.mesamagic.contador.juego.Ajuste
 import com.mesamagic.contador.juego.Cambio
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Deshacer
+import com.mesamagic.contador.juego.Elegido
 import com.mesamagic.contador.juego.GrupoTurno
 import com.mesamagic.contador.juego.Linea
 import com.mesamagic.contador.juego.Marca
@@ -57,6 +58,7 @@ import com.mesamagic.contador.juego.Marcado
 import com.mesamagic.contador.juego.Molida
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.Turno
+import com.mesamagic.contador.juego.Vaciado
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.historial
 import com.mesamagic.contador.juego.nombre
@@ -168,6 +170,8 @@ private fun jugador(cambio: Cambio): Int = when (cambio) {
     is Ajuste -> cambio.jugador
     is Molida -> cambio.jugador
     is Marcado -> cambio.jugador
+    is Elegido -> cambio.jugador
+    is Vaciado -> cambio.jugador
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 
@@ -175,6 +179,8 @@ private fun icono(cambio: Cambio): Dibujo = when (cambio) {
     is Ajuste -> dibujo(cambio.contador)
     is Molida -> Dibujo.RADIACION
     is Marcado -> if (cambio.marca == Marca.SALE) Dibujo.ROTO else Dibujo.VIDA
+    is Elegido -> dibujo(cambio.contador)
+    is Vaciado -> Dibujo.MANA
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 

@@ -66,6 +66,13 @@ val Contador.titulo: String
         Contador.VENENO -> "Veneno"
         Contador.RADIACION -> "Radiación"
         Contador.IMPUESTO -> "Impuesto"
+        Contador.TESOROS -> "Tesoros"
+        Contador.MANA -> "Maná flotante"
+        Contador.ENERGIA -> "Energía"
+        Contador.EXPERIENCIA -> "Experiencia"
+        Contador.PISTAS -> "Pistas"
+        Contador.COMIDA -> "Comida"
+        Contador.TORMENTA -> "Tormenta"
     }
 
 private val Causa.porQue: String

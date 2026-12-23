@@ -6,9 +6,11 @@ const val AGRUPAR_MS = 2500L
 private fun Partida.siguienteId() = (cambios.maxOfOrNull { it.id } ?: 0) + 1
 
 fun Partida.ajustar(jugador: Int, contador: Contador, cantidad: Int, hora: Long, origen: Int? = null): Partida {
-    require((contador == Contador.COMANDANTE) == (origen != null)) { "Solo el daño de comandante tiene origen" }
+    require((contador == Contador.COMANDANTE || contador == Contador.MANA) == (origen != null)) {
+        "Solo tienen origen el daño de comandante y el maná"
+    }
     if (contador != Contador.VIDA) {
-        if (contador !in config.formato.contadores) return this
+        if (contador !in config.formato.run { fijos + extras }) return this
         if (estado().jugadores[jugador].valor(contador, origen) + cantidad < 0) return this
     }
     val abierto = ajustesAbiertos().lastOrNull {
@@ -46,6 +48,22 @@ fun Partida.moler(noTierras: Int, hora: Long): Partida {
 fun Partida.marcar(jugador: Int, marca: Marca?, hora: Long): Partida =
     if (estado().jugadores[jugador].marca == marca) this
     else copy(cambios = cambios + Marcado(siguienteId(), hora, jugador, marca))
+
+/** Lo pone a la vista en el panel de [jugador]. Si ya estaba, no cambia nada. */
+fun Partida.elegir(jugador: Int, contador: Contador, hora: Long): Partida =
+    if (contador !in config.formato.extras || contador in estado().jugadores[jugador].elegidos) this
+    else copy(cambios = cambios + Elegido(siguienteId(), hora, jugador, contador, si = true))
+
+/** Solo si está a 0: así no se pierde nada al quitarlo. */
+fun Partida.quitar(jugador: Int, contador: Contador, hora: Long): Partida {
+    val suyo = estado().jugadores[jugador]
+    if (contador !in suyo.elegidos || suyo.valor(contador) != 0) return this
+    return copy(cambios = cambios + Elegido(siguienteId(), hora, jugador, contador, si = false))
+}
+
+fun Partida.vaciarMana(jugador: Int, hora: Long): Partida =
+    if (estado().jugadores[jugador].valor(Contador.MANA) == 0) this
+    else copy(cambios = cambios + Vaciado(siguienteId(), hora, jugador))
 
 fun Partida.deshacer(hora: Long): Partida {
     val ultimo = vigentes().lastOrNull() ?: return this

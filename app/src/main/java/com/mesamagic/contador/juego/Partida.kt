@@ -22,7 +22,7 @@ sealed interface Cambio {
     val hora: Long
 }
 
-/** [hora] es la del último toque del grupo. [origen] es de quién es el comandante, solo en ese daño. */
+/** [hora] es la del último toque del grupo. [origen] es de quién es el comandante o, en el maná, su [Mana]. */
 @Serializable
 @SerialName("ajuste")
 data class Ajuste(
@@ -61,6 +61,22 @@ data class Molida(
 @Serializable
 @SerialName("marca")
 data class Marcado(override val id: Int, override val hora: Long, val jugador: Int, val marca: Marca?) : Cambio
+
+/** Alguien pone en su panel uno de los contadores de los tres puntos, que empieza en 1 salvo el maná, o lo quita. */
+@Serializable
+@SerialName("elegido")
+data class Elegido(
+    override val id: Int,
+    override val hora: Long,
+    val jugador: Int,
+    val contador: Contador,
+    val si: Boolean,
+) : Cambio
+
+/** El maná flotante de alguien se queda a 0. */
+@Serializable
+@SerialName("vaciado")
+data class Vaciado(override val id: Int, override val hora: Long, val jugador: Int) : Cambio
 
 /** Anula otro cambio, que sigue en la lista para que se vea tachado. */
 @Serializable

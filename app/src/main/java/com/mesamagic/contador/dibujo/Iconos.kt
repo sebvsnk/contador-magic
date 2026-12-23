@@ -11,10 +11,42 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import com.mesamagic.contador.juego.Contador
+import com.mesamagic.contador.juego.Mana
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Una capa del icono, en un cuadro de 32 × 32. Sin [color] solo se dibuja el borde; con [borde] 0, solo el relleno. */
 class Capa(trazo: String, val color: Long?, val borde: Float) {
     val camino by lazy { camino(trazo) }
+}
+
+/** Color y símbolo de cada [Mana], en su orden. El símbolo va en un cuadro de 32 × 32. */
+val MANAS: List<Pair<Long, String>> = listOf(
+    0xFFF3E9C6 to
+        "M16 9a7 7 0 1 0 0 14a7 7 0 0 0 0-14ZM14.500 2h3v5h-3ZM14.500 25h3v5h-3ZM2 14.500h5v3H2ZM25 14.500h5v3h-5ZM5 7.200L7.200 5l3.600 3.600-2.200 2.200ZM21.200 23.400l2.200-2.200 3.600 3.600-2.200 2.200ZM5 24.800l3.600-3.600 2.200 2.200L7.200 27ZM21.200 8.600L24.800 5 27 7.200l-3.600 3.600Z",
+    0xFF5AA7E0 to
+        "M16 3C21 11 25 15 25 20.500a9 9 0 0 1-18 0C7 15 11 11 16 3Z",
+    0xFF9C8FAE to
+        "M16 4C9.500 4 5.500 8 5.500 13.500c0 3.500 1.500 6 4.500 7.500v6h12v-6c3-1.500 4.500-4 4.500-7.500C26.500 8 22.500 4 16 4ZM11.500 11.500a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600ZM20.500 11.500a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600Z",
+    0xFFEC6A50 to
+        "M18 2c1 7 7.500 10 7.500 17.500a9.500 9.500 0 0 1-19 0c0-5 2.500-7.500 5-10.500 0 3.500.8 5 2.300 6C16.500 11.500 18 8 18 2Z",
+    0xFF6DBA7E to
+        "M16 2l9.500 11h-4.500l6 8h-8.500v8h-5v-8H5l6-8H6.500Z",
+    0xFFC5CAD2 to
+        "M16 2.500l9 13.500-9 13.500L7 16Z",
+)
+
+/** Un círculo repartido entre los colores de los que hay [mana]. Si no hay de ninguno, los cinco. */
+fun tarta(mana: List<Int>): List<Capa> {
+    val hay = mana.indices.filter { mana[it] > 0 }.ifEmpty { Mana.entries.indices - Mana.INCOLORO.ordinal }
+    if (hay.size == 1) return listOf(Capa("M2 16a14 14 0 1 0 28 0a14 14 0 1 0-28 0Z", MANAS[hay[0]].first, 1.6f))
+    fun punto(k: Int): String {
+        val a = 2 * PI * k / hay.size
+        return String.format(Locale.ROOT, "%.2f %.2f", 16 + 14 * sin(a), 16 - 14 * cos(a))
+    }
+    return hay.mapIndexed { k, i -> Capa("M16 16L${punto(k)}A14 14 0 0 1 ${punto(k + 1)}Z", MANAS[i].first, 1.6f) }
 }
 
 enum class Dibujo(val capas: List<Capa>) {
@@ -122,6 +154,83 @@ enum class Dibujo(val capas: List<Capa>) {
             ),
         ),
     ),
+    TESOROS(
+        listOf(
+            Capa(
+                "M3 14C3 8 7 5 16 5s13 3 13 9v1H3Z",
+                0xFFD79A35, 1.6f,
+            ),
+            Capa(
+                "M3 15h26v12H3Z",
+                0xFF9A6430, 1.6f,
+            ),
+            Capa(
+                "M12.500 12h7v8h-7Z",
+                0xFFF7D34A, 1.6f,
+            ),
+            Capa(
+                "M15 15h2v3h-2Z",
+                0xFF0E1013, 0f,
+            ),
+        ),
+    ),
+    ENERGIA(
+        listOf(
+            Capa(
+                "M19 2L6 18h8l-3.500 12L26 12.500h-9.500Z",
+                0xFF5CC9F0, 1.6f,
+            ),
+        ),
+    ),
+    EXPERIENCIA(
+        listOf(
+            Capa(
+                "M16 2.500l4.100 8.900 9.700 1.100-7.200 6.600 2 9.600L16 23.800l-8.600 4.900 2-9.600L2.200 12.500l9.700-1.100Z",
+                0xFFA78BE8, 1.6f,
+            ),
+        ),
+    ),
+    PISTAS(
+        listOf(
+            Capa(
+                "M18.500 21.500l3-3 8.500 8.500-3 3Z",
+                0xFF9A6430, 1.6f,
+            ),
+            Capa(
+                "M4 13a9 9 0 1 0 18 0a9 9 0 1 0-18 0Z",
+                0xFFD9E6EE, 1.6f,
+            ),
+            Capa(
+                "M8 12.500a5 5 0 0 1 4-4.500",
+                null, 2.2f,
+            ),
+        ),
+    ),
+    COMIDA(
+        listOf(
+            Capa(
+                "M16 10C12.500 6.500 4 8 4 17c0 7 4.500 12 8 12 1.800 0 2.300-1 4-1s2.200 1 4 1c3.500 0 8-5 8-12 0-9-8.500-10.500-12-7Z",
+                0xFFE2574A, 1.6f,
+            ),
+            Capa(
+                "M16 9.500c0-4.500 3-7 7.500-7C23.500 7 20.500 9.500 16 9.500Z",
+                0xFF5BAF6E, 1.6f,
+            ),
+        ),
+    ),
+    TORMENTA(
+        listOf(
+            Capa(
+                "M5 13a7 7 0 0 1 7-8c3 0 5 1.500 6 3.500 5-1.500 9.500 1.500 9.500 6 0 3.500-2.500 5.500-5.500 5.500H9c-3.500 0-6-3-4-7Z",
+                0xFFC9D2DC, 1.6f,
+            ),
+            Capa(
+                "M17 17l-6 8h4.500l-1.500 6 7.500-9H17l2.500-5Z",
+                0xFFF2CB1D, 1.6f,
+            ),
+        ),
+    ),
+    MANA(tarta(emptyList())),
 }
 
 fun dibujo(contador: Contador): Dibujo = when (contador) {
@@ -130,13 +239,24 @@ fun dibujo(contador: Contador): Dibujo = when (contador) {
     Contador.VENENO -> Dibujo.VENENO
     Contador.RADIACION -> Dibujo.RADIACION
     Contador.IMPUESTO -> Dibujo.IMPUESTO
+    Contador.TESOROS -> Dibujo.TESOROS
+    Contador.MANA -> Dibujo.MANA
+    Contador.ENERGIA -> Dibujo.ENERGIA
+    Contador.EXPERIENCIA -> Dibujo.EXPERIENCIA
+    Contador.PISTAS -> Dibujo.PISTAS
+    Contador.COMIDA -> Dibujo.COMIDA
+    Contador.TORMENTA -> Dibujo.TORMENTA
 }
 
 @Composable
-fun Icono(dibujo: Dibujo, lado: Dp, modifier: Modifier = Modifier, alfa: Float = 1f) {
+fun Icono(dibujo: Dibujo, lado: Dp, modifier: Modifier = Modifier, alfa: Float = 1f) =
+    Icono(dibujo.capas, lado, modifier, alfa)
+
+@Composable
+fun Icono(capas: List<Capa>, lado: Dp, modifier: Modifier = Modifier, alfa: Float = 1f) {
     Canvas(modifier.size(lado)) {
         scale(size.width / 32f, Offset.Zero) {
-            for (capa in dibujo.capas) {
+            for (capa in capas) {
                 if (capa.color != null) drawPath(capa.camino, Color(capa.color), alfa)
                 if (capa.borde > 0) {
                     drawPath(capa.camino, Color(PLOMO), alfa, Stroke(capa.borde, join = StrokeJoin.Round))
