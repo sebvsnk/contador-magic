@@ -8,17 +8,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +38,7 @@ import com.mesamagic.contador.dibujo.AMARILLO
 import com.mesamagic.contador.dibujo.BORDE
 import com.mesamagic.contador.dibujo.CREMA
 import com.mesamagic.contador.dibujo.Capa
+import com.mesamagic.contador.dibujo.Dibujo
 import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.MANAS
 import com.mesamagic.contador.dibujo.PLOMO
@@ -45,8 +48,12 @@ import com.mesamagic.contador.dibujo.dibujo
 import com.mesamagic.contador.dibujo.mezcla
 import com.mesamagic.contador.dibujo.tarta
 import com.mesamagic.contador.juego.Contador
+import com.mesamagic.contador.juego.Estado
 import com.mesamagic.contador.juego.EstadoJugador
+import com.mesamagic.contador.juego.Formato
 import com.mesamagic.contador.juego.Mana
+import com.mesamagic.contador.juego.Titulo
+import com.mesamagic.contador.juego.extras
 
 private const val HUECO = 4
 
@@ -103,53 +110,125 @@ fun SobreElCristal(sitio: Sitio, contadores: List<Contador>, jugador: EstadoJuga
 /** Con qué se cambia cada contador: el maná tiene su propia tira, por colores. */
 fun tira(contador: Contador): Abierto = if (contador == Contador.MANA) Abierto.Mana else Abierto.Contar(contador, null)
 
-/** Todos los contadores que se pueden añadir, en dos filas. Los que ya están llevan su valor. */
+/** Lo que hay en los tres puntos, por orden: lo más usado primero, para que quede en la hoja que se ve al abrir. */
+enum class Opcion(val titulo: String, val dibujo: Dibujo, val contador: Contador? = null) {
+    TESOROS(Contador.TESOROS),
+    MANA(Contador.MANA),
+    VENENO(Contador.VENENO),
+    RADIACION(Contador.RADIACION),
+    ENERGIA(Contador.ENERGIA),
+    EXPERIENCIA(Contador.EXPERIENCIA),
+    MONARCA("Monarca", Dibujo.MONARCA),
+    CADA_RIVAL("A cada rival", Dibujo.CADA_RIVAL),
+    INICIATIVA("Iniciativa", Dibujo.INICIATIVA),
+    MOMENTO("Día y noche", Dibujo.MOMENTO),
+    PISTAS(Contador.PISTAS),
+    COMIDA(Contador.COMIDA),
+    TORMENTA(Contador.TORMENTA),
+    ;
+
+    constructor(contador: Contador) : this(contador.titulo, dibujo(contador), contador)
+}
+
+/** Las que puede usar [jugador]: quien está eliminado no toma nada ni quita vidas a los demás. */
+fun opciones(formato: Formato, estado: Estado, jugador: Int): List<Opcion> {
+    val sigue = estado.jugadores[jugador].causa == null
+    return Opcion.entries.filter {
+        when (it) {
+            Opcion.MONARCA, Opcion.INICIATIVA -> sigue
+            Opcion.CADA_RIVAL -> sigue && estado.rivales(jugador).isNotEmpty()
+            Opcion.MOMENTO -> true
+            else -> it.contador in formato.extras
+        }
+    }
+}
+
+private const val COLUMNAS = 5
+
+/**
+ * Todo lo que se puede añadir, en dos filas. Lo que ya está se ve encendido, y los contadores, con su valor.
+ * Con tres jugadores o más no cabe entero, y «Más» abre una segunda hoja.
+ */
 @Composable
-fun Menu(sitio: Sitio, contadores: List<Contador>, jugador: EstadoJugador, nombre: String, alElegir: (Contador) -> Unit, cerrar: () -> Unit) {
-    val columnas = (contadores.size + 2) / 2
-    // Solo en vertical hay ancho para poner el nombre al lado del icono.
-    val alLado = sitio.ancho > 700 && sitio.medidas.grande
-    val letra = letra(if (alLado) 18 else if (sitio.medidas.grande) 16 else 13, FontWeight.ExtraBold, linea = if (alLado) 19 else 15)
+fun Menu(sitio: Sitio, formato: Formato, estado: Estado, nombre: String, alElegir: (Opcion) -> Unit, cerrar: () -> Unit) {
+    val opciones = opciones(formato, estado, sitio.jugador)
+    var segunda by remember { mutableStateOf(false) }
+    val grande = sitio.medidas.grande
+    val enDos = !grande && opciones.size >= 2 * COLUMNAS
+    val primeras = 2 * COLUMNAS - 2
+    val tamano = if (!grande) 13 else if (sitio.ancho > 700) 17 else 15
+    val opcion: @Composable RowScope.(Opcion) -> Unit = {
+        val jugador = estado.jugadores[sitio.jugador]
+        val valor = it.contador?.takeIf { c -> c in jugador.elegidos }?.let(jugador::valor)
+        val encendida = valor != null || when (it) {
+            Opcion.MONARCA -> estado.titulos[Titulo.MONARCA] == sitio.jugador
+            Opcion.INICIATIVA -> estado.titulos[Titulo.INICIATIVA] == sitio.jugador
+            Opcion.MOMENTO -> estado.momento != null
+            else -> false
+        }
+        val titulo = if (it == Opcion.MANA) "Maná" else it.titulo
+        val icono = if (it.contador != null) iconoDe(it.contador, jugador) else it.dibujo.capas
+        val descripcion = if (it == Opcion.MOMENTO) titulo else "${it.titulo} para $nombre" + if (valor != null) ": $valor" else ""
+        Casilla(titulo, icono, descripcion, tamano, Modifier.weight(1f), encendida, valor) { alElegir(it) }
+    }
+    val salir: @Composable RowScope.() -> Unit = {
+        Boton("Cerrar", cerrar, Modifier.weight(1f).fillMaxHeight(), fondo = CREMA, margen = 0, tamano = 17)
+    }
     Column(Modifier.fillMaxSize(), Arrangement.spacedBy(HUECO.dp)) {
-        for (fila in (contadores + null).chunked(columnas)) Row(Modifier.weight(1f), Arrangement.spacedBy(HUECO.dp)) {
-            for (contador in fila) {
-                if (contador == null) {
-                    Boton("Cerrar", cerrar, Modifier.weight(1f).fillMaxHeight(), fondo = CREMA, margen = 0, tamano = 17)
-                    continue
-                }
-                val elegido = contador in jugador.elegidos
-                val valor = jugador.valor(contador)
-                val casilla = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(Esquina)
-                    .background(Color(if (elegido) BORDE else PLOMO))
-                    .clickable(role = Role.Button) { alElegir(contador) }
-                    .semantics {
-                        selected = elegido
-                        contentDescription = "${contador.titulo} para $nombre" + if (elegido) ": $valor" else ""
-                    }
-                val titulo = if (contador == Contador.MANA && (elegido || !alLado)) "Maná" else contador.titulo
-                if (alLado) {
-                    Row(casilla.padding(start = 9.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-                        Icono(iconoDe(contador, jugador), 34.dp)
-                        Column {
-                            BasicText(titulo, style = letra)
-                            if (elegido) Linea("$valor", cifra(28, 28))
-                        }
-                    }
-                } else {
-                    Column(casilla, Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icono(iconoDe(contador, jugador), 34.dp)
-                            if (elegido) Linea("$valor", cifra(28, 28))
-                        }
-                        Linea(titulo, letra)
-                    }
-                }
+        val fila = Modifier.weight(1f)
+        val hueco = Arrangement.spacedBy(HUECO.dp)
+        if (!enDos) {
+            val columnas = (opciones.size + 2) / 2
+            Row(fila, hueco) { for (o in opciones.take(columnas)) opcion(o) }
+            Row(fila, hueco) { for (o in opciones.drop(columnas)) opcion(o); salir() }
+        } else if (!segunda) {
+            Row(fila, hueco) { for (o in opciones.take(COLUMNAS)) opcion(o) }
+            Row(fila, hueco) {
+                for (o in opciones.subList(COLUMNAS, primeras)) opcion(o)
+                Casilla("Más", Dibujo.MAS.capas, "Más opciones para $nombre", tamano, Modifier.weight(1f), fondo = GRIS_BOTON) { segunda = true }
+                salir()
+            }
+        } else {
+            Row(fila, hueco) { for (o in opciones.drop(primeras)) opcion(o) }
+            Row(fila, hueco) {
+                // Tan ancha como cuatro columnas y los tres huecos entre ellas.
+                val columna = (sitio.anchoFichas - HUECO * (COLUMNAS - 1)) / COLUMNAS
+                Casilla("Volver", Dibujo.VOLVER.capas, "Volver", tamano, Modifier.weight(4 + 3 * HUECO / columna), fondo = GRIS_BOTON) { segunda = false }
+                salir()
             }
         }
     }
+}
+
+@Composable
+private fun Casilla(
+    titulo: String,
+    icono: List<Capa>,
+    descripcion: String,
+    tamano: Int,
+    modifier: Modifier,
+    encendida: Boolean = false,
+    valor: Int? = null,
+    fondo: Long = PLOMO,
+    alPulsar: () -> Unit,
+) = Column(
+    modifier
+        .fillMaxHeight()
+        .clip(Esquina)
+        .background(Color(if (encendida) BORDE else fondo))
+        .clickable(role = Role.Button, onClick = alPulsar)
+        .semantics {
+            selected = encendida
+            contentDescription = descripcion
+        },
+    Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+    Alignment.CenterHorizontally,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icono(icono, 34.dp)
+        if (valor != null) Linea("$valor", cifra(28, 28))
+    }
+    Linea(titulo, letra(tamano, FontWeight.ExtraBold, linea = tamano + 2))
 }
 
 /** El maná por colores: tocar uno lo añade; el «−» de debajo lo gasta. */

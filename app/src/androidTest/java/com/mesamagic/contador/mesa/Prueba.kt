@@ -3,6 +3,8 @@ package com.mesamagic.contador.mesa
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.TouchInjectionScope
@@ -10,9 +12,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mesamagic.contador.ANCHO
 import com.mesamagic.contador.App
@@ -31,6 +35,7 @@ import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.vidasIniciales
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertFalse
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
@@ -76,6 +81,17 @@ fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()
     return vm
 }
 
+/** Falla si el texto de este nodo no se lee entero. */
+fun SemanticsNode.seLeeEntero() {
+    val medidas = mutableListOf<TextLayoutResult>()
+    config[SemanticsActions.GetTextLayoutResult].action!!(medidas)
+    val m = medidas.single()
+    val ultima = m.lineCount - 1
+    // Lo que mide la línea, no dónde acaba: un texto centrado se coloca en el ancho máximo, no en el suyo.
+    val ancho = m.getLineRight(ultima) - m.getLineLeft(ultima)
+    assertFalse("«${m.layoutInput.text}» no cabe", m.isLineEllipsized(ultima) || ancho > m.size.width + 1)
+}
+
 /** Un punto de la pantalla en unidades de la maqueta (1280 × 800). */
 fun TouchInjectionScope.punto(x: Int, y: Int) = Offset(x.toFloat(), y.toFloat()) * (width / ANCHO.toFloat())
 
@@ -100,10 +116,12 @@ fun ComposeContentTestRule.tocarEn(nodo: SemanticsNodeInteraction, mantener: Boo
     enMesa { if (mantener) longClick(sitio, 700) else click(sitio) }
 }
 
-/** Elige un contador en los tres puntos de un jugador. Deja abierta su tira, con el contador en 1. */
-fun ComposeContentTestRule.elegir(contador: String, jugador: String) {
+/** Elige algo en los tres puntos de un jugador, esté en la hoja que esté. Si es un contador, deja abierta su tira, en 1. */
+fun ComposeContentTestRule.elegir(que: String, jugador: String) {
     tocarEn("Más contadores para $jugador")
-    tocarEn("$contador para $jugador")
+    waitForIdle()
+    if (onAllNodesWithContentDescription("$que para $jugador").fetchSemanticsNodes().isEmpty()) tocarEn("Más opciones para $jugador")
+    tocarEn("$que para $jugador")
 }
 
 fun ComposeContentTestRule.tocarEn(descripcion: String, mantener: Boolean = false) =

@@ -22,8 +22,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,21 +55,25 @@ import com.mesamagic.contador.juego.Estado
 import com.mesamagic.contador.juego.EstadoJugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.extras
 import com.mesamagic.contador.juego.fijos
 import com.mesamagic.contador.juego.nombre
+import com.mesamagic.contador.juego.ultimoCadaRival
 
 const val GRIS_BOTON = 0xFF2A2E36
 const val ALFA_A_CERO = 0.6f
 
 /** Ancho de las tiras en las mesas de dos, donde la fila es mucho más ancha. */
 private const val ANCHO_TIRA = 400
+private const val ANCHO_A_CADA_RIVAL = 440f
 
 /** Lo que alguien tiene abierto en su panel. */
 sealed interface Abierto {
     data class Contar(val contador: Contador, val origen: Int?) : Abierto
     data object Menu : Abierto
     data object Mana : Abierto
+    data object ACadaRival : Abierto
     data object Moler : Abierto
     data object Eliminado : Abierto
     data object Nombre : Abierto
@@ -118,16 +130,24 @@ fun Fichas(
     val caben = sitio.caben(Contador.COMANDANTE in formato.fijos, Contador.IMPUESTO in formato.fijos)
     val encima = jugador.elegidos.drop(caben).take(medidas.sobreElCristal)
     if (encima.isNotEmpty()) SobreElCristal(sitio, encima, jugador, nombre, muele, abrir)
-    if (abierto == Abierto.Menu || abierto == Abierto.Mana) {
+    if (abierto == Abierto.Menu || abierto == Abierto.Mana || abierto == Abierto.ACadaRival) {
         // Ocupan toda la repisa, también el sitio del nombre.
         val y = medidas.cristal + 10
-        Box(Modifier.offset(sitio.xFichas.dp, y.dp).size(sitio.anchoFichas.dp, (medidas.alto - y - if (medidas.grande) 10 else 6).dp)) {
+        val ancho = if (abierto == Abierto.ACadaRival) minOf(sitio.anchoFichas, ANCHO_A_CADA_RIVAL) else sitio.anchoFichas
+        val x = sitio.xFichas + (sitio.anchoFichas - ancho) / 2
+        Box(Modifier.offset(x.dp, y.dp).size(ancho.dp, (medidas.alto - y - if (medidas.grande) 10 else 6).dp)) {
             val cerrar = { abrir(null) }
-            if (abierto == Abierto.Menu) Menu(sitio, formato.extras, jugador, nombre, { vm.elegir(i, it); abrir(tira(it)) }, cerrar)
-            else ManaFlotante(
-                sitio, jugador, { color, n -> vm.tocar(i, Contador.MANA, n, color.ordinal) },
-                vaciar = { vm.vaciarMana(i) }, quitar = { vm.quitar(i, Contador.MANA); cerrar() }, cerrar,
-            )
+            when (abierto) {
+                Abierto.Menu -> Menu(sitio, formato, estado, nombre, { elegir(it, i, vm, abrir) }, cerrar)
+                Abierto.Mana -> ManaFlotante(
+                    sitio, jugador, { color, n -> vm.tocar(i, Contador.MANA, n, color.ordinal) },
+                    vaciar = { vm.vaciarMana(i) }, quitar = { vm.quitar(i, Contador.MANA); cerrar() }, cerrar,
+                )
+                else -> ACadaRival(
+                    remember { partida.ultimoCadaRival(i) }, estado.rivales(i).size,
+                    { cantidad, gana -> vm.quitarACadaRival(i, cantidad, gana) }, cerrar,
+                )
+            }
         }
         return
     }
@@ -135,7 +155,7 @@ fun Fichas(
     val x = sitio.xFichas + (sitio.anchoFichas - ancho) / 2
     Box(Modifier.offset(x.dp, (medidas.cristal + 12).dp).size(ancho.dp, medidas.altoFicha.dp)) {
         when (abierto) {
-            null, Abierto.Menu, Abierto.Mana ->
+            null, Abierto.Menu, Abierto.Mana, Abierto.ACadaRival ->
                 Contadores(sitio, partida, jugador, jugador.elegidos.take(caben), tinta, muele, abrir)
             is Abierto.Contar -> Contar(
                 partida, jugador, abierto, { abrir(null) },
@@ -151,7 +171,7 @@ fun Fichas(
     }
     Row(
         Modifier.offset(sitio.xFichas.dp, medidas.yNombre.dp).size(sitio.anchoFichas.dp, 52.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (abierto == Abierto.Moler) {
@@ -164,11 +184,50 @@ fun Fichas(
                 val comandante = partida.config.jugadores[i].comandante
                 if (comandante.isNotEmpty()) Linea(comandante, letra(18, color = tinta, linea = 20))
             }
+            if (jugador.causa == null && estado.titulos.isNotEmpty()) Marcas(estado.titulos, i, nombre) { vm.tomar(i, it) }
             Situacion(jugador, activo = estado.turno == i, Modifier.testTag("etiqueta${i + 1}")) {
                 abrir(Abierto.Eliminado)
             }
         }
     }
+}
+
+private fun elegir(opcion: Opcion, jugador: Int, vm: MesaViewModel, abrir: (Abierto?) -> Unit) {
+    when (opcion) {
+        Opcion.MONARCA -> vm.tomar(jugador, Titulo.MONARCA)
+        Opcion.INICIATIVA -> vm.tomar(jugador, Titulo.INICIATIVA)
+        Opcion.MOMENTO -> vm.cambiarMomento()
+        else -> if (opcion.contador != null) vm.elegir(jugador, opcion.contador)
+    }
+    abrir(if (opcion == Opcion.CADA_RIVAL) Abierto.ACadaRival else opcion.contador?.let(::tira))
+}
+
+/** Una por cada título que haya salido, encendida si es suyo. Tocar una apagada se lo pasa. */
+@Composable
+private fun Marcas(titulos: Map<Titulo, Int>, jugador: Int, nombre: String, tomar: (Titulo) -> Unit) =
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (titulo in Titulo.entries) {
+            val quien = titulos[titulo] ?: continue
+            val suyo = quien == jugador
+            val que = if (titulo == Titulo.MONARCA) "monarca" else "iniciativa"
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(Esquina)
+                    .then(
+                        if (suyo) Modifier.background(Color(CREMA)).border(2.dp, Color(PLOMO), Esquina)
+                        else Modifier.clickable(role = Role.Button) { tomar(titulo) }.alpha(0.55f).drawBehind { trazos() },
+                    )
+                    .semantics { contentDescription = if (suyo) "$nombre tiene: $que" else "Pasar a $nombre: $que" },
+                Alignment.Center,
+            ) { Icono(dibujo(titulo), 34.dp) }
+        }
+    }
+
+/** Un borde a trazos: el sitio está, pero vacío. */
+private fun DrawScope.trazos() = enUnidades {
+    val trazos = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))
+    drawRoundRect(Color(PLOMO), Offset(1f, 1f), Size(44f, 44f), CornerRadius(2f), Stroke(2f, pathEffect = trazos))
 }
 
 /** A la derecha del nombre: eliminado, indultado o con el turno. */

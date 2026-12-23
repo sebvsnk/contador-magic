@@ -120,7 +120,7 @@ fun Boton(
     }
 }
 
-/** Botón cuadrado con un signo. */
+/** Botón cuadrado con un signo. Con [alMantener], mantenerlo pulsado hace otra cosa. */
 @Composable
 fun BotonSigno(
     signo: String,
@@ -128,14 +128,17 @@ fun BotonSigno(
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
     fondo: Long? = null,
+    alMantener: (() -> Unit)? = null,
 ) {
     Box(
         modifier
             .size(56.dp)
             .clip(Esquina)
             .then(if (fondo == null) Modifier.border(1.dp, Color(BORDE), Esquina) else Modifier.background(Color(fondo)))
-            .clickable(role = Role.Button, onClick = alPulsar)
-            .semantics { contentDescription = descripcion },
+            .then(
+                if (alMantener != null) Modifier.tocarOMantener(descripcion, alPulsar, alMantener)
+                else Modifier.clickable(role = Role.Button, onClick = alPulsar).semantics { contentDescription = descripcion },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Linea(signo, letra(30, FontWeight.ExtraBold))
