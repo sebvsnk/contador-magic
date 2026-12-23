@@ -392,6 +392,8 @@ class MesaViewModelTest {
     @Test fun girarLaMesaSeRecuerdaSinTocarLasIlustraciones() = runTest {
         val vm = vm()
         assertTrue(vm.ui.value.vertical)
+        vm.editar(vm.ui.value.borrador.copy(n = 2))
+        vm.empezar()
         vm.ponerIlustraciones(false)
         vm.girarMesa()
         advanceUntilIdle()
@@ -399,6 +401,29 @@ class MesaViewModelTest {
         vm.girarMesa()
         advanceUntilIdle()
         assertEquals(true to false, vm().ui.value.run { vertical to ilustraciones })
+    }
+
+    /** Quien pone a todos hacia abajo no espera que cambie también la mesa de dos, ni al revés. */
+    @Test fun laMesaDeDosYLaDeMasSeGiranPorSeparado() = runTest {
+        val vm = vm()
+        fun Ui.mesas() = vertical to haciaAbajo
+        assertEquals("Al principio, enfrentados", true to false, vm.ui.value.mesas())
+        vm.editar(vm.ui.value.borrador.copy(n = 4))
+        vm.empezar()
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals(true to true, vm.ui.value.mesas())
+        assertEquals("También tras cerrar la app", true to true, vm().ui.value.mesas())
+        vm.editar(vm.ui.value.borrador.copy(n = 2))
+        vm.empezar()
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals(false to true, vm().ui.value.mesas())
+        vm.editar(vm.ui.value.borrador.copy(n = 6))
+        vm.empezar()
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals(false to false, vm().ui.value.mesas())
     }
 
     @Test fun enFormatosSinComandanteNoQuedaIlustracion() = runTest {

@@ -149,7 +149,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
                     style = letra(18, linea = 23),
                 )
                 Box(Modifier.size(688.dp, 430.dp)) {
-                    val lugares = remember(b.n) { sitios(b.n, disposicion(b.n, vertical = false)) }
+                    val lugares = remember(b.n) { sitios(b.n, disposicion(b.n, vertical = false, haciaAbajo = false)) }
                     for (s in lugares) Asiento(s, b.empieza == s.jugador) {
                         vm.editar(b.copy(empieza = s.jugador.takeIf { it != b.empieza }))
                     }

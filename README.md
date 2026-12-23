@@ -17,7 +17,8 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 ## Qué hace
 
 - **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
-- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con un botón a la vista, junto al micrófono.
+- **O todos mirando hacia abajo:** de tres a seis jugadores, un botón a la vista, junto al micrófono, pone todos los paneles del derecho, para quien juega del mismo lado o con la tablet de pie.
+- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con el mismo botón.
 - **Los paneles llegan hasta los bordes**, con el nombre y los contadores en placas de vidrio sobre la ilustración, y los botones de la mesa en el centro, alrededor del micrófono.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
 - **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
@@ -26,7 +27,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Día y noche**, con un sol o una luna en el centro desde que hace falta.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
-- **Moneda, dados y rival al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
+- **Moneda, dados y rival al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados de la mesa. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, o tocándolo entre los jugados hace poco, y se puede quitar. Sin conexión, el contador funciona igual.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.

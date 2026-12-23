@@ -120,9 +120,7 @@ fun Isla(
                 Ronda(partida, estado, ui.sinGuardar, Modifier.weight(1f))
                 BotonTrazo("Deshacer", DESHACER, 24, 20, alPulsar = vm::deshacer)
                 BotonTrazo("Historial", HISTORIAL, 24, 20) { vm.ir(Pantalla.HISTORIAL) }
-                if (disposicion != Disposicion.FILAS) {
-                    BotonTrazo("Girar la mesa", if (disposicion == Disposicion.VERTICAL) DE_LADO else DE_FRENTE, 30, 28, alPulsar = vm::girarMesa)
-                }
+                BotonTrazo("Girar la mesa", alGirar(disposicion), 30, 28, alPulsar = vm::girarMesa)
                 if (momento != null && !estado.terminada) SolOLuna(momento, vm::cambiarMomento)
             }
         }
@@ -175,11 +173,25 @@ private const val DESHACER = "M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7"
 private const val HISTORIAL = "M3 5h14M3 10h14M3 15h9"
 private const val MAS = "M4 10h.01M10 10h.01M16 10h.01"
 
-/** Los dos jugadores como quedarán al pulsar, y una flecha que gira. */
+/** Los dos jugadores, y una flecha que gira. */
 private const val DE_LADO =
     "M5 11H23a2 2 0 0 1 2 2V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2ZM14 11V25M7 7a9 9 0 0 1 14 0M21 2.5V7H16.5"
 private const val DE_FRENTE =
     "M5 3H15a2 2 0 0 1 2 2V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 14H17M21 7a9 9 0 0 1 0 14M25.5 21H21V16.5"
+
+/** Las dos filas, con una flecha hacia el lado desde el que se lee cada una. */
+private const val DOS_FILAS = "M6 2.5H22a2 2 0 0 1 2 2V23.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2ZM4 14H24M10 18l4 4 4-4"
+private const val HACIA_ABAJO = "${DOS_FILAS}M10 6.3l4 4 4-4"
+private const val ENFRENTADAS = "${DOS_FILAS}M10 10.2l4-4 4 4"
+
+/** Cómo quedará la mesa al pulsar «Girar la mesa». */
+private fun alGirar(disposicion: Disposicion) = when (disposicion) {
+    Disposicion.FILAS -> HACIA_ABAJO
+    Disposicion.ABAJO -> ENFRENTADAS
+    Disposicion.VERTICAL -> DE_LADO
+    Disposicion.LADO -> DE_FRENTE
+}
+
 private const val DADO =
     "M14 2.5L24 8.2V19.8L14 25.5L4 19.8V8.2ZM14 8L20 18H8ZM14 2.5V8M24 8.2L20 18L24 19.8M4 8.2L8 18L4 19.8"
 

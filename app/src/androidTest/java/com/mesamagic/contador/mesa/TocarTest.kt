@@ -97,7 +97,7 @@ class TocarTest {
         val vm = app.mesa(partida(4))
         app.waitForIdle()
         val antes = vm.ui.value.partida
-        for ((x, y) in listOf(345 to 390, 382 to 410, 483 to 380, 483 to 421, 600 to 400, 744 to 374, 893 to 426, 640 to 352)) app.toque(x, y)
+        for ((x, y) in listOf(345 to 390, 382 to 410, 483 to 380, 483 to 421, 535 to 400, 600 to 400, 744 to 374, 946 to 426, 640 to 352)) app.toque(x, y)
         app.waitForIdle()
         assertEquals(antes, vm.ui.value.partida)
     }

@@ -19,9 +19,12 @@ private const val VERSION = 1
 @Serializable
 private data class Sobre(val version: Int, val partida: Partida)
 
-/** Lo que se elige una vez y vale para todas las partidas. [vertical]: cómo se pone la mesa de dos jugadores. */
+/**
+ * Lo que se elige una vez y vale para todas las partidas. [vertical]: cómo se pone la mesa de dos jugadores.
+ * [haciaAbajo]: si en la de más miran todos hacia el mismo lado.
+ */
 @Serializable
-data class Ajustes(val ilustraciones: Boolean = true, val vertical: Boolean = true)
+data class Ajustes(val ilustraciones: Boolean = true, val vertical: Boolean = true, val haciaAbajo: Boolean = false)
 
 /** La partida en curso y la anterior, cada una en su archivo. Debe usarse desde un solo hilo. */
 class Almacen(private val carpeta: File) {

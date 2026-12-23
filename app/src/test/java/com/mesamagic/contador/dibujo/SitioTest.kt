@@ -1,9 +1,11 @@
 package com.mesamagic.contador.dibujo
 
+import com.mesamagic.contador.dibujo.Disposicion.ABAJO
 import com.mesamagic.contador.dibujo.Disposicion.FILAS
 import com.mesamagic.contador.dibujo.Disposicion.LADO
 import com.mesamagic.contador.dibujo.Disposicion.VERTICAL
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Los valores salen de ejecutar la maqueta aprobada. */
@@ -33,9 +35,53 @@ class SitioTest {
     @Test fun repartoDeFilas() =
         assertEquals(listOf(2, 2, 3, 3), (3..6).map { n -> sitios(n).count { it.abajo } })
 
-    @Test fun soloLaMesaDeDosCambiaDeDisposicion() {
-        assertEquals(List(4) { FILAS }, (3..6).map { disposicion(it, vertical = true) })
-        assertEquals(listOf(VERTICAL, LADO), listOf(true, false).map { disposicion(2, it) })
+    /** La de dos y la de más se eligen por separado. */
+    @Test fun cadaMesaTieneDosDisposiciones() {
+        for (vertical in listOf(true, false)) {
+            assertEquals(List(4) { FILAS }, (3..6).map { disposicion(it, vertical, haciaAbajo = false) })
+            assertEquals(List(4) { ABAJO }, (3..6).map { disposicion(it, vertical, haciaAbajo = true) })
+        }
+        for (haciaAbajo in listOf(true, false)) {
+            assertEquals(listOf(VERTICAL, LADO), listOf(true, false).map { disposicion(2, it, haciaAbajo) })
+        }
+    }
+
+    private val Sitio.centro get() = x + ancho / 2
+
+    /** Al cambiar de una a otra nadie se va a otro lado de la mesa. */
+    @Test fun todosHaciaAbajoSinCambiarDeSitio() {
+        for (n in 3..6) {
+            val abajo = sitios(n, ABAJO)
+            assertEquals("Nadie está girado, con $n", List(n) { true }, abajo.map { it.abajo })
+            fun orden(s: List<Sitio>) = s.sortedWith(compareBy({ it.y }, { it.centro })).map { it.jugador }
+            assertEquals("Con $n", orden(sitios(n)), orden(abajo))
+            assertEquals("Con $n", List(n) { n }, abajo.map { it.jugadores })
+        }
+    }
+
+    @Test fun todosHaciaAbajoLlenanLaMesaSinPisarse() {
+        for (n in 3..6) {
+            val filas = sitios(n, ABAJO).groupBy { it.y }.toSortedMap().values.toList()
+            assertEquals("Con $n", 2, filas.size)
+            for (fila in filas) {
+                val s = fila.sortedBy { it.x }
+                assertEquals(0f, s.first().x, 0.01f)
+                assertEquals(ANCHO_MESA, s.last().run { x + ancho }, 0.01f)
+                for ((a, b) in s.zipWithNext()) assertEquals("Entre dos, con $n", 6f, b.x - a.x - a.ancho, 0.01f)
+                assertEquals("Todos igual de anchos", s.first().ancho, s.last().ancho, 0.01f)
+            }
+            val (arriba, abajo) = filas.map { it.first() }
+            assertEquals(0f, arriba.y, 0f)
+            assertEquals(6f, abajo.y - arriba.medidas.alto, 0f)
+            assertEquals(ALTO_MESA, abajo.y + abajo.medidas.alto, 0f)
+            assertEquals("Las vidas, igual de grandes en las dos filas", arriba.medidas.cuerpo, abajo.medidas.cuerpo)
+        }
+    }
+
+    @Test fun haciaAbajoElMicrofonoSoloAsomaArriba() {
+        assertEquals(listOf(2), sitios(3, ABAJO).filter { it.centrado }.map { it.jugador })
+        assertEquals(listOf(4), sitios(6, ABAJO).filter { it.centrado }.map { it.jugador })
+        assertTrue(listOf(4, 5).all { n -> sitios(n, ABAJO).none { it.centrado } })
     }
 
     private fun caja(s: Sitio) = listOf(s.x, s.y, s.ancho, s.medidas.alto, s.medidas.zona).map { it.toInt() }
@@ -57,16 +103,18 @@ class SitioTest {
         fun derecha(s: List<Sitio>) = s.map { it.creditoALaDerecha }
         assertEquals(listOf(true, false, true, false), derecha(sitios(4)))
         assertEquals("Los de en medio, a su izquierda", listOf(true, false, false, true, false, false), derecha(sitios(6)))
+        assertEquals("Hacia abajo, los de la derecha", listOf(true, false, false, false, false, true), derecha(sitios(6, ABAJO)))
         assertEquals(listOf(false, true), derecha(sitios(2, LADO)))
         assertEquals(listOf(false, false), derecha(sitios(2, VERTICAL)))
     }
 
     @Test fun laIslaVaEnElCentroDeLaMesa() {
-        assertEquals(Caja(330f, 370f, 620f, 60f), isla(FILAS, dados = false))
-        // Con dos jugadores cabe además el botón que gira la mesa.
+        assertEquals(Caja(277f, 370f, 726f, 60f), isla(FILAS, dados = false))
         assertEquals(Caja(37f, 610f, 726f, 60f), isla(VERTICAL, dados = false))
         assertEquals(Caja(277f, 12f, 726f, 60f), isla(LADO, dados = false))
         assertEquals(Caja(120f, 12f, 1040f, 60f), isla(LADO, dados = true))
+        for (dados in listOf(true, false)) assertEquals("Si todos miran al mismo lado, arriba", isla(LADO, dados), isla(ABAJO, dados))
+        assertEquals(microfono(LADO), microfono(ABAJO))
         assertEquals(Caja(10f, 586f, 780f, 108f), isla(VERTICAL, dados = true))
         assertEquals(Caja(348f, 588f, 104f, 104f), microfono(VERTICAL))
     }

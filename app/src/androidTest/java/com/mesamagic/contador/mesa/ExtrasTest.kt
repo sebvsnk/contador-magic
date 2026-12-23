@@ -128,8 +128,10 @@ class ExtrasTest {
         it.startsWith("Nombre de Jugador $jugador") || it.startsWith("Jugador $jugador tiene") || it.startsWith("Pasar a Jugador $jugador:")
     }
 
-    private fun comprobar(p: Partida, visibles: Int) {
+    private fun comprobar(p: Partida, visibles: Int, girada: Boolean = false) {
         app.mesa(p.conTodos())
+        if (girada) app.girarLaMesa()
+        app.waitForIdle()
         val n = p.config.jugadores.size
         for (i in 1..n) {
             val panel = app.onNodeWithContentDescription("Jugador $i").fetchSemanticsNode().boundsInRoot
@@ -156,10 +158,15 @@ class ExtrasTest {
     @Test fun todosElegidosYLasDosMarcasConCinco() = comprobar(partida(5).conMarcas(), visibles = 4 + 1 + 9 + 1)
     @Test fun todosElegidosConCuatro() = comprobar(partida(4).conMarcas(), visibles = 3 + 1 + 9 + 1)
     @Test fun todosElegidosConDos() = comprobar(partida(2), visibles = 1 + 1 + 9 + 1)
+    @Test fun todosElegidosYLasDosMarcasConSeisHaciaAbajo() = comprobar(partida(6).conMarcas(), visibles = 5 + 1 + 9 + 1, girada = true)
+    @Test fun todosElegidosYLasDosMarcasConTresHaciaAbajo() = comprobar(partida(3).conMarcas(), visibles = 2 + 1 + 9 + 1, girada = true)
     @Test fun todosElegidosEnPauperConSeis() = comprobar(partida(6, PAUPER), visibles = 7 + 1)
 
     @Test fun losNombresDelMenuCabenConSeis() {
         app.mesa(partida(6))
+        nombresEnteros()
+        app.tocarEn(app.onNodeWithText("Cerrar"))
+        app.girarLaMesa()
         nombresEnteros()
     }
 

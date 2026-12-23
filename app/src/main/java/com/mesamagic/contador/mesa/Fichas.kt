@@ -141,6 +141,7 @@ fun Fichas(
     estado: Estado,
     abierto: Abierto?,
     tapa: Caja?,
+    tirando: Boolean,
     abrir: (Abierto?) -> Unit,
     vm: MesaViewModel,
 ) {
@@ -156,6 +157,7 @@ fun Fichas(
         val sobran = jugador.elegidos.drop(reparto.enMuelle)
         for ((k, contador) in sobran.withIndex()) {
             val enCinta = k - reparto.enNombre
+            if (enCinta >= 0 && !reparto.cintaALaVista(tirando)) break
             Burbuja(
                 cristal, if (enCinta < 0) reparto.burbuja(k) else reparto.cinta(enCinta), contador, jugador, nombre, muele,
                 sitio.medidas.grande,

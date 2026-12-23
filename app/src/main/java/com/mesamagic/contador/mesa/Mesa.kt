@@ -53,7 +53,7 @@ private const val VELO_SORTEO = 0.7f
 @Composable
 fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende: Boolean, uiArbitro: UiArbitro, arbitro: ArbitroViewModel) {
     val estado = remember(partida) { partida.estado() }
-    val disposicion = disposicion(estado.jugadores.size, ui.vertical)
+    val disposicion = disposicion(estado.jugadores.size, ui.vertical, ui.haciaAbajo)
     val sitios = remember(estado.jugadores.size, disposicion) { sitios(estado.jugadores.size, disposicion) }
     val avisos = avisos(partida, vm)
     // Cada jugador tiene lo suyo abierto. Nadie más se lo cierra: los toques que siguieran caerían en otro contador.
@@ -96,7 +96,7 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
             estampa, jugador, reparto, reparto.numero(signo(jugador.vida), tapa, tirando), reparto.zona(tapa),
             signos = tapa == null, activo = estado.turno == i && !estado.terminada,
             partida.config.nombre(i), avisos[i], { vm.tocar(i, Contador.VIDA, it) },
-        ) { Fichas(estampa.cristal, reparto, partida, estado, abierto, tapa, abrir, vm) }
+        ) { Fichas(estampa.cristal, reparto, partida, estado, abierto, tapa, tirando, abrir, vm) }
     }
     val zona = remember(disposicion) { alrededor(isla(disposicion, dados = true), microfono(disposicion)) }
     val fondo = remember(zona, estampas, velos) { copiarCentro(zona, estampas, velos) }

@@ -180,9 +180,13 @@ class TitulosTest {
     }
 
     /** El nombre más largo, las dos marcas y la etiqueta más ancha, en el panel más estrecho. */
-    @Test fun marcasNombreYEtiquetaCabenConSeis() {
+    @Test fun marcasNombreYEtiquetaCabenConSeis() = marcasNombreYEtiqueta(girada = false)
+    @Test fun marcasNombreYEtiquetaCabenConSeisHaciaAbajo() = marcasNombreYEtiqueta(girada = true)
+
+    private fun marcasNombreYEtiqueta(girada: Boolean) {
         val nombres = List(6) { "Maximiliano Jos$it" }
         app.mesa(partida(6, nombres = nombres).tomar(0, Titulo.MONARCA, 0).tomar(1, Titulo.INICIATIVA, 1).marcar(1, Marca.SIGUE, 2))
+        if (girada) app.girarLaMesa()
         app.waitForIdle()
         for (i in 1..6) {
             val nombre = nombres[i - 1]
@@ -199,7 +203,7 @@ class TitulosTest {
         }
     }
 
-    @Test fun aCadaRivalCabeEnLasTresMesas() {
+    @Test fun aCadaRivalCabeEnTodasLasMesas() {
         fun comprobar(quien: String) {
             app.elegir("A cada rival", quien)
             app.waitForIdle()
@@ -220,6 +224,8 @@ class TitulosTest {
         app.tocarEn("6 jugadores")
         tocarTexto("Empezar con 6 jugadores")
         for (i in 1..6) comprobar("Jugador $i")
+        app.girarLaMesa()
+        for (i in listOf(1, 2, 4, 5)) comprobar("Jugador $i")
     }
 
     private fun barra(textos: List<String>, dibujos: List<String>) {

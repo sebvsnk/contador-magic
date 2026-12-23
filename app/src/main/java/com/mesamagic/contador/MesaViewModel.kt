@@ -85,6 +85,7 @@ data class Ui(
     val sinGuardar: Boolean = false,
     val ilustraciones: Boolean = true,
     val vertical: Boolean = true,
+    val haciaAbajo: Boolean = false,
     val busqueda: Busqueda? = null,
     val recientes: List<Reciente> = emptyList(),
 )
@@ -120,6 +121,7 @@ class MesaViewModel(
                 hayAnterior = almacen.hayAnterior(),
                 ilustraciones = ajustes.ilustraciones,
                 vertical = ajustes.vertical,
+                haciaAbajo = ajustes.haciaAbajo,
                 recientes = almacen.leerRecientes(),
             ),
         )
@@ -226,14 +228,17 @@ class MesaViewModel(
         guardarAjustes()
     }
 
-    /** La mesa de dos pasa de vertical a tener a los dos de lado a lado, o al revés. */
+    /**
+     * La mesa de dos pasa de vertical a tener a los dos de lado a lado; la de más, de dos filas enfrentadas a mirar todos
+     * hacia abajo. O al revés.
+     */
     fun girarMesa() {
-        _ui.update { it.copy(vertical = !it.vertical) }
+        _ui.update { if (it.partida?.config?.jugadores?.size == 2) it.copy(vertical = !it.vertical) else it.copy(haciaAbajo = !it.haciaAbajo) }
         guardarAjustes()
     }
 
     private fun guardarAjustes() {
-        val ajustes = _ui.value.run { Ajustes(ilustraciones, vertical) }
+        val ajustes = _ui.value.run { Ajustes(ilustraciones, vertical, haciaAbajo) }
         enDisco { almacen.guardarAjustes(ajustes) }
     }
 

@@ -14,13 +14,19 @@ private const val RENDIJA = 6f
 const val RADIO_PANEL = 26f
 
 /**
- * Cómo se reparte la mesa: en dos filas enfrentadas o, con dos jugadores, cada uno en un extremo corto de la
- * tablet o los dos del mismo lado, de izquierda a derecha.
+ * Cómo se reparte la mesa: en dos filas enfrentadas o que miran las dos hacia abajo. Con dos jugadores, cada uno en un
+ * extremo corto de la tablet o los dos del mismo lado, de izquierda a derecha.
  */
-enum class Disposicion { FILAS, VERTICAL, LADO }
+enum class Disposicion {
+    FILAS, ABAJO, VERTICAL, LADO;
 
-fun disposicion(jugadores: Int, vertical: Boolean) = when {
-    jugadores != 2 -> Disposicion.FILAS
+    /** Todos leen la mesa desde el mismo lado: la isla va arriba y nada se escribe del revés. */
+    val unSentido get() = this == ABAJO || this == LADO
+}
+
+/** [vertical] es la elegida para dos jugadores, y [haciaAbajo], para más. */
+fun disposicion(jugadores: Int, vertical: Boolean, haciaAbajo: Boolean) = when {
+    jugadores != 2 -> if (haciaAbajo) Disposicion.ABAJO else Disposicion.FILAS
     vertical -> Disposicion.VERTICAL
     else -> Disposicion.LADO
 }
@@ -42,7 +48,7 @@ class Medidas(
     val altoMuelle: Float,
     val altoNombre: Float,
     hueco: Float,
-    /** Hasta dónde llega lo que asoma por el borde de dentro: la isla o el micrófono. */
+    /** Hasta dónde llega lo que asoma por el borde de dentro, la isla o el micrófono. Con 0 no asoma nada. */
     val tope: Float,
     /** Letra de las vidas con dos cifras, y como mucho con más. */
     val cuerpo: Int,
@@ -53,6 +59,10 @@ class Medidas(
     val cara: Float,
     /** Las mesas de dos: hay sitio de sobra, y los signos van a la altura de las vidas. */
     val grande: Boolean = true,
+    /** Altura del centro de las vidas. Sin ella, a mitad de camino entre [tope] y el nombre. */
+    centroVidas: Float? = null,
+    /** El alto está tan justo que las vidas se ajustan al hueco que les dejan los contadores, las hojas y los dados. */
+    val justo: Boolean = false,
 ) {
     val yMuelle = alto - margen - altoMuelle
     val yNombre = yMuelle - hueco - altoNombre
@@ -60,7 +70,7 @@ class Medidas(
     /** Alto de la zona que suma y resta. */
     val zona = yNombre - 4
 
-    val yVidas = if (grande) (tope + zona) / 2 else 131f
+    val yVidas = centroVidas ?: ((tope + zona) / 2)
     val ladoSigno = if (grande) 84f else 50f
     val ySigno = if (grande) yVidas - ladoSigno / 2 else zona - ladoSigno - 1
 
@@ -69,7 +79,14 @@ class Medidas(
     val anchoMaximo = if (grande) 772f else 616f
 }
 
-private val EN_FILAS = Medidas(397f, 9f, 72f, 46f, 6f, 34f, 262, 196, 12f, 397f, 40f, grande = false)
+private val EN_FILAS = Medidas(397f, 9f, 72f, 46f, 6f, 34f, 262, 196, 12f, 397f, 40f, grande = false, centroVidas = 131f)
+
+/**
+ * Las dos filas que miran hacia abajo. La isla va arriba del todo, porque en el centro taparía los contadores de la
+ * fila de arriba. Esa es más alta en lo que ocupa la isla, y así las vidas se ven igual de grandes en las dos.
+ */
+private val BAJO_LA_ISLA = Medidas(444f, 9f, 72f, 46f, 6f, 78f, 216, 190, 12f, 444f, 100f, grande = false, centroVidas = 195f, justo = true)
+private val SIN_ISLA = Medidas(350f, 9f, 72f, 46f, 6f, 0f, 216, 190, 12f, 350f, 70f, grande = false, centroVidas = 101f, justo = true)
 private val EN_VERTICAL = Medidas(637f, 14f, 92f, 56f, 9f, 44f, 490, 410, 26f, 637f, 110f)
 private val DE_LADO = Medidas(ALTO_MESA, 14f, 92f, 56f, 9f, 78f, 430, 330, 16f, 640f, 130f)
 
@@ -109,7 +126,7 @@ data class Sitio(
     val creditoALaDerecha = ancho < ANCHO_MESA / 2 && (x + ancho / 2 - ANCHO_MESA / 2).let { if (abajo) it > 1 else it < -1 }
 
     /** El que tiene el micrófono encima. */
-    val centrado = !medidas.grande && abs(x + ancho / 2 - ANCHO_MESA / 2) < 1
+    val centrado = !medidas.grande && medidas.tope > 0 && abs(x + ancho / 2 - ANCHO_MESA / 2) < 1
 
     /**
      * Lo más ancho que cabe a esa altura con su margen, centrado. Las esquinas del vidrio son redondas: los bordes se
@@ -129,12 +146,26 @@ data class Sitio(
  */
 fun sitios(n: Int, disposicion: Disposicion = Disposicion.FILAS): List<Sitio> = when (disposicion) {
     Disposicion.FILAS -> enFilas(n)
-    Disposicion.VERTICAL -> List(n) { recto(it, 0f, if (it == 0) 643f else 0f, 800f, abajo = it == 0, EN_VERTICAL) }
-    Disposicion.LADO -> List(n) { recto(it, 643f * it, 0f, 637f, abajo = true, DE_LADO) }
+    Disposicion.ABAJO -> haciaAbajo(n)
+    Disposicion.VERTICAL -> List(n) { recto(it, n, 0f, if (it == 0) 643f else 0f, 800f, abajo = it == 0, EN_VERTICAL) }
+    Disposicion.LADO -> List(n) { recto(it, n, 643f * it, 0f, 637f, abajo = true, DE_LADO) }
 }
 
-private fun recto(jugador: Int, x: Float, y: Float, ancho: Float, abajo: Boolean, medidas: Medidas) =
-    Sitio(jugador, x, y, ancho, abajo, 0f, ancho, ancho, 0f, jugadores = 2, medidas)
+private fun recto(jugador: Int, jugadores: Int, x: Float, y: Float, ancho: Float, abajo: Boolean, medidas: Medidas) =
+    Sitio(jugador, x, y, ancho, abajo, 0f, ancho, ancho, 0f, jugadores, medidas)
+
+/** Cada uno en el mismo lugar que [enFilas]: al cambiar de una a otra, nadie busca su panel. */
+private fun haciaAbajo(n: Int): List<Sitio> {
+    val filaAbajo = (n + 1) / 2
+    return List(n) { i ->
+        val abajo = i < filaAbajo
+        val m = if (abajo) filaAbajo else n - filaAbajo
+        val j = if (abajo) filaAbajo - 1 - i else i - filaAbajo
+        val ancho = (ANCHO_MESA - RENDIJA * (m - 1)) / m
+        val medidas = if (abajo) SIN_ISLA else BAJO_LA_ISLA
+        recto(i, n, j * (ancho + RENDIJA), if (abajo) ALTO_MESA - medidas.alto else 0f, ancho, abajo = true, medidas)
+    }
+}
 
 private fun enFilas(n: Int): List<Sitio> {
     val filaAbajo = (n + 1) / 2
@@ -165,14 +196,11 @@ private fun enFilas(n: Int): List<Sitio> {
     }
 }
 
-/**
- * El hueco de la isla en la mesa, sin girar. Con dos jugadores lleva un botón más, y con [dados] es aún más larga:
- * lleva todo lo que se puede lanzar.
- */
+/** El hueco de la isla en la mesa, sin girar. Con [dados] es más larga: lleva todo lo que se puede lanzar. */
 fun isla(disposicion: Disposicion, dados: Boolean): Caja {
     val vertical = disposicion == Disposicion.VERTICAL
     val ancho = when {
-        !dados -> if (disposicion == Disposicion.FILAS) 620f else 726f
+        !dados -> 726f
         vertical -> 780f
         else -> 1040f
     }
@@ -185,12 +213,12 @@ const val LADO_MICROFONO = 104f
 
 fun microfono(disposicion: Disposicion): Caja {
     val (x, y) = centro(disposicion)
-    val arriba = if (disposicion == Disposicion.LADO) 6f else y - LADO_MICROFONO / 2
+    val arriba = if (disposicion.unSentido) 6f else y - LADO_MICROFONO / 2
     return Caja(x - LADO_MICROFONO / 2, arriba, LADO_MICROFONO, LADO_MICROFONO)
 }
 
 private fun centro(disposicion: Disposicion) = when (disposicion) {
     Disposicion.FILAS -> ANCHO_MESA / 2 to ALTO_MESA / 2
     Disposicion.VERTICAL -> ALTO_MESA / 2 to ANCHO_MESA / 2
-    Disposicion.LADO -> ANCHO_MESA / 2 to 42f
+    Disposicion.LADO, Disposicion.ABAJO -> ANCHO_MESA / 2 to 42f
 }

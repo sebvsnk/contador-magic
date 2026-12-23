@@ -156,16 +156,15 @@ fun Tirar(
     val (x, y) = when (disposicion) {
         Disposicion.FILAS -> 530 to 290
         Disposicion.VERTICAL -> 290 to 530
-        Disposicion.LADO -> 530 to 0
+        Disposicion.LADO, Disposicion.ABAJO -> 530 to 0
     }
-    val unSentido = disposicion == Disposicion.LADO
-    Resultado(config, estado, salida, Modifier.offset(x.dp, y.dp), unSentido) { if (salida != null) tirar(salida.que) }
+    Resultado(config, estado, salida, Modifier.offset(x.dp, y.dp), disposicion) { if (salida != null) tirar(salida.que) }
     if (salida == null || salida.que == Azar.RIVAL) return
     val centro = x + LADO_RESULTADO / 2f to y + LADO_RESULTADO / 2f
     Rodando(salida, sitios, estado.turno, todaLaMesa(disposicion), centro)
     if (salida.girando) return
     Letrero(texto(config, salida), salida, centro.first, centro.second + LEJOS_PLACA)
-    if (!unSentido) Letrero(texto(config, salida), salida, centro.first, centro.second - LEJOS_PLACA, Modifier.rotate(180f))
+    if (!disposicion.unSentido) Letrero(texto(config, salida), salida, centro.first, centro.second - LEJOS_PLACA, Modifier.rotate(180f))
 }
 
 private const val LADO_RESULTADO = 220
@@ -230,7 +229,7 @@ private fun Resultado(
     estado: Estado,
     salida: Salida?,
     modifier: Modifier,
-    unSentido: Boolean,
+    disposicion: Disposicion,
     alPulsar: () -> Unit,
 ) {
     val rival = salida?.rival
@@ -255,7 +254,7 @@ private fun Resultado(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             scale(size.width / 160f, Offset.Zero) {
-                rotate(if (unSentido) 90f else 0f, Offset(80f, 80f)) {
+                rotate(if (disposicion == Disposicion.LADO) 90f else 0f, Offset(80f, 80f)) {
                     for (p in petalos) {
                         drawPath(p.camino, Color(p.color))
                         drawPath(p.camino, Color(PLOMO), style = Stroke(4f, join = StrokeJoin.Miter))
@@ -269,6 +268,7 @@ private fun Resultado(
             Alignment.CenterHorizontally,
         ) {
             if (salida == null) Icono(Dibujo.D20, 96.dp)
+            else if (rival != null && disposicion.unSentido) Rival(config.nombre(rival), tinta)
             else if (rival != null) {
                 Media(config.nombre(rival), tinta, Modifier.rotate(180f))
                 Box(Modifier.size(176.dp, 4.dp).background(Color(PLOMO)))
@@ -284,14 +284,15 @@ private fun Media(nombre: String, tinta: Long, modifier: Modifier = Modifier) = 
     // Hacia el centro, donde el círculo es más ancho.
     modifier.size(176.dp, 86.dp).padding(bottom = 18.dp),
     Alignment.Center,
-) {
-    BasicText(
-        nombre,
-        Modifier.widthIn(max = 134.dp),
-        style = cifra(34, 40, tinta),
-        overflow = TextOverflow.Ellipsis,
-        softWrap = false,
-        maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 34.sp, stepSize = 1.sp),
-    )
-}
+) { Rival(nombre, tinta) }
+
+@Composable
+private fun Rival(nombre: String, tinta: Long) = BasicText(
+    nombre,
+    Modifier.widthIn(max = 134.dp),
+    style = cifra(34, 40, tinta),
+    overflow = TextOverflow.Ellipsis,
+    softWrap = false,
+    maxLines = 1,
+    autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 34.sp, stepSize = 1.sp),
+)

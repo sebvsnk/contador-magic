@@ -102,12 +102,16 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 
 ### Sitios y turnos
 
-- Con tres jugadores o más, los paneles se reparten en dos filas. Los de arriba están girados 180°, y el jugador 1 está abajo a la derecha.
+- **Con tres jugadores o más**, los paneles se reparten en dos filas, con el jugador 1 abajo a la derecha. También hay dos mesas:
+  - **Enfrentados**, la de siempre: los de arriba están girados 180°.
+  - **Todos hacia abajo:** nadie está girado y cada uno sigue en su mismo lugar. La isla va arriba del todo, porque en el centro taparía los contadores de la fila de arriba. Esa fila es más alta en lo que ocupa la isla, y las vidas se ven igual de grandes en las dos, algo más pequeñas que con los paneles enfrentados.
+  - Con tres o seis jugadores, el dado se para encima del panel de arriba en el centro. Mientras los dados están abiertos, sus vidas bajan y se hacen más pequeñas, y si tiene contadores entre − y +, esperan a que se cierren.
 - **Con dos jugadores hay dos mesas**, y las vidas van en el centro de la ilustración:
   - **Vertical**, la de siempre: cada uno ocupa un extremo corto de la tablet, frente a frente, y ve su ilustración casi entera.
   - **De izquierda a derecha**, con la tablet en horizontal: los dos del mismo lado, el jugador 1 a la izquierda y la isla arriba.
-  - Un botón de la isla, junto al micrófono, pasa de una a otra, y la app recuerda la última. Dibuja cómo quedará la mesa. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde. En las dos, el jugador 1 está a la izquierda de la tablet.
+  - En las dos, el jugador 1 está a la izquierda de la tablet.
   - «Nueva partida» y el historial siguen siempre en horizontal.
+- **«Girar la mesa»**, un botón de la isla junto al micrófono, pasa de una mesa a la otra. Dibuja cómo quedará. La app recuerda la última de dos jugadores y, aparte, la última de tres o más. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde.
 - El orden de los turnos sigue el sentido del reloj.
 - Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**.
 - La ronda sube cuando el turno vuelve a pasar por el sitio de quien empezó, aunque ese jugador ya esté eliminado.
@@ -115,9 +119,9 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 
 ### La isla
 
-En lugar de una barra de lado a lado, los botones de la mesa van en una placa de vidrio en el centro, alrededor del micrófono, y los paneles llegan hasta los bordes.
+En lugar de una barra de lado a lado, los botones de la mesa van en una placa de vidrio en el centro, alrededor del micrófono, y los paneles llegan hasta los bordes. Cuando todos miran hacia el mismo lado, va arriba.
 
-- A la izquierda, la ronda, «Deshacer», «Historial», con dos jugadores «Girar la mesa» y, si hace falta, el sol o la luna. A la derecha, los dados, «Pasar turno» y tres puntos con «Nueva partida».
+- A la izquierda, la ronda, «Deshacer», «Historial», «Girar la mesa» y, si hace falta, el sol o la luna. A la derecha, los dados, «Pasar turno» y tres puntos con «Nueva partida».
 - El turno no se escribe ahí: lo dicen el borde ancho y el nombre en crema de quien lo tiene, con «Su turno» debajo.
 - Los avisos de que alguien gana, de que nadie queda en pie y de que no se puede guardar salen en el sitio de la ronda.
 - Los toques que caen entre sus botones no llegan a los paneles.
@@ -165,7 +169,7 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 - Un botón con un dado, a la izquierda de «Pasar turno», cambia la isla por: «Cerrar», «Moneda», «Rival al azar» y los dados de 4, 6, 8, 10, 12 y 20 caras. Ningún panel se tapa.
 - **Los dados son cuerpos de vidrio en 3D**, del color de quien tiene el turno. Entran por su borde de la mesa, ruedan por encima de los paneles botando y se paran donde está el micrófono, con el número hacia esa persona. La moneda salta en el centro y da vueltas en el aire. Los dibuja la app, sin vídeos ni descargas.
 - El número se sortea y se apunta al tocar; el dado solo acaba en él. Las caras opuestas suman siempre lo mismo, como en un dado de verdad. El de 4 se lee en la punta de arriba, y el 6 y el 9 llevan una raya debajo.
-- Al pararse, el resultado sale además en una placa. Con la mesa frente a frente son dos, una hacia cada lado, y ninguna tapa las vidas.
+- Al pararse, el resultado sale además en una placa. Con la mesa frente a frente son dos, una hacia cada lado, y ninguna tapa las vidas. Si todos miran hacia el mismo lado, el resultado y el rival se escriben una sola vez.
 - Rueda algo más de un segundo, y la moneda, uno. Mientras tanto se puede seguir contando, pero no volver a tirar, para que un doble toque no cuente dos veces. Con las animaciones quitadas sale directamente.
 - Tocar el resultado repite la misma tirada. «Cerrar» devuelve la isla y el micrófono.
 - **Rival al azar** elige entre quienes siguen en juego sin contar a quien tiene el turno. Se ilumina su panel y los demás se oscurecen. El sorteo dura algo más de medio segundo. Solo sale si hay dos rivales o más.

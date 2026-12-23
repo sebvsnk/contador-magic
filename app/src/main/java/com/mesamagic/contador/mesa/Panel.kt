@@ -71,6 +71,7 @@ import com.mesamagic.contador.dibujo.Numero
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.RADIO_PANEL
 import com.mesamagic.contador.dibujo.Reparto
+import com.mesamagic.contador.dibujo.SUBE
 import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.Vidrio
 import com.mesamagic.contador.dibujo.camino
@@ -212,7 +213,11 @@ fun Panel(
         if (aviso != null && !caido) {
             val texto = if (aviso > 0) "+$aviso" else signo(aviso)
             val alto = if (medidas.grande) 34 else 26
-            val y = if (medidas.grande) numero.y - numero.cuerpo * 0.3f - 40 else if (sitio.centrado) 38f else 22f
+            val y = when {
+                medidas.grande -> numero.y - numero.cuerpo * 0.3f - 40
+                medidas.justo -> numero.y - numero.cuerpo * SUBE - alto - 2
+                else -> if (sitio.centrado) 38f else 22f
+            }
             val estilo = letra(alto, FontWeight.ExtraBold, CREMA, alto, alinear = TextAlign.Center)
             Box(Modifier.offset((centro - 130).dp, y.dp).size(260.dp, alto.dp), Alignment.Center) {
                 Borde(texto, estilo, BORDE_AVISO)
@@ -267,7 +272,7 @@ private val PINCEL = camino("M15 1L7 8.5L9 10.5ZM6 9.5C3.5 9.5 4 13 1 14.5C5 15.
 private fun Credito(sitio: Sitio, artista: String) {
     val grande = sitio.medidas.grande
     val alto = if (sitio.centrado) 30f else 16f
-    val y = sitio.medidas.tope + if (grande) 10 else -4
+    val y = if (grande) sitio.medidas.tope + 10 else maxOf(sitio.medidas.tope - 4, 14f)
     val margen = if (grande) 20 else 13
     val desde = sitio.izquierda(y, y + alto) + margen
     val hasta = sitio.derecha(y, y + alto) - margen
@@ -437,7 +442,7 @@ private fun DrawScope.esquirlas(v: Vidrio, ms: Float) = v.esquirlas.forEachIndex
 private fun DrawScope.enVidrio(sitio: Sitio, que: DrawScope.() -> Unit) {
     val m = sitio.medidas
     val escala = if (m.grande) 1.9f else 1.16f
-    translate(sitio.medio, if (m.grande) m.yVidas - 150 * escala else -14f) { scale(escala, Offset.Zero, que) }
+    translate(sitio.medio, m.yVidas - if (m.grande) 150 * escala else 145f) { scale(escala, Offset.Zero, que) }
 }
 
 private val BRILLO = Color.White.copy(alpha = 0.28f)

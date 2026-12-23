@@ -2,6 +2,7 @@ package com.mesamagic.contador.dibujo
 
 import kotlin.math.floor
 import kotlin.math.round
+import kotlin.math.roundToInt
 
 /** Lo que se abre encima del muelle. Todas menos el [EDITOR] tapan también la fila del nombre y los signos. */
 enum class Hoja { EDITOR, MENU, MANA, CADA_RIVAL }
@@ -12,6 +13,13 @@ data class Numero(val y: Float, val cuerpo: Int)
 /** Entre las burbujas de la fila del nombre. */
 private const val HUECO_NOMBRE = 6f
 private const val HUECO_CINTA = 4f
+
+/** Lo que suben y bajan las cifras de Grenze desde el centro de su línea, en proporción a su tamaño. */
+const val SUBE = 0.265f
+private const val BAJA = 0.395f
+
+/** Hasta dónde llega el resultado de un dado cuando la isla está arriba. */
+private const val BAJO_EL_DADO = 228f
 
 /** Lo que mide de ancho cada carácter de Grenze, en proporción a su tamaño. */
 private fun ancho(vida: String) = vida.sumOf { if (it.isDigit()) 0.504 else 0.606 }
@@ -94,6 +102,9 @@ class Reparto(
         return Caja(x + k * (anchoCinta + HUECO_CINTA), m.ySigno, anchoCinta, 46f)
     }
 
+    /** Con todos hacia abajo, al del centro el dado le deja tan poco alto que las vidas ocupan también el de la cinta. */
+    fun cintaALaVista(dados: Boolean) = !(m.justo && sitio.centrado && dados)
+
     /** Columnas del menú de los tres puntos. */
     val columnas = if (estrecho) 5 else 7
     private fun filas(opciones: Int) = opciones / columnas + 1
@@ -119,6 +130,7 @@ class Reparto(
 
     /** [tapa] es la hoja que cubre el nombre, y [dados], si el resultado de una tirada asoma en el centro de la mesa. */
     fun numero(vida: String, tapa: Caja?, dados: Boolean): Numero {
+        if (m.justo) return ajustado(vida, tapa, dados)
         val largo = vida.length > 2
         val dos = { corto: Int, mucho: Int -> if (largo) mucho else corto }
         val base = when {
@@ -135,6 +147,22 @@ class Reparto(
         // En las mesas de dos los signos están a los lados del número; en las demás, por debajo.
         val cabe = if (m.grande) mas.x - menos.derecha - 4 else sitio.derecha(base.y) - sitio.izquierda(base.y) - 20
         return base.copy(cuerpo = minOf(base.cuerpo, (cabe / ancho(vida)).toInt()))
+    }
+
+    /** Las cifras más grandes que caben entre lo que hay encima y lo que hay debajo, y entre los dos signos. */
+    private fun ajustado(vida: String, tapa: Caja?, dados: Boolean): Numero {
+        val bajoElDado = dados && sitio.centrado && (tapa == null || tapa.y > BAJO_EL_DADO + 50)
+        val techo = if (bajoElDado) BAJO_EL_DADO else m.yVidas - SUBE * m.cuerpo
+        val suelo = when {
+            tapa != null -> tapa.y - 8
+            bajoElDado -> m.zona - 2
+            enCinta > 0 -> m.ySigno - 2
+            else -> m.yVidas + BAJA * m.cuerpo
+        }
+        val maximo = if (vida.length > 2) m.cuerpoLargo else m.cuerpo
+        val cabe = (mas.x - menos.derecha - 4) / ancho(vida)
+        val cuerpo = minOf(maximo, ((suelo - techo) / (SUBE + BAJA)).roundToInt(), cabe.toInt())
+        return Numero((techo + suelo + (SUBE - BAJA) * cuerpo) / 2, cuerpo)
     }
 
     companion object {

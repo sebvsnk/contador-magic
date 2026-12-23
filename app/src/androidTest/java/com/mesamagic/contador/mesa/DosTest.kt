@@ -89,9 +89,8 @@ class DosTest {
         assertTrue("$claros puntos claros", claros > 5)
     }
 
-    @Test fun soloSeGiraConDos() {
+    @Test fun lasOpcionesDeLaMesaSeAbrenYSeCierran() {
         app.mesa(partida(3))
-        app.onNodeWithContentDescription("Girar la mesa").assertDoesNotExist()
         app.tocarEn("Más opciones de la mesa")
         app.onNodeWithText("Nueva partida").assertIsDisplayed()
         app.tocarEn(app.onNodeWithText("Cerrar"))

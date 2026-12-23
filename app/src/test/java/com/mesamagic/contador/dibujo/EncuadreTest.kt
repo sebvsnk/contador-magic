@@ -1,5 +1,6 @@
 package com.mesamagic.contador.dibujo
 
+import com.mesamagic.contador.dibujo.Disposicion.ABAJO
 import com.mesamagic.contador.dibujo.Disposicion.LADO
 import com.mesamagic.contador.dibujo.Disposicion.VERTICAL
 import org.junit.Assert.assertEquals
@@ -23,7 +24,7 @@ class EncuadreTest {
 
     @Test fun cubreSuSitioSinDeformar() {
         val formas = listOf(626 to 457, 457 to 626, 1000 to 200, 300 to 300)
-        val todos = (3..6).flatMap { sitios(it) } + sitios(2, VERTICAL) + sitios(2, LADO)
+        val todos = (3..6).flatMap { sitios(it) + sitios(it, ABAJO) } + sitios(2, VERTICAL) + sitios(2, LADO)
         for (s in todos) for ((ancho, alto) in formas) encuadre(s, ancho, alto).run {
             val caso = "Jugador ${s.jugador + 1} de ${s.jugadores}, $ancho × $alto"
             assertEquals(caso, ancho.toDouble() / alto, (this.ancho / this.alto).toDouble(), 0.001)
