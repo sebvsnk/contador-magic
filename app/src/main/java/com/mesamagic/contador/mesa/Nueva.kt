@@ -144,7 +144,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
             Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(20.dp)) {
                 Cuantos(b.n) { vm.editar(b.copy(n = it)) }
                 BasicText(
-                    "Cada uno escribe su nombre en su sitio. Los turnos van en el sentido del reloj.\n" +
+                    "Cada uno escribe su nombre en su sitio.\n" +
                         "Toca un panel para marcar quién empieza. Si no, se sortea.",
                     style = letra(18, linea = 23),
                 )

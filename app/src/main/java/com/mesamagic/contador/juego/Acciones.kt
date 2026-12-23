@@ -31,20 +31,12 @@ fun Partida.ajustar(jugador: Int, contador: Contador, cantidad: Int, hora: Long,
 internal fun Partida.ajustesAbiertos(): List<Ajuste> =
     cambios.takeLastWhile { it is Ajuste || it is Tirada }.filterIsInstance<Ajuste>()
 
-fun Partida.pasarTurno(hora: Long): Partida {
-    val e = estado()
-    if (e.terminada) return this
-    val n = e.jugadores.size
-    val siguiente = (1..n).map { (e.turno + it) % n }.first { e.jugadores[it].causa == null }
-    return copy(cambios = cambios + Turno(siguienteId(), hora, siguiente))
-}
-
-/** Resuelve la radiación de quien tiene el turno. Con 0 cartas que no eran tierra, solo apaga el aviso. */
-fun Partida.moler(noTierras: Int, hora: Long): Partida {
-    val e = estado()
-    require(noTierras in 0..e.muele) { "Se muelen ${e.muele}, no pueden ser $noTierras" }
-    if (e.muele == 0) return this
-    return copy(cambios = cambios + Molida(siguienteId(), hora, e.turno, e.muele, noTierras))
+/** [jugador] muele tantas cartas como radiación tiene. Si todas eran tierras, no cambia nada. */
+fun Partida.moler(jugador: Int, noTierras: Int, hora: Long): Partida {
+    val radiacion = estado().jugadores[jugador].radiacion
+    require(noTierras in 0..radiacion) { "Se muelen $radiacion, no pueden ser $noTierras" }
+    if (noTierras == 0) return this
+    return copy(cambios = cambios + Molida(siguienteId(), hora, jugador, radiacion, noTierras))
 }
 
 fun Partida.marcar(jugador: Int, marca: Marca?, hora: Long): Partida =
@@ -105,8 +97,9 @@ fun Partida.tirar(que: Azar, azar: Random, hora: Long): Partida {
     return copy(cambios = cambios + Tirada(siguienteId(), hora, que, resultado))
 }
 
+/** Los turnos de las partidas de antes se saltan: como no se ven, parecería que no hace nada. */
 fun Partida.deshacer(hora: Long): Partida {
-    val ultimo = vigentes().lastOrNull() ?: return this
+    val ultimo = vigentes().lastOrNull { it !is Turno } ?: return this
     return copy(cambios = cambios + Deshacer(siguienteId(), hora, ultimo.id))
 }
 
@@ -117,3 +110,6 @@ internal fun Partida.vigentes(): List<Cambio> {
     val anulados = anulados()
     return cambios.filter { it !is Deshacer && it !is Tirada && it.id !in anulados }
 }
+
+/** Si ya ha pasado algo que cuente. */
+fun Partida.empezada(): Boolean = vigentes().isNotEmpty()

@@ -57,7 +57,7 @@ class NuevaTest {
         app.onNodeWithContentDescription("Nombre de Jugador 2").performTextInput("Ana")
         pulsarTexto("Empezar con 4 jugadores")
         app.onNodeWithContentDescription("Nombre de Ana").assertIsDisplayed()
-        app.tocarEn(app.onNodeWithText("Pasar turno")) // A quien tiene el turno se le lee eso, y no su comandante.
+        app.tocarEn("Sumar 1 vida a Ana") // Hasta el primer cambio, a quien empieza se le lee eso, y no su comandante.
         app.onNodeWithContentDescription("Nombre de Maximiliano Alej").assertIsDisplayed()
         texto("Atraxa").assertIsDisplayed()
     }
@@ -81,7 +81,7 @@ class NuevaTest {
         texto("Empieza").assertDoesNotExist()
         tocarSitio3()
         pulsarTexto("Empezar con 4 jugadores")
-        app.onNodeWithContentDescription("Ronda 1. Turno de Jugador 3").assertIsDisplayed()
+        app.onNodeWithContentDescription("Nombre de Jugador 3. Empieza").assertIsDisplayed()
     }
 
     @Test fun confirmarSiHayUnaEnCurso() {
@@ -107,7 +107,7 @@ class NuevaTest {
         app.vidas(3, "40")
         app.irANuevaPartida()
         pulsarTexto("Recuperar la anterior")
-        app.waitUntil(3000) { app.onAllNodesWithContentDescription("Ronda 1. Turno de Jugador 1").fetchSemanticsNodes().isNotEmpty() }
+        app.waitUntil(3000) { app.onAllNodesWithContentDescription("Moneda y dados").fetchSemanticsNodes().isNotEmpty() }
         app.vidas(1, "37")
         app.onNodeWithTag("vida3").assertDoesNotExist()
     }
@@ -118,6 +118,6 @@ class NuevaTest {
         pulsarTexto("Empezar con 4 jugadores")
         app.irANuevaPartida()
         pulsarTexto("Volver")
-        texto("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
     }
 }

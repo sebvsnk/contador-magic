@@ -23,10 +23,10 @@ import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.con
 import com.mesamagic.contador.juego.deshacer
 import com.mesamagic.contador.juego.elegir
+import com.mesamagic.contador.juego.empezada
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.moler
-import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.quitar
 import com.mesamagic.contador.juego.quitarACadaRival
 import com.mesamagic.contador.juego.tieneComandante
@@ -34,7 +34,6 @@ import com.mesamagic.contador.juego.tirar
 import com.mesamagic.contador.juego.tomar
 import com.mesamagic.contador.juego.vaciarMana
 import com.mesamagic.contador.juego.vidasIniciales
-import com.mesamagic.contador.juego.vigentes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -139,9 +138,8 @@ class MesaViewModel(
 
     fun vaciarMana(jugador: Int) = cambiar { it.vaciarMana(jugador, reloj()) }
 
-    fun pasarTurno() = cambiar { it.pasarTurno(reloj()) }
-
-    fun moler(noTierras: Int) = cambiar { it.moler(noTierras.coerceAtMost(it.estado().muele), reloj()) }
+    fun moler(jugador: Int, noTierras: Int) =
+        cambiar { it.moler(jugador, noTierras.coerceAtMost(it.estado().jugadores[jugador].radiacion), reloj()) }
 
     fun marcar(jugador: Int, marca: Marca?) = cambiar { it.marcar(jugador, marca, reloj()) }
 
@@ -248,7 +246,7 @@ class MesaViewModel(
     }
 
     fun empezar() {
-        val enCurso = _ui.value.partida?.let { it.vigentes().isNotEmpty() && !it.estado().terminada } ?: false
+        val enCurso = _ui.value.partida?.let { it.empezada() && !it.estado().terminada } ?: false
         if (enCurso) _ui.update { it.copy(confirmar = true) } else confirmarEmpezar()
     }
 
@@ -256,7 +254,7 @@ class MesaViewModel(
 
     fun confirmarEmpezar() {
         dejarDeBuscar()
-        val vieja = _ui.value.partida?.takeIf { it.vigentes().isNotEmpty() }
+        val vieja = _ui.value.partida?.takeIf { it.empezada() }
         if (vieja != null) enDisco {
             porArchivar = vieja
             archivarPendiente()

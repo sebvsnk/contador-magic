@@ -83,9 +83,6 @@ class ExtrasTest {
     @Test fun elVenenoElegidoTambienElimina() =
         assertEquals(Causa.VENENO, mesa().elegir(0, VENENO, 0).ajustar(0, VENENO, 9, 0).jugador(0).causa)
 
-    @Test fun laRadiacionElegidaAvisaEnElTurnoSiguiente() =
-        assertEquals(1, mesa().elegir(1, RADIACION, 0).pasarTurno(1).estado().muele)
-
     @Test fun elManaVaPorColoresYEmpiezaACero() {
         val p = mesa().elegir(0, MANA, 0)
         assertEquals(listOf(MANA) to 0, p.jugador(0).run { elegidos to valor(MANA) })
@@ -111,16 +108,16 @@ class ExtrasTest {
         assertEquals(p, p.vaciarMana(1, 5))
     }
 
-    @Test fun pasarTurnoVaciaElManaYLaTormentaDeTodos() {
+    /** En las partidas de cuando la app llevaba los turnos, que siguen dando los mismos números. */
+    @Test fun losTurnosDeAntesVaciabanElManaYLaTormenta() {
         val p = mesa().mana(AZUL, 2).mana(NEGRO, 3, jugador = 2).elegir(2, TORMENTA, 0).elegir(0, TESOROS, 0)
-        val q = p.pasarTurno(9)
+        val q = p.conTurno(1)
         assertEquals(listOf(0, 0, 0), listOf(q.jugador(0).valor(MANA), q.jugador(2).valor(MANA), q.jugador(2).valor(TORMENTA)))
         assertEquals("Siguen en pantalla", listOf(MANA, TORMENTA), q.jugador(2).elegidos)
         assertEquals("Los tesoros no se gastan solos", 1, q.jugador(0).valor(TESOROS))
-        assertEquals(p.estado(), q.deshacer(10).estado())
     }
 
-    private fun texto(p: Partida) = p.historial().first().lineas.first().run { listOf(texto, antes, despues) }
+    private fun texto(p: Partida) = p.historial().first().run { listOf(texto, antes, despues) }
 
     @Test fun textosDelHistorial() {
         val p = mesa().elegir(0, TESOROS, 0)

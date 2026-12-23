@@ -38,15 +38,12 @@ data class EstadoJugador(
 }
 
 /**
- * [muele] es la radiación que quien tiene el turno aún no ha resuelto; 0 si no hay nada que avisar. En [titulos]
- * solo están los que ya han salido, con quien los tiene; [momento] es nulo hasta que se hace de día o de noche.
+ * En [titulos] solo están los que ya han salido, con quien los tiene o, si ha caído, nadie. [momento] es nulo hasta que
+ * se hace de día o de noche.
  */
 data class Estado(
     val jugadores: List<EstadoJugador>,
-    val turno: Int,
-    val ronda: Int,
-    val muele: Int,
-    val titulos: Map<Titulo, Int>,
+    val titulos: Map<Titulo, Int?>,
     val momento: Momento?,
 ) {
     private val enPie get() = jugadores.indices.filter { jugadores[it].causa == null }
@@ -58,8 +55,8 @@ data class Estado(
     /** Quienes siguen en juego, sin contar a [de]. */
     fun rivales(de: Int): List<Int> = enPie - de
 
-    /** Lo que puede salir al tirar. Un rival es quien sigue en juego sin tener el turno. */
-    fun posibles(que: Azar): List<Int> = if (que == Azar.RIVAL) rivales(turno) else (1..que.caras).toList()
+    /** Lo que puede salir al tirar. */
+    fun posibles(que: Azar): List<Int> = if (que == Azar.JUGADOR) enPie else (1..que.caras).toList()
 }
 
 fun Partida.estado(): Estado = vigentes().fold(Cuenta(config)) { c, cambio -> c.con(cambio) }.estado()
@@ -77,60 +74,28 @@ internal data class Numeros(
     val recursos: Map<Contador, Int> = emptyMap(),
 )
 
-/**
- * Lo acumulado hasta un punto de la partida. [avisa] dice si quien tiene el turno lo empezó con radiación
- * y no la ha resuelto: la que se gana en el propio turno no avisa hasta el siguiente. En [titulos] van quien tomó
- * cada uno y, detrás, quienes lo han ido heredando: lo tiene el primero que siga en juego.
- */
+/** Lo acumulado hasta un punto de la partida. En [titulos] va quien tomó cada uno, siga o no en juego. */
 internal data class Cuenta(
     val config: Config,
     val jugadores: List<Numeros> = config.jugadores.map {
         Numeros(config.vidas, dano = List(config.jugadores.size) { 0 })
     },
-    val turno: Int = config.empieza,
-    val ronda: Int = 1,
-    val turnoId: Int? = null,
-    val avisa: Boolean = false,
-    val titulos: Map<Titulo, List<Int>> = emptyMap(),
+    val titulos: Map<Titulo, Int> = emptyMap(),
     val momento: Momento? = null,
 ) {
-    fun con(cambio: Cambio): Cuenta = aplicar(cambio).heredar()
-
-    private fun aplicar(cambio: Cambio): Cuenta = when (cambio) {
+    fun con(cambio: Cambio): Cuenta = when (cambio) {
         is Ajuste -> cambiar(cambio.jugador) { it.con(cambio) }
-        is Turno -> copy(
-            turno = cambio.jugador,
-            ronda = if (pasaPorQuienEmpezo(cambio.jugador)) ronda + 1 else ronda,
-            turnoId = cambio.id,
-            // El maná no pasa de un turno a otro, y la tormenta cuenta lo lanzado en el turno.
-            jugadores = jugadores.map { it.copy(mana = SIN_MANA, recursos = it.recursos - Contador.TORMENTA) },
-            avisa = jugadores[cambio.jugador].radiacion > 0,
-        )
+        is Turno -> copy(jugadores = jugadores.map { it.copy(mana = SIN_MANA, recursos = it.recursos - Contador.TORMENTA) })
         is Molida -> cambiar(cambio.jugador) {
             it.copy(vida = it.vida - cambio.noTierras, radiacion = it.radiacion - cambio.noTierras)
-        }.copy(avisa = false)
+        }
         is Marcado -> cambiar(cambio.jugador) { it.copy(marca = cambio.marca) }
         is Elegido -> cambiar(cambio.jugador) { it.con(cambio) }
         is Vaciado -> cambiar(cambio.jugador) { it.copy(mana = SIN_MANA) }
-        is Tomado -> copy(titulos = titulos + (cambio.titulo to listOf(cambio.jugador)))
+        is Tomado -> copy(titulos = titulos + (cambio.titulo to cambio.jugador))
         is CadaRival -> copy(jugadores = jugadores.mapIndexed { i, n -> n.copy(vida = n.vida + cambio.para(i)) })
         is CambioDeMomento -> copy(momento = cambio.momento)
         is Tirada, is Deshacer -> this
-    }
-
-    private fun sigue(i: Int) = jugadores[i].causa() == null
-
-    /** Reglas 726.4 y 727.4: de quien cae pasa a quien tiene el turno o, si tampoco sigue, a quien venga después. */
-    private fun heredar(): Cuenta {
-        if (titulos.values.all { it.any(::sigue) }) return this
-        val heredero = jugadores.indices.map { (turno + it) % jugadores.size }.firstOrNull(::sigue) ?: return this
-        return copy(titulos = titulos.mapValues { (_, suyos) -> if (suyos.any(::sigue)) suyos else suyos + heredero })
-    }
-
-    private fun pasaPorQuienEmpezo(hasta: Int): Boolean {
-        val n = jugadores.size
-        val pasos = (hasta - turno + n - 1) % n + 1
-        return (config.empieza - turno + n - 1) % n + 1 <= pasos
     }
 
     private fun cambiar(i: Int, como: (Numeros) -> Numeros) =
@@ -143,9 +108,7 @@ internal data class Cuenta(
                 grieta(n.vida, config.vidas), n.marca, n.causa(), n.elegidos, n.mana, n.recursos,
             )
         }
-        val activo = calculados[turno]
-        val quien = titulos.mapNotNull { (titulo, suyos) -> suyos.firstOrNull(::sigue)?.let { titulo to it } }.toMap()
-        return Estado(calculados, turno, ronda, if (avisa && activo.causa == null) activo.radiacion else 0, quien, momento)
+        return Estado(calculados, titulos.mapValues { (_, quien) -> quien.takeIf { calculados[it].causa == null } }, momento)
     }
 }
 

@@ -15,21 +15,22 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 
 - [ ] **Se lee desde los seis sitios**, sentados y con la luz habitual. Fíjate en el nombre, el comandante y el veneno, que son lo más pequeño.
 - [ ] **Con ilustraciones, los números se leen igual** desde los seis sitios, también sobre las más claras. Si molestan, se quitan en «Nueva partida» sin perder la partida.
-- [ ] **Seis personas tocando a la vez:** ningún toque se pierde ni va al panel de al lado. Probad también a pasar turno mientras otro suma daño de comandante.
+- [ ] **Seis personas tocando a la vez:** ningún toque se pierde ni va al panel de al lado. Probad también a sumar vidas mientras otro suma daño de comandante.
 - [ ] **Gestos de Samsung.** Con varios dedos en la pantalla no salta la captura con la palma, la pantalla dividida ni el cambio de app. Si salta alguno, se quita en Ajustes › Funciones avanzadas › Movimientos y gestos.
 - [ ] **Con dos jugadores**, la mesa sale en vertical y cada uno lee la suya desde un extremo corto. El botón de los dos paneles con una flecha, a la izquierda del micrófono, los pone de izquierda a derecha, como un marcador, y la app recuerda la última. Girar la tablet no cambia nada: tumbada en la mesa, el sensor se confunde.
 - [ ] **De tres a seis, todos hacia abajo:** el mismo botón, que entonces dibuja dos filas con flechas, pone todos los paneles del derecho y sube la isla arriba del todo. Nadie cambia de lugar en la mesa. Las vidas se ven algo más pequeñas que con las filas enfrentadas: comprobad que se leen desde donde os sentáis. La app recuerda esta vista aparte de la de dos jugadores.
 - [ ] **Tres puntos:** en plena partida se encuentran a la primera, los nombres del menú se leen con seis jugadores y no se abren sin querer.
-- [ ] **La isla:** «Deshacer», «Historial» y los dados se reconocen por su dibujo, y nadie pulsa «Pasar turno» sin querer al tocar su panel.
-- [ ] **Se ve de quién es el turno** desde los seis sitios, por el borde ancho y el nombre en crema.
+- [ ] **La isla:** «Deshacer», «Historial» y los dados se reconocen por su dibujo, y nadie los pulsa sin querer al tocar su panel.
+- [ ] **Se ve quién empieza** desde los seis sitios, por el nombre en crema y «Empieza» debajo. Se quita solo con el primer cambio.
+- [ ] **Radiación y tormenta:** al abrir su contador se ve que la placa del nombre, en amarillo, ofrece «Muele 3 por radiación» o «Poner a 0».
 - [ ] **Los contadores se leen sobre el vidrio**, también los que están a 0, que se ven atenuados.
 - [ ] **Maná flotante:** da tiempo a apuntarlo mientras se juega, y los botones de cada color se aciertan con el dedo.
-- [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Los dados ruedan sin tirones y no se hacen largos. Nadie lo abre sin querer al ir a «Pasar turno».
+- [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Los dados ruedan sin tirones y no se hacen largos.
 - [ ] **Monarca e iniciativa:** se ve de un vistazo quién las tiene, también en los paneles oscuros, y nadie se las lleva sin querer al tocar su nombre.
 - [ ] **A cada rival:** se entiende sin explicarlo, y da tiempo a ver cuánto ha perdido cada uno.
 - [ ] **Día y noche:** el sol y la luna se distinguen desde los seis sitios.
 - [ ] Apoyar la mano o una carta en el borde no cambia las vidas.
-- [ ] **Fluidez:** pasar turno, los números, el destello y el estallido van sin tirones con seis jugadores y seis ilustraciones. Si algo va a saltos, dilo: el vidrio se puede simplificar.
+- [ ] **Fluidez:** los números, el destello y el estallido van sin tirones con seis jugadores y seis ilustraciones. Si algo va a saltos, dilo: el vidrio se puede simplificar.
 - [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.
 
 ## El árbitro

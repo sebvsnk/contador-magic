@@ -19,7 +19,6 @@ import com.mesamagic.contador.juego.Contador.COMANDANTE
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.PAUPER
 import com.mesamagic.contador.juego.ajustar
-import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -40,15 +39,14 @@ class RegistroTest {
         app.tocarEn("Historial")
         app.onNodeWithText(VACIO).assertIsDisplayed()
         pulsarTexto("Volver a la mesa")
-        app.onNodeWithText("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
     }
 
-    @Test fun losTurnosAgrupanSusCambios() {
-        app.mesa(partida(4, nombres = listOf("Ana", "Leo")).ajustar(1, VIDA, -3, 0).pasarTurno(9000))
+    @Test fun loNuevoVaArriba() {
+        app.mesa(partida(4, nombres = listOf("Ana", "Leo")).ajustar(1, VIDA, -3, 0).ajustar(0, VIDA, 2, 9000))
         app.tocarEn("Historial")
-        app.onNodeWithText("Ronda 1, turno de Ana").assertIsDisplayed()
-        app.onNodeWithText("Ronda 1, turno de Leo").assertIsDisplayed()
-        app.onNode(linea("Leo pierde 3 vidas, de 40 a 37")).assertIsDisplayed()
+        fun arriba(texto: String) = app.onNode(linea(texto)).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+        assertTrue(arriba("Ana gana 2 vidas, de 40 a 42") < arriba("Leo pierde 3 vidas, de 40 a 37"))
     }
 
     @Test fun deshacerTachaYNoBorra() {

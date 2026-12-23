@@ -10,20 +10,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TurnosTest {
-    private fun Partida.vez(veces: Int) = (1..veces).fold(this) { p, _ -> p.pasarTurno(0) }
-    private fun Partida.tr() = estado().run { turno to ronda }
-
-    @Test fun laRondaSubeAlVolverAQuienEmpezo() {
-        val p = mesa(empieza = 2)
-        assertEquals(listOf(2 to 1, 3 to 1, 0 to 1, 1 to 1, 2 to 2), (0..4).map { p.vez(it).tr() })
-    }
-
-    @Test fun laRondaSubeAunqueQuienEmpezoEsteEliminado() {
-        val p = mesa(3).ajustar(0, VIDA, -40, 0)
-        assertEquals(listOf(1 to 1, 2 to 1, 1 to 2), (1..3).map { p.vez(it).tr() })
-    }
-
+class CausasTest {
     @Test fun causas() {
         fun causa(p: Partida) = p.estado().jugadores[0].causa
         assertEquals(Causa.SIN_VIDAS, causa(mesa().ajustar(0, VIDA, -40, 0)))
@@ -48,30 +35,24 @@ class TurnosTest {
         assertEquals(1, e.ganador)
     }
 
-    @Test fun siCaenTodosNoGanaNadieYNoHayMasTurnos() {
+    @Test fun siCaenTodosNoGanaNadie() {
         val p = mesa(2).ajustar(0, VIDA, -40, 0).ajustar(1, VIDA, -40, 0)
         assertTrue(p.estado().terminada)
         assertNull(p.estado().ganador)
-        assertEquals(p, p.pasarTurno(9))
     }
 
-    @Test fun radiacionAvisaUnaVezPorTurno() {
-        val p = mesa().ajustar(1, RADIACION, 3, 0).pasarTurno(1)
-        assertEquals(3, p.estado().muele)
-        val q = p.moler(2, 2)
-        val j = q.estado().jugadores[1]
-        assertEquals(p.cambios.size + 1, q.cambios.size)
-        assertEquals(listOf(38, 1, 0), listOf(j.vida, j.radiacion, q.estado().muele))
-        assertEquals(0, p.moler(0, 2).estado().muele)
-        assertEquals(3, q.deshacer(3).estado().muele)
+    @Test fun cadaUnoMueleSuRadiacion() {
+        val p = mesa().ajustar(1, RADIACION, 3, 0).ajustar(2, RADIACION, 5, 0)
+        val q = p.moler(1, 2, 2)
+        assertEquals("Es un solo cambio", p.cambios.size + 1, q.cambios.size)
+        assertEquals(listOf(38 to 1, 40 to 5), q.estado().jugadores.slice(1..2).map { it.vida to it.radiacion })
+        assertEquals(p.estado(), q.deshacer(3).estado())
+        assertEquals("Si todas eran tierras no cambia nada", p, p.moler(1, 0, 2))
     }
-
-    @Test fun laRadiacionGanadaEnElPropioTurnoNoAvisa() =
-        assertEquals(0, mesa().ajustar(0, RADIACION, 2, 0).estado().muele)
 
     @Test fun noSeMuelenMasDeLasQueHay() {
         assertThrows(IllegalArgumentException::class.java) {
-            mesa().ajustar(1, RADIACION, 1, 0).pasarTurno(1).moler(2, 2)
+            mesa().ajustar(1, RADIACION, 1, 0).ajustar(2, RADIACION, 9, 0).moler(1, 2, 2)
         }
     }
 }

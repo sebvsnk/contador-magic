@@ -66,7 +66,7 @@ class ArbitroTest {
         ver("Te escucho")
         assertNull("al volver a preguntar, se calla", a.lectura.leido)
         tocar("Cancelar")
-        app.onNodeWithText("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
         app.onNodeWithText("Te escucho").assertDoesNotExist()
     }
 
@@ -181,7 +181,7 @@ class ArbitroTest {
         val ahora = sitio(app.onNodeWithText("Volver a la mesa"))
         assertTrue("$antes $ahora", ahora.left > antes.right && ahora.bottom < antes.top)
         tocar("Volver a la mesa")
-        app.onNodeWithText("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
     }
 
     @Test fun atrasCierraDeUnaEnUna() {
@@ -196,7 +196,7 @@ class ArbitroTest {
         ver("Por revisar")
         Espresso.pressBack()
         app.onNodeWithText("Por revisar").assertDoesNotExist()
-        app.onNodeWithText("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
     }
 
     @Test fun alSalirDeLaAppDejaDeOir() {

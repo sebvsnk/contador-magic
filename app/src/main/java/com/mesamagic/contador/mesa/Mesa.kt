@@ -45,7 +45,6 @@ import kotlinx.coroutines.delay
 private const val REPASO_MS = 300L
 
 /** Cuánto se apaga cada panel. */
-private const val VELO_SIN_TURNO = 0.26f
 private const val VELO_CAIDO = 0.35f
 private const val VELO_SORTEO = 0.7f
 
@@ -63,10 +62,10 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
     val velos = sitios.map { sitio ->
         val i = sitio.jugador
         when {
-            // Hasta que se sabe qué rival ha salido, todos a oscuras.
-            salida?.rival != null -> if (salida.rival == i && !salida.girando) 0f else VELO_SORTEO
+            // Hasta que se sabe quién ha salido, todos a oscuras.
+            salida?.elegido != null -> if (salida.elegido == i && !salida.girando) 0f else VELO_SORTEO
             estado.jugadores[i].causa != null -> VELO_CAIDO
-            else -> if (estado.turno == i) 0f else VELO_SIN_TURNO
+            else -> 0f
         }
     }
     val estampas = sitios.map { sitio ->
@@ -94,14 +93,13 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
         val tapa = abierto?.hoja?.takeIf { it != Hoja.EDITOR }?.let { reparto.hoja(it, opciones(formato, estado, i).size) }
         Panel(
             estampa, jugador, reparto, reparto.numero(signo(jugador.vida), tapa, tirando), reparto.zona(tapa),
-            signos = tapa == null, activo = estado.turno == i && !estado.terminada,
-            partida.config.nombre(i), avisos[i], { vm.tocar(i, Contador.VIDA, it) },
+            signos = tapa == null, partida.config.nombre(i), avisos[i], { vm.tocar(i, Contador.VIDA, it) },
         ) { Fichas(estampa.cristal, reparto, partida, estado, abierto, tapa, tirando, abrir, vm) }
     }
     val zona = remember(disposicion) { alrededor(isla(disposicion, dados = true), microfono(disposicion)) }
     val fondo = remember(zona, estampas, velos) { copiarCentro(zona, estampas, velos) }
     val cristal = remember(fondo) { Cristal(fondo, girado = false) { Color.Transparent } }
-    if (tirando) Tirar(partida.config, estado, salida, disposicion, sitios, cristal, zona, vm::tirar) { tirando = false }
+    if (tirando) Tirar(partida.config, estado, salida, disposicion, cristal, zona, vm::tirar) { tirando = false }
     else Isla(partida, estado, ui, vm, disposicion, cristal, zona, { tirando = true }) { arbitro.abrir(partida.config.comandantes()) }
     if (uiArbitro.abierto) {
         val vertical = disposicion == Disposicion.VERTICAL
@@ -125,11 +123,11 @@ private const val MIRADA = 4f
 
 fun Modifier.enZona(zona: Caja) = offset(zona.x.dp, zona.y.dp).size(zona.ancho.dp, zona.alto.dp)
 
-/** Una pregunta puede quedarse sin motivo estando abierta: al deshacer, al pasar el turno o si el jugador revive. */
+/** Una pregunta puede quedarse sin motivo estando abierta: al deshacer o si el jugador revive. */
 private fun Abierto.tieneSentido(jugador: Int, estado: Estado): Boolean = when (this) {
     is Abierto.Contar, Abierto.Menu, Abierto.Mana, Abierto.Nombre -> true
     Abierto.ACadaRival -> estado.jugadores[jugador].causa == null && estado.rivales(jugador).isNotEmpty()
-    Abierto.Moler -> estado.turno == jugador && estado.muele > 0
+    Abierto.Moler -> estado.jugadores[jugador].run { causa == null && radiacion > 0 }
     Abierto.Eliminado -> estado.jugadores[jugador].let { it.causa != null || it.marca != null }
 }
 

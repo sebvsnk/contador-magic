@@ -116,6 +116,9 @@ class SitioTest {
         for (dados in listOf(true, false)) assertEquals("Si todos miran al mismo lado, arriba", isla(LADO, dados), isla(ABAJO, dados))
         assertEquals(microfono(LADO), microfono(ABAJO))
         assertEquals(Caja(10f, 586f, 780f, 108f), isla(VERTICAL, dados = true))
+        assertEquals("Sin nada que decir, solo los botones", Caja(426f, 370f, 428f, 60f), isla(FILAS, dados = false, corta = true))
+        assertEquals(Caja(186f, 610f, 428f, 60f), isla(VERTICAL, dados = false, corta = true))
+        assertEquals(Caja(426f, 12f, 428f, 60f), isla(ABAJO, dados = false, corta = true))
         assertEquals(Caja(348f, 588f, 104f, 104f), microfono(VERTICAL))
     }
 }

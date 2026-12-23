@@ -86,10 +86,11 @@ class ExtrasTest {
         noEsta("Maná flotante de Jugador 4: 0")
     }
 
-    @Test fun pasarTurnoVaciaElManaYDeshacerLoDevuelve() {
+    @Test fun vaciarElManaSeDeshaceDeUnaVez() {
         app.mesa(partida(2).ajustar(1, MANA, 3, 0, Mana.VERDE.ordinal))
-        nodo("Maná flotante de Jugador 2: 3").assertIsDisplayed()
-        tocarTexto("Pasar turno")
+        app.tocarEn("Maná flotante de Jugador 2: 3")
+        tocarTexto("Vaciar")
+        tocarTexto("Listo")
         nodo("Maná flotante de Jugador 2: 0").assertIsDisplayed()
         app.tocarEn("Deshacer")
         nodo("Maná flotante de Jugador 2: 3").assertIsDisplayed()

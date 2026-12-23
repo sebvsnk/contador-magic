@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +53,6 @@ import com.mesamagic.contador.juego.CambioDeMomento
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Deshacer
 import com.mesamagic.contador.juego.Elegido
-import com.mesamagic.contador.juego.GrupoTurno
 import com.mesamagic.contador.juego.Linea
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Marcado
@@ -111,8 +109,8 @@ fun Registro(partida: Partida, vm: MesaViewModel) {
 
 @Composable
 private fun Cambios(partida: Partida, modifier: Modifier) {
-    val grupos = remember(partida) { partida.historial() }
-    if (grupos.isEmpty()) {
+    val lineas = remember(partida) { partida.historial() }
+    if (lineas.isEmpty()) {
         BasicText(
             "Aún no hay cambios. Cada vida, veneno o daño que toquéis quedará anotado aquí.",
             modifier,
@@ -121,24 +119,8 @@ private fun Cambios(partida: Partida, modifier: Modifier) {
         return
     }
     LazyColumn(modifier.testTag("registro"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (grupo in grupos) {
-            item { Encabezado(grupo, partida.config.nombre(grupo.jugador)) }
-            items(grupo.lineas, key = { it.cambio.id }) { Renglon(it) }
-        }
+        items(lineas, key = { it.cambio.id }) { Renglon(it) }
     }
-}
-
-@Composable
-private fun Encabezado(grupo: GrupoTurno, nombre: String) = Row(
-    Modifier.padding(top = 12.dp, bottom = 4.dp).alpha(if (grupo.anulado) 0.5f else 1f),
-    Arrangement.spacedBy(12.dp),
-    Alignment.CenterVertically,
-) {
-    Box(
-        Modifier.size(22.dp).clip(CircleShape).background(Color(APAGADO)).padding(2.dp)
-            .clip(CircleShape).background(Color(COLORES[grupo.jugador].first)),
-    )
-    Linea("Ronda ${grupo.ronda}, turno de $nombre", letra(20, FontWeight.ExtraBold).tachado(grupo.anulado))
 }
 
 @Composable
@@ -178,7 +160,7 @@ private fun jugador(cambio: Cambio): Int? = when (cambio) {
     is Marcado -> cambio.jugador
     is Elegido -> cambio.jugador
     is Vaciado -> cambio.jugador
-    is Tirada -> cambio.resultado.takeIf { cambio.que == Azar.RIVAL }
+    is Tirada -> cambio.resultado.takeIf { cambio.que == Azar.JUGADOR }
     is Tomado -> cambio.jugador
     is CadaRival -> cambio.jugador
     is CambioDeMomento -> null

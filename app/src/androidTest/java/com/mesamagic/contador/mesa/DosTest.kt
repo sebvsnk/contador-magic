@@ -19,7 +19,6 @@ import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.LIBRE
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
-import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,7 +93,7 @@ class DosTest {
         app.tocarEn("Más opciones de la mesa")
         app.onNodeWithText("Nueva partida").assertIsDisplayed()
         app.tocarEn(app.onNodeWithText("Cerrar"))
-        app.onNodeWithText("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
     }
 
     @Test fun loAbiertoSigueAbiertoAlGirar() {
@@ -129,13 +128,14 @@ class DosTest {
     }
 
     @Test fun losTextosDeLaBarraCaben() {
-        app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
+        app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0))
+        app.tocarEn("Radiación de Jugador 2: 13")
         for (vuelta in 1..2) {
             entero("Muele 13 por radiación")
             val botones = listOf(
-                "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Girar la mesa", "Moneda y dados", "Más opciones de la mesa",
+                "Deshacer", "Historial", "Girar la mesa", "Moneda y dados", "Más opciones de la mesa",
                 "Preguntar al árbitro",
-            ).map(::que) + texto("Pasar turno")
+            ).map(::que)
             botones.forEachIndexed { i, a ->
                 assertTrue("$a", a.left >= 0 && a.top >= 0 && a.right <= 1280 && a.bottom <= 800)
                 for (b in botones.drop(i + 1)) assertFalse("$a y $b", a.overlaps(b))

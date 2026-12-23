@@ -33,7 +33,7 @@ class VidrioTest {
     @Test fun soloElSextoTieneLuna() =
         assertEquals(listOf(5), (0..5).filter { vidrio(it, false, 0).luna != null })
 
-    @Test fun elPetaloDelTurnoVaEncendido() {
+    @Test fun elPetaloElegidoVaEncendido() {
         val p = petalos(6, 0)
         assertEquals(0xFF1D5B8F, p[0].color)
         assertEquals(

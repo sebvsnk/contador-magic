@@ -32,7 +32,7 @@ class IlustracionTest {
     private fun esperar(jugador: Int) = app.waitUntil("Jugador $jugador sin ilustración", 5000) { hay(jugador) }
     private fun tocar(texto: String) = app.onNodeWithText(texto).performTouchInput { click() }
 
-    /** Si en ese punto de la maqueta se ve la ilustración de prueba, que es magenta, a plena luz o atenuada. */
+    /** Si en ese punto de la maqueta se ve la ilustración de prueba, que es magenta. */
     private fun magenta(x: Int, y: Int): Boolean {
         app.waitForIdle()
         val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
@@ -48,7 +48,7 @@ class IlustracionTest {
         for ((x, y) in listOf(665 to 480, 1262 to 480, 960 to 662)) assertTrue("$x, $y", magenta(x, y))
         assertFalse("Su muelle, del color de su vidrio", magenta(1130, 755))
         assertFalse("Jugador 2 no tiene", magenta(20, 480))
-        assertTrue("Jugador 3, girado y sin el turno", magenta(20, 320))
+        assertTrue("Jugador 3, girado", magenta(20, 320))
         assertFalse(hay(2))
         app.vidas(1, "40")
     }

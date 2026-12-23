@@ -53,7 +53,7 @@ class Cuerpo(val caras: List<CaraDado>, val talla: Float, private val parados: M
     fun parado(numero: Int): Giro = parados.getValue(numero)
 }
 
-private val CUERPOS = (Azar.entries - Azar.MONEDA - Azar.RIVAL).associateWith { lazy(LazyThreadSafetyMode.NONE) { construir(it) } }
+private val CUERPOS = (Azar.entries - Azar.MONEDA - Azar.JUGADOR).associateWith { lazy(LazyThreadSafetyMode.NONE) { construir(it) } }
 
 fun cuerpo(que: Azar): Cuerpo = CUERPOS.getValue(que).value
 
@@ -80,7 +80,7 @@ private fun vertices(que: Azar): List<Vec> = when (que) {
     }
     Azar.D12 -> CUBO + signos { a, b -> Vec(0f, a / PHI, b * PHI) }.vueltas()
     Azar.D20 -> signos { a, b -> Vec(0f, a, b * PHI) }.vueltas()
-    Azar.MONEDA, Azar.RIVAL -> error("$que no es un dado")
+    Azar.MONEDA, Azar.JUGADOR -> error("$que no es un dado")
 }
 
 private fun List<Vec>.medio() = reduce(Vec::plus) * (1f / size)

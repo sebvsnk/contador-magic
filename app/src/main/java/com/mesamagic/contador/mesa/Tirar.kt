@@ -53,7 +53,6 @@ import com.mesamagic.contador.dibujo.Dibujo
 import com.mesamagic.contador.dibujo.Disposicion
 import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.PLOMO
-import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.dibujo
 import com.mesamagic.contador.dibujo.isla
 import com.mesamagic.contador.dibujo.petalos
@@ -72,10 +71,10 @@ private const val SALTO_MS = 1000
 /** Lo que tardan en salir las placas del resultado, ya con el dado parado. */
 private const val PLACAS_MS = 220
 private const val FONDO_RESULTADO = 0xFF1B1E24
-private val DADOS = Azar.entries - Azar.MONEDA - Azar.RIVAL
+private val DADOS = Azar.entries - Azar.MONEDA - Azar.JUGADOR
 
 private val Azar.dura get() = when (this) {
-    Azar.RIVAL -> SORTEO_MS
+    Azar.JUGADOR -> SORTEO_MS
     Azar.MONEDA -> SALTO_MS
     else -> RUEDA_MS
 }
@@ -84,8 +83,8 @@ private val Azar.dura get() = when (this) {
 class Salida(val tirada: Tirada, val valor: Int, val girando: Boolean, private val reloj: State<Float>) {
     val que get() = tirada.que
 
-    /** El rival que se está sorteando o que ya ha salido. */
-    val rival: Int? get() = valor.takeIf { que == Azar.RIVAL }
+    /** El jugador que se está sorteando o que ya ha salido. */
+    val elegido: Int? get() = valor.takeIf { que == Azar.JUGADOR }
 
     private val ms get() = reloj.value * (que.dura + PLACAS_MS)
 
@@ -106,13 +105,13 @@ fun salida(partida: Partida, estado: Estado): Salida? {
     val vuelta by remember(reloj) {
         derivedStateOf {
             val lleva = reloj.value * (dura + PLACAS_MS) / dura
-            if (lleva >= 1f) VUELTAS else if (ultima?.que == Azar.RIVAL) (lleva * VUELTAS).toInt() else 0
+            if (lleva >= 1f) VUELTAS else if (ultima?.que == Azar.JUGADOR) (lleva * VUELTAS).toInt() else 0
         }
     }
     if (ultima == null || ultima.id == deAntes) return null
     val girando = vuelta < VUELTAS
     val valor = remember(ultima.id, vuelta) {
-        // Puede quedarse sin rivales a mitad del giro, si alguien cae.
+        // Puede no quedar nadie a mitad del giro, si caen todos.
         if (girando) estado.posibles(ultima.que).randomOrNull() ?: ultima.resultado else ultima.resultado
     }
     return Salida(ultima, valor, girando, reloj)
@@ -125,7 +124,6 @@ fun Tirar(
     estado: Estado,
     salida: Salida?,
     disposicion: Disposicion,
-    sitios: List<Sitio>,
     cristal: Cristal,
     zona: Caja,
     alTirar: (Azar) -> Unit,
@@ -139,7 +137,8 @@ fun Tirar(
             val boton = Modifier.fillMaxHeight()
             BotonClaro("Cerrar", cerrar, boton.width(84.dp), RADIO_BOTON)
             Lanzar(Azar.MONEDA, "Moneda", salida, tirar, boton.weight(1f))
-            if (estado.posibles(Azar.RIVAL).size > 1) Lanzar(Azar.RIVAL, "Rival al azar", salida, tirar, boton.weight(1.35f))
+            // Entre dos, basta con la moneda.
+            if (estado.posibles(Azar.JUGADOR).size > 2) Lanzar(Azar.JUGADOR, "Jugador al azar", salida, tirar, boton.weight(1.35f))
         }
         Box(Modifier.width(VACIO_CENTRAL.dp))
         val columnas = if (disposicion == Disposicion.VERTICAL) 3 else DADOS.size
@@ -159,9 +158,9 @@ fun Tirar(
         Disposicion.LADO, Disposicion.ABAJO -> 530 to 0
     }
     Resultado(config, estado, salida, Modifier.offset(x.dp, y.dp), disposicion) { if (salida != null) tirar(salida.que) }
-    if (salida == null || salida.que == Azar.RIVAL) return
+    if (salida == null || salida.que == Azar.JUGADOR) return
     val centro = x + LADO_RESULTADO / 2f to y + LADO_RESULTADO / 2f
-    Rodando(salida, sitios, estado.turno, todaLaMesa(disposicion), centro)
+    Rodando(salida, todaLaMesa(disposicion), centro)
     if (salida.girando) return
     Letrero(texto(config, salida), salida, centro.first, centro.second + LEJOS_PLACA)
     if (!disposicion.unSentido) Letrero(texto(config, salida), salida, centro.first, centro.second - LEJOS_PLACA, Modifier.rotate(180f))
@@ -175,7 +174,7 @@ private const val ALTO_PLACA = 48
 
 private fun texto(config: Config, salida: Salida) = when (salida.que) {
     Azar.MONEDA -> if (salida.valor == 1) "Cara" else "Sello"
-    Azar.RIVAL -> config.nombre(salida.valor)
+    Azar.JUGADOR -> config.nombre(salida.valor)
     else -> "${salida.valor}"
 }
 
@@ -222,7 +221,7 @@ private fun Lanzar(que: Azar, texto: String, salida: Salida?, tirar: (Azar) -> U
     Linea(texto, letra(if (icono < 26) 16 else 18, FontWeight.ExtraBold))
 }
 
-/** El centro de la mesa, donde está el micrófono y con el mismo rosetón: ahí se para lo que se lanza y sale el rival. */
+/** El centro de la mesa, donde está el micrófono y con el mismo rosetón: ahí se para lo que se lanza y sale el elegido. */
 @Composable
 private fun Resultado(
     config: Config,
@@ -232,10 +231,9 @@ private fun Resultado(
     disposicion: Disposicion,
     alPulsar: () -> Unit,
 ) {
-    val rival = salida?.rival
-    val encendido = rival ?: estado.turno
-    val petalos = remember(estado.jugadores.size, encendido) { petalos(estado.jugadores.size, encendido, dentro = 66) }
-    val (fondo, tinta) = rival?.let { COLORES[it] } ?: (FONDO_RESULTADO to CREMA)
+    val elegido = salida?.elegido
+    val petalos = remember(estado.jugadores.size, elegido) { petalos(estado.jugadores.size, elegido, dentro = 66) }
+    val (fondo, tinta) = elegido?.let { COLORES[it] } ?: (FONDO_RESULTADO to CREMA)
     Box(
         modifier
             .size(LADO_RESULTADO.dp)
@@ -268,26 +266,26 @@ private fun Resultado(
             Alignment.CenterHorizontally,
         ) {
             if (salida == null) Icono(Dibujo.D20, 96.dp)
-            else if (rival != null && disposicion.unSentido) Rival(config.nombre(rival), tinta)
-            else if (rival != null) {
-                Media(config.nombre(rival), tinta, Modifier.rotate(180f))
+            else if (elegido != null && disposicion.unSentido) Elegido(config.nombre(elegido), tinta)
+            else if (elegido != null) {
+                Media(config.nombre(elegido), tinta, Modifier.rotate(180f))
                 Box(Modifier.size(176.dp, 4.dp).background(Color(PLOMO)))
-                Media(config.nombre(rival), tinta)
+                Media(config.nombre(elegido), tinta)
             }
         }
     }
 }
 
-/** Media esfera, con el rival para quien está de ese lado. */
+/** Media esfera, con el elegido para quien está de ese lado. */
 @Composable
 private fun Media(nombre: String, tinta: Long, modifier: Modifier = Modifier) = Box(
     // Hacia el centro, donde el círculo es más ancho.
     modifier.size(176.dp, 86.dp).padding(bottom = 18.dp),
     Alignment.Center,
-) { Rival(nombre, tinta) }
+) { Elegido(nombre, tinta) }
 
 @Composable
-private fun Rival(nombre: String, tinta: Long) = BasicText(
+private fun Elegido(nombre: String, tinta: Long) = BasicText(
     nombre,
     Modifier.widthIn(max = 134.dp),
     style = cifra(34, 40, tinta),

@@ -41,12 +41,12 @@ data class Partida(val config: Config, val cambios: List<Cambio> = emptyList())
 /** SIGUE evita la eliminación (Ángel de platino); SALE elimina a quien se rinde o pierde por otra causa. */
 enum class Marca { SIGUE, SALE }
 
-/** El turno pasa a [jugador]. */
+/** De cuando la app llevaba los turnos. Las partidas de entonces los tienen, y cada uno vaciaba el maná y la tormenta. */
 @Serializable
 @SerialName("turno")
 data class Turno(override val id: Int, override val hora: Long, val jugador: Int) : Cambio
 
-/** Radiación resuelta al empezar el turno: cada carta que no era tierra quita una vida y un punto. */
+/** Radiación resuelta: cada carta que no era tierra quita una vida y un punto. */
 @Serializable
 @SerialName("molida")
 data class Molida(
@@ -78,15 +78,16 @@ data class Elegido(
 @SerialName("vaciado")
 data class Vaciado(override val id: Int, override val hora: Long, val jugador: Int) : Cambio
 
-/** Lo que se puede tirar. [caras] son sus resultados posibles; los de RIVAL dependen de quién siga en juego. */
-enum class Azar(val caras: Int) { MONEDA(2), RIVAL(0), D4(4), D6(6), D8(8), D10(10), D12(12), D20(20) }
+/** Lo que se puede tirar. [caras] son sus resultados posibles; los de JUGADOR dependen de quién siga en juego. */
+@Serializable
+enum class Azar(val caras: Int) { MONEDA(2), @SerialName("RIVAL") JUGADOR(0), D4(4), D6(6), D8(8), D10(10), D12(12), D20(20) }
 
-/** [resultado] va de 1 a las caras; en la moneda, 1 es cara y 2 es sello. En RIVAL es el jugador que ha salido. */
+/** [resultado] va de 1 a las caras; en la moneda, 1 es cara y 2 es sello. En JUGADOR es quien ha salido. */
 @Serializable
 @SerialName("tirada")
 data class Tirada(override val id: Int, override val hora: Long, val que: Azar, val resultado: Int) : Cambio
 
-/** Lo que solo puede tener una persona a la vez y, desde que aparece, siempre tiene alguien. */
+/** Lo que solo puede tener una persona a la vez. */
 enum class Titulo { MONARCA, INICIATIVA }
 
 /** [jugador] pasa a tener [titulo], lo tuviera quien lo tuviera. */

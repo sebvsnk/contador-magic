@@ -93,14 +93,14 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 - Llena el panel entero, sin deformar. El nombre y los contadores van encima, en placas de vidrio del color del jugador.
 - El encuadre es igual para todas: centrado y con la cara supuesta al 20 % desde arriba. La app no sabe dónde está la cara, así que en algunas queda algo baja.
 - El número va en crema con borde de plomo. El aviso «+1» lleva los mismos colores.
-- Quien no tiene el turno la ve atenuada con negro al 26 %, no con el color del jugador, que la teñiría.
+- Todas se ven a plena luz. Solo se atenúan, con negro, la de quien ha caído y las de quienes no han salido en un sorteo.
 - El nombre del artista sale en pequeño arriba, en el lado que queda lejos del micrófono.
 - Al quedar eliminado vuelve el cristal roto, sin ilustración. Al deshacer, regresa.
 - Sin comandante, sin descargar o con las ilustraciones quitadas, se ve el cristal de siempre. Si llega tarde, aparece cuando llega.
 - Cada una se descarga una vez y se guarda dentro de la app.
 - Reglas de Scryfall: no deformar, no desenfocar, no cambiar el color y nombrar al artista. Lo desenfocado es el vidrio de las placas, solo donde tapan; el resto de la ilustración se ve tal cual.
 
-### Sitios y turnos
+### Sitios
 
 - **Con tres jugadores o más**, los paneles se reparten en dos filas, con el jugador 1 abajo a la derecha. También hay dos mesas:
   - **Enfrentados**, la de siempre: los de arriba están girados 180°.
@@ -112,18 +112,16 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
   - En las dos, el jugador 1 está a la izquierda de la tablet.
   - «Nueva partida» y el historial siguen siempre en horizontal.
 - **«Girar la mesa»**, un botón de la isla junto al micrófono, pasa de una mesa a la otra. Dibuja cómo quedará. La app recuerda la última de dos jugadores y, aparte, la última de tres o más. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde.
-- El orden de los turnos sigue el sentido del reloj.
-- Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**.
-- La ronda sube cuando el turno vuelve a pasar por el sitio de quien empezó, aunque ese jugador ya esté eliminado.
-- Pasar turno se salta a los eliminados.
+- Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**. En la mesa sale con el nombre en crema y «Empieza» debajo, hasta el primer cambio.
+- **La app no lleva los turnos ni las rondas.** Al principio los llevaba, con un botón «Pasar turno». Se quitó porque en una mesa de verdad nadie lo pulsa, y en cuanto alguien se olvida todo lo que depende de él está mal.
+- Las partidas guardadas con turnos se abren igual y con los mismos números. Los turnos no salen en el historial, y «Deshacer» se los salta.
 
 ### La isla
 
 En lugar de una barra de lado a lado, los botones de la mesa van en una placa de vidrio en el centro, alrededor del micrófono, y los paneles llegan hasta los bordes. Cuando todos miran hacia el mismo lado, va arriba.
 
-- A la izquierda, la ronda, «Deshacer», «Historial», «Girar la mesa» y, si hace falta, el sol o la luna. A la derecha, los dados, «Pasar turno» y tres puntos con «Nueva partida».
-- El turno no se escribe ahí: lo dicen el borde ancho y el nombre en crema de quien lo tiene, con «Su turno» debajo.
-- Los avisos de que alguien gana, de que nadie queda en pie y de que no se puede guardar salen en el sitio de la ronda.
+- A la izquierda, «Deshacer», «Historial» y «Girar la mesa». A la derecha, el sol o la luna si hace falta, los dados y tres puntos con «Nueva partida».
+- Es corta, para tapar poco. Se alarga con los tres puntos y cuando hay algo que decir: que alguien gana, que nadie queda en pie o que no se puede guardar.
 - Los toques que caen entre sus botones no llegan a los paneles.
 
 ### Contar
@@ -141,7 +139,7 @@ Cada contador tiene su icono, dibujado para la app con el trazo negro de la vidr
 | Contador | Icono | Qué hace |
 | --- | --- | --- |
 | Veneno | Frasco con calavera | Con 10 se pierde |
-| Radiación | Trébol amarillo | Avisa al empezar el turno |
+| Radiación | Trébol amarillo | Al abrirlo, ofrece moler y hace las restas |
 | Impuesto | Corona | Cada toque es un lanzamiento más: +2 de maná |
 | Daño de comandante | Espadas cruzadas | Una casilla por rival. **Resta también las vidas**, y al corregirlo las devuelve. Con 21 del mismo se pierde |
 | Vidas | Corazón, roto al quedar eliminado | Solo en el historial y en el aviso de eliminado |
@@ -158,21 +156,22 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 - Al elegir uno se queda en el panel de ese jugador, empieza en 1 y se abre su tira. El maná empieza en 0.
 - Si baja a 0 sigue en pantalla, y el botón «−» pasa a ser «Quitar».
 - **Maná flotante:** se apunta por colores (blanco, azul, negro, rojo, verde e incoloro). La ficha enseña el total y un círculo con los colores que hay. «Vaciar» lo deja a 0 de una vez.
-- **Al pasar turno, el maná y la tormenta de todos vuelven a 0.** Deshacer el paso de turno los recupera. No se vacían al cambiar de fase, porque la app no sabe en qué fase se está.
+- **La tormenta vuelve a 0 de un toque:** con su tira abierta, la placa del nombre ofrece «Poner a 0». Ni ella ni el maná se vacían solos, porque la app no sabe cuándo acaba un turno.
 - **Todos los elegidos se ven siempre.** Los que no caben en el muelle van en burbujas junto al nombre y, si hace falta, en una cinta encima.
+- El nombre va centrado en su placa y los contadores, en el muelle, según cuántos haya. Los tres puntos siguen a la derecha: si no caben en el centro, los contadores se quedan pegados a ellos.
 - El menú cabe entero en una sola hoja, también con seis jugadores.
 - Poner, quitar y vaciar son cambios como los demás: salen en el historial y se deshacen.
 - Las partidas guardadas antes de esto enseñan el veneno y la radiación que ya se habían tocado.
 
 ### Moneda y dados
 
-- Un botón con un dado, a la izquierda de «Pasar turno», cambia la isla por: «Cerrar», «Moneda», «Rival al azar» y los dados de 4, 6, 8, 10, 12 y 20 caras. Ningún panel se tapa.
-- **Los dados son cuerpos de vidrio en 3D**, del color de quien tiene el turno. Entran por su borde de la mesa, ruedan por encima de los paneles botando y se paran donde está el micrófono, con el número hacia esa persona. La moneda salta en el centro y da vueltas en el aire. Los dibuja la app, sin vídeos ni descargas.
+- Un botón con un dado, a la derecha del micrófono, cambia la isla por: «Cerrar», «Moneda», «Jugador al azar» y los dados de 4, 6, 8, 10, 12 y 20 caras. Ningún panel se tapa.
+- **Los dados son cuerpos de vidrio en 3D**, de color amatista, que no es el de ningún jugador: la app no sabe quién tira. Entran por el borde de abajo, ruedan por encima de los paneles botando y se paran donde está el micrófono. La moneda salta en el centro y da vueltas en el aire. Los dibuja la app, sin vídeos ni descargas.
 - El número se sortea y se apunta al tocar; el dado solo acaba en él. Las caras opuestas suman siempre lo mismo, como en un dado de verdad. El de 4 se lee en la punta de arriba, y el 6 y el 9 llevan una raya debajo.
-- Al pararse, el resultado sale además en una placa. Con la mesa frente a frente son dos, una hacia cada lado, y ninguna tapa las vidas. Si todos miran hacia el mismo lado, el resultado y el rival se escriben una sola vez.
+- Al pararse, el resultado sale además en una placa. Con la mesa frente a frente son dos, una hacia cada lado, y ninguna tapa las vidas. Si todos miran hacia el mismo lado, el resultado y quien sale se escriben una sola vez.
 - Rueda algo más de un segundo, y la moneda, uno. Mientras tanto se puede seguir contando, pero no volver a tirar, para que un doble toque no cuente dos veces. Con las animaciones quitadas sale directamente.
 - Tocar el resultado repite la misma tirada. «Cerrar» devuelve la isla y el micrófono.
-- **Rival al azar** elige entre quienes siguen en juego sin contar a quien tiene el turno. Se ilumina su panel y los demás se oscurecen. El sorteo dura algo más de medio segundo. Solo sale si hay dos rivales o más.
+- **Jugador al azar** elige entre todos los que siguen en juego. Si una carta pide un rival y sale quien la jugó, se toca el resultado para repetir. Se ilumina su panel y los demás se oscurecen. El sorteo dura algo más de medio segundo. Solo está con tres jugadores o más: entre dos basta la moneda.
 - **Cada tirada queda en el historial y no se puede deshacer**, tampoco las repetidas: así nadie tira a escondidas hasta que le salga bien. «Deshacer» se la salta y anula el último cambio de verdad.
 - Tirar no empieza la partida: si solo hay tiradas, «Nueva partida» no pide confirmación ni guarda esa como la anterior.
 
@@ -182,7 +181,7 @@ Las cuatro cosas salen de los tres puntos y no aparecen en la mesa hasta que alg
 
 - **Monarca e iniciativa.** Al elegirla en el menú, la toma ese jugador. Desde entonces, junto al nombre de cada uno hay una corona o una antorcha: encendida la de quien la tiene, y apagada, la de los demás. Tocar una apagada se la pasa a ese jugador.
 - Una vez que alguien la tiene, siempre la tiene alguien (reglas 726.3 y 727.3), así que no hay forma de quitarla salvo deshacer.
-- Si queda eliminado quien la tenía, pasa sola a quien tiene el turno o, si es quien ha caído, al siguiente que siga en juego (reglas 726.4 y 727.4). Si vuelve a contar, por una corrección o con «Sigue en juego», la recupera: es como si nunca hubiera salido.
+- Si queda eliminado quien la tenía, las reglas 726.4 y 727.4 se la dan a quien tenga el turno. La app no sabe de quién es, así que queda apagada en todos los paneles hasta que esa persona toque la suya. Si quien cayó vuelve a contar, por una corrección o con «Sigue en juego», la recupera: es como si nunca hubiera salido.
 - La app no roba la carta, ni entra en la mazmorra, ni sabe si hubo daño de combate: pasar la corona se hace a mano.
 - **A cada rival.** Sirve para «cada oponente pierde 3 vidas». Se elige cuánto pierde cada uno, de 1 a 99, y cuánto gana quien lo hace: nada, lo que pierde uno o la suma de todos. Mantener pulsado suma o resta 10. Se abre con lo último que aplicó ese jugador.
 - No toca a los eliminados, cuenta como **un solo cambio** al deshacer y enseña el «−3» en cada panel, como los toques.
@@ -192,9 +191,9 @@ Las cuatro cosas salen de los tres puntos y no aparecen en la mesa hasta que alg
 
 La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación muele esa cantidad de cartas. Por cada una que no sea tierra pierde 1 vida y quita 1 de radiación.
 
-- Al llegar el turno de alguien con radiación, su casilla y su nombre se encienden en amarillo, y debajo del nombre dice «Muele 3 por radiación».
-- Al tocar el nombre, la app pregunta «¿Cuántas no eran tierra?», de 0 a la cantidad de radiación. Aplica las dos restas como **un solo cambio**.
-- Es un recordatorio: no bloquea la partida.
+- La app no avisa sola, porque no sabe cuándo empieza el turno de nadie. Al abrir su contador de radiación, la placa del nombre se enciende en amarillo y dice «Muele 3 por radiación».
+- Al tocarla, la app pregunta «¿Cuántas no eran tierra?», de 0 a la cantidad de radiación. Aplica las dos restas como **un solo cambio**.
+- Si todas eran tierras, no cambia nada y no se apunta.
 
 ### Perder y ganar
 
@@ -202,14 +201,14 @@ La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación mu
 - El cristal se rompe, el panel queda gris y debajo del nombre dice «Eliminado» y por qué.
 - Al tocar el nombre se puede elegir **«Sigue en juego»**, para cartas como Ángel de platino. Se anula eligiendo «Vuelve a contar».
 - Al mantener pulsado el nombre se puede elegir **«Sale de la partida»**, para quien se rinde o pierde por otra causa, como quedarse sin cartas.
-- Cuando solo queda uno, la isla dice «Gana» y su nombre, y «Nueva partida» ocupa el sitio de «Pasar turno».
+- Cuando solo queda uno, la isla dice «Gana» y su nombre, y «Nueva partida» sale en dorado junto a los dados.
 - El cristal se agrieta con el 30 % de las vidas iniciales o menos, y más con el 15 %.
 
 ### Historial y deshacer
 
-- Cada cambio guarda jugador, contador, valor anterior, valor nuevo, ronda, turno y hora.
-- La lista va por turnos, con lo más nuevo arriba.
-- **Deshacer** anula el último cambio de la mesa, sea de quien sea, también un paso de turno. Las tiradas no se deshacen. Se puede repetir hasta el principio de la partida.
+- Cada cambio guarda jugador, contador, valor anterior, valor nuevo y hora.
+- La lista va con lo más nuevo arriba.
+- **Deshacer** anula el último cambio de la mesa, sea de quien sea. Las tiradas no se deshacen. Se puede repetir hasta el principio de la partida.
 - **Deshacer no borra**: el cambio queda tachado en el historial. Así nadie puede deshacer algo a escondidas.
 - La partida se guarda tras cada cambio. Si la app se cierra o la tablet se queda sin batería, se retoma donde estaba.
 - «Nueva partida» pide confirmación si hay una en curso. La anterior se guarda; en esta versión solo se conserva la última.
@@ -353,7 +352,6 @@ Por orden de utilidad para vuestro grupo:
 2. **Mazos guardados** por jugador: el árbitro sabría qué cartas puede haber en la mesa y las reconocería mejor. Ya tienes el de Y'shtola en texto.
 3. **Foto de la carta** en lugar de decir su nombre.
 4. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
-5. **Reloj por turno**, opcional.
 
 ## 12. Decisiones que he tomado yo
 
@@ -362,7 +360,7 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 1. Deshacer deja el cambio tachado en vez de borrarlo.
 2. La app sortea quién empieza, o se elige tocando un panel.
 3. «Sigue en juego» y «Sale de la partida» para casos especiales.
-4. El aviso de radiación también hace las restas.
+4. La radiación también hace las restas.
 5. Las preguntas al árbitro no quedan en el historial, que es solo de la partida.
 6. La pregunta se puede corregir o escribir a mano.
 7. El árbitro nunca cambia las vidas.
@@ -372,7 +370,9 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 
 Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
 
-Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vacíen al pasar turno y que «Nueva partida» siga en horizontal. Ese mismo día la persona pidió las vidas en el centro y, con la tablet en horizontal, los dos jugadores de izquierda a derecha en vez de frente a frente. Sin haberlo hablado: que se cambie de una mesa a otra con un botón, que radiación y experiencia no salgan en los formatos donde esas cartas no se juegan y que, sin ilustración, el cristal sea el de siempre más grande.
+Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vaciaran al pasar turno, que ya no existe, y que «Nueva partida» siga en horizontal. Ese mismo día la persona pidió las vidas en el centro y, con la tablet en horizontal, los dos jugadores de izquierda a derecha en vez de frente a frente. Sin haberlo hablado: que se cambie de una mesa a otra con un botón, que radiación y experiencia no salgan en los formatos donde esas cartas no se juegan y que, sin ilustración, el cristal sea el de siempre más grande.
+
+Sobre los turnos, pedido el 23 de diciembre de 2026 después de probar la app: fuera «Pasar turno», porque en la realidad no funciona así. Sin haberlo hablado, qué se hizo con lo que dependía de él: la isla corta, «Empieza» hasta el primer cambio, moler y poner la tormenta a 0 desde su contador, el sorteo entre todos, el dado amatista y que la corona quede libre si cae quien la tiene. Ese mismo día pidió el nombre centrado en su placa y los contadores centrados según cuántos haya.
 
 Sobre el vidrio líquido, aprobado el 23 de diciembre de 2026 con la maqueta y con color. Cambia respecto a ella: al quedar eliminado se mantiene el cristal roto, y no la ilustración en gris, y vuelve el nombre del artista. Las dos cosas las piden las reglas de Scryfall.
 
@@ -388,7 +388,7 @@ Sobre los dados en 3D, aprobado el 23 de diciembre de 2026 con [su maqueta](http
 
 - Dictado en español sin conexión en vuestra tablet, con voces de verdad y ruido de mesa. En el emulador se ha probado solo con una voz sintética.
 - Que las respuestas revisadas las dé por buenas alguien con título de juez. Cada una se escribió leyendo sus reglas, pero no las ha revisado nadie más.
-- Fluidez de las animaciones, los dados y el vidrio en la tablet, también con seis ilustraciones. En el emulador, pasar turno cuesta lo mismo que antes del vidrio.
+- Fluidez de las animaciones, los dados y el vidrio en la tablet, también con seis ilustraciones.
 - Que los números se lean sobre las ilustraciones, y los contadores sobre el vidrio, desde los seis sitios.
 - Versión de Android que tiene instalada.
 

@@ -5,32 +5,30 @@ import kotlin.math.abs
 /** [antes] y [despues] son los valores de aquel momento, aunque el cambio se deshiciera luego. */
 data class Linea(val cambio: Cambio, val texto: String, val antes: String?, val despues: String?, val anulada: Boolean)
 
-data class GrupoTurno(val ronda: Int, val jugador: Int, val anulado: Boolean, val lineas: List<Linea>)
-
-private class Tramo(val desde: Cuenta) {
-    val lineas = mutableListOf<Linea>()
-}
-
-/** Lo más nuevo primero, tanto los turnos como sus líneas. */
-fun Partida.historial(): List<GrupoTurno> {
+/** Lo más nuevo, primero. */
+fun Partida.historial(): List<Linea> {
     val anulados = anulados()
-    // Deshacer anula siempre lo último que no sea una tirada, así que basta con volver a la cuenta anterior.
-    val cuentas = ArrayDeque(listOf(Cuenta(config)))
-    val tramos = mutableListOf(Tramo(cuentas.last()))
+    val lineas = mutableListOf<Linea>()
+    val hechos = mutableListOf<Cambio>()
+    val cuentas = mutableListOf(Cuenta(config))
     for (cambio in cambios) {
         if (cambio is Deshacer) {
-            cuentas.removeLast()
+            // Anula lo último, aunque en las partidas de antes puede quedar algún turno detrás.
+            val k = hechos.indexOfLast { it.id == cambio.anula }
+            hechos.removeAt(k)
+            cuentas.subList(k + 1, cuentas.size).clear()
+            for (c in hechos.drop(k)) cuentas += cuentas.last().con(c)
             continue
         }
         val antes = cuentas.last()
         val despues = antes.con(cambio)
-        if (cambio !is Tirada) cuentas.addLast(despues)
-        if (tramos.last().desde.turnoId != despues.turnoId) tramos += Tramo(despues)
-        if (cambio !is Turno) tramos.last().lineas += linea(cambio, antes, despues, cambio.id in anulados)
+        if (cambio !is Tirada) {
+            hechos += cambio
+            cuentas += despues
+        }
+        if (cambio !is Turno) lineas += linea(cambio, antes, despues, cambio.id in anulados)
     }
-    return tramos.filter { it.desde.turnoId != null || it.lineas.isNotEmpty() }.asReversed().map {
-        GrupoTurno(it.desde.ronda, it.desde.turno, it.desde.turnoId in anulados, it.lineas.asReversed())
-    }
+    return lineas.asReversed()
 }
 
 /** Lo que acaban de cambiar las vidas de alguien: con sus toques aún abiertos o, si no, al quitar a cada rival. */
@@ -123,7 +121,7 @@ private fun texto(a: Ajuste, config: Config): String {
 
 private fun texto(t: Tirada, config: Config): String = when (t.que) {
     Azar.MONEDA -> "Moneda: ${if (t.resultado == 1) "cara" else "sello"}"
-    Azar.RIVAL -> "Rival al azar: ${config.nombre(t.resultado)}"
+    Azar.JUGADOR -> "Jugador al azar: ${config.nombre(t.resultado)}"
     else -> "Dado de ${t.que.caras}: ${t.resultado}"
 }
 

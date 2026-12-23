@@ -27,7 +27,6 @@ import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
-import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.tomar
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -74,7 +73,7 @@ class TitulosTest {
     @Test fun quienCaeSueltaLaCorona() {
         val vm = app.mesa(partida(4).tomar(2, Titulo.MONARCA, 0))
         vm.tocar(2, VIDA, -40)
-        nodo("Jugador 1 tiene: monarca").assertIsDisplayed()
+        for (i in listOf(1, 2, 4)) nodo("Pasar a Jugador $i: monarca").assertIsDisplayed()
         noEsta("Jugador 3 tiene: monarca")
         noEsta("Pasar a Jugador 3: monarca")
         app.tocarEn("Deshacer")
@@ -237,30 +236,28 @@ class TitulosTest {
 
     private val botones = listOf("Deshacer", "Historial", "Es de día. Pasar a la noche", "Moneda y dados", "Más opciones de la mesa", "Preguntar al árbitro")
 
-    @Test fun laBarraCabeConElSolConDos() {
-        val vm = app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1).pasarTurno(2))
-        val ronda = "Ronda 1. Turno de Jugador 2"
-        val textos = listOf("Muele 13 por radiación", "Pasar turno")
+    @Test fun laBarraCabeConElSol() {
+        val vm = app.mesa(partida(2, LIBRE).cambiarMomento(1))
         val botones = botones + "Girar la mesa"
-        barra(textos, botones + ronda)
+        barra(emptyList(), botones)
         app.girarLaMesa()
-        barra(textos, botones + ronda)
-        enteros(ronda)
+        barra(emptyList(), botones)
         // Una carpeta en el sitio del archivo hace fallar la escritura, como con el almacenamiento lleno.
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val carpeta = cache.listFiles { f -> f.name.startsWith("prueba-") }!!.maxBy { it.lastModified() }
         File(carpeta, "partida.json.tmp").mkdir()
         vm.tocar(0, VIDA, -1)
         app.waitUntil(5000) { vm.ui.value.sinGuardar }
-        val aviso = "No se puede guardar. Turno de Jugador 2"
-        barra(textos, botones + aviso)
+        val aviso = "No se puede guardar"
+        barra(emptyList(), botones + aviso)
         enteros(aviso)
     }
 
-    @Test fun laBarraCabeConElSolConCuatro() {
-        val p = (1..400L).fold(partida(4, LIBRE).cambiarMomento(0)) { p, i -> p.pasarTurno(i) }
-        app.mesa(p)
-        barra(listOf("Pasar turno"), botones + "Ronda 101. Turno de Jugador 1")
-        enteros("Ronda 101. Turno de Jugador 1")
+    @Test fun laBarraCabeAlAcabar() {
+        val p = partida(4, LIBRE, listOf("Maximiliano Jose")).cambiarMomento(0)
+        app.mesa((1..3).fold(p) { p, i -> p.ajustar(i, VIDA, -40, 0) })
+        val gana = "Gana Maximiliano Jose"
+        barra(listOf("Nueva partida"), botones - "Es de día. Pasar a la noche" + "Girar la mesa" + gana)
+        enteros(gana)
     }
 }

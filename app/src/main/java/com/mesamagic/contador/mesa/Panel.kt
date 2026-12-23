@@ -3,7 +3,6 @@ package com.mesamagic.contador.mesa
 import android.graphics.PathMeasure
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -85,7 +83,7 @@ import kotlinx.coroutines.launch
 private const val TINTA_CAIDO = 0xFFD6D2C8
 private const val FONDO_CAIDO = 0xFF16181D
 
-/** Lo que apaga los paneles que no tienen el turno, y el suelo entre ellos. */
+/** Lo que apaga los paneles de quien ha caído o no ha salido en el sorteo, y el suelo entre ellos. */
 val SOMBRA_VELO = Color(0xFF08090C)
 val SUELO = Color(0xFF050607)
 
@@ -127,13 +125,13 @@ class Estampa(val sitio: Sitio, val vidrio: Vidrio, val arte: Cuadro?, val fondo
 
 /**
  * Con [enciende], el panel aparece a oscuras y se ilumina al llegarle la vez. [cuadro] sustituye al cristal mientras el
- * jugador siga en pie. [oscuro], de 0 a 1, es lo que se apaga si no es su momento.
+ * jugador siga en pie. [oscuro], de 0 a 1, es lo que se apaga.
  */
 @Composable
 fun estampa(sitio: Sitio, jugador: EstadoJugador, oscuro: Float, enciende: Boolean, cuadro: Cuadro?): Estampa {
     val caido = jugador.causa != null
     val arte = cuadro.takeIf { !caido }
-    val velo = velo(oscuro, enciende, turno = sitio.jugador)
+    val velo = velo(oscuro, enciende, orden = sitio.jugador)
     val vidrio = remember(sitio.jugador, caido, jugador.grieta) { vidrio(sitio.jugador, caido, jugador.grieta) }
     val fondo = remember(sitio, vidrio, arte) {
         copiar(sitio.ancho, sitio.medidas.alto) {
@@ -156,7 +154,6 @@ fun Panel(
     numero: Numero,
     zona: Float,
     signos: Boolean,
-    activo: Boolean,
     nombre: String,
     aviso: Int?,
     alTocar: (Int) -> Unit,
@@ -184,7 +181,7 @@ fun Panel(
         Pared(estampa, caido, jugador.grieta)
         Destello(sitio, cambioVida)
         Estallido(sitio, estampa.vidrio, caido)
-        Marco(sitio, activo && !caido)
+        Marco(sitio)
         if (estampa.arte != null) Credito(sitio, estampa.arte.artista)
         // Tan alta como la letra y lo que se desplaza: mientras el número no es opaco, lo que sale de esta caja se corta.
         val caja = numero.cuerpo + 90
@@ -300,19 +297,19 @@ private fun Credito(sitio: Sitio, artista: String) {
 /** Dibuja con las medidas de la maqueta. */
 fun DrawScope.enUnidades(que: DrawScope.() -> Unit) = scale(density, Offset.Zero, que)
 
-/** Lo oscuro que está el cristal de quien no tiene el turno. Al empezar, se encienden uno detrás de otro. */
+/** Lo oscuro que está un cristal. Al empezar, se encienden uno detrás de otro. */
 @Composable
-private fun velo(destino: Float, enciende: Boolean, turno: Int): State<Float> {
+private fun velo(destino: Float, enciende: Boolean, orden: Int): State<Float> {
     val quieto = quieto()
     val velo = remember { Animatable(if (enciende && !quieto) 1f else destino) }
     LaunchedEffect(destino) {
         val espera = velo.value == 1f
-        velo.animateTo(destino, if (espera) tween(480, 120 + 110 * turno, CAMARA) else tween(500, easing = SUAVE))
+        velo.animateTo(destino, if (espera) tween(480, 120 + 110 * orden, CAMARA) else tween(500, easing = SUAVE))
     }
     return velo.asState()
 }
 
-/** La vidriera, o la ilustración en su lugar; encima, el velo de quien no tiene el turno y las grietas. */
+/** La vidriera, o la ilustración en su lugar; encima, el velo y las grietas. */
 @Composable
 private fun Pared(estampa: Estampa, caido: Boolean, grieta: Int) {
     val (sitio, v, arte) = Triple(estampa.sitio, estampa.vidrio, estampa.arte)
@@ -367,16 +364,14 @@ private fun DrawScope.grietas(astillas: Path, roto: Path, guion: PathEffect?) {
     drawPath(roto, Color.White, 0.9f, Stroke(1.8f, join = StrokeJoin.Bevel, pathEffect = guion))
 }
 
-/** El borde del color del jugador, más ancho y claro en su turno. La mitad de fuera la corta el panel. */
+/** El borde del color del jugador. La mitad de fuera la corta el panel. */
 @Composable
-private fun Marco(sitio: Sitio, activo: Boolean) {
+private fun Marco(sitio: Sitio) {
     val camino = remember(sitio) { silueta(sitio) }
-    val luz by animateFloatAsState(if (activo) 1f else 0f, tween(500, easing = SUAVE))
     Canvas(Modifier.fillMaxSize()) {
         enUnidades {
-            val color = Color(COLORES[sitio.jugador].first)
-            drawPath(camino, lerp(color, Color.White, 0.22f * luz), style = Stroke(10 + 10 * luz))
-            drawPath(camino, Color.White, 0.3f + 0.5f * luz, Stroke(3f))
+            drawPath(camino, Color(COLORES[sitio.jugador].first), style = Stroke(10f))
+            drawPath(camino, Color.White, 0.3f, Stroke(3f))
         }
     }
 }

@@ -53,13 +53,13 @@ class CadaRivalTest {
         assertEquals("El toque de otro no lo quita", -3, p.aviso(2, 300))
         assertEquals(
             listOf("Jugador 2 pierde 1 vida", "Jugador 1 quita 3 vidas a cada rival", "Jugador 2 pierde 1 vida"),
-            p.historial().single().lineas.map { it.texto },
+            p.historial().map { it.texto },
         )
         assertEquals(36, p.deshacer(400).vidas[1])
     }
 
     @Test fun textosDelHistorial() {
-        fun linea(p: Partida) = p.historial().single().lineas.single()
+        fun linea(p: Partida) = p.historial().single()
         linea(mesa().quitarACadaRival(1, 3, LO_DE_TODOS, 0)).run {
             assertEquals("Jugador 2 quita 3 vidas a cada rival y gana 9", texto)
             assertEquals("40" to "49", antes to despues)

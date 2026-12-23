@@ -25,7 +25,6 @@ import com.mesamagic.contador.juego.Formato.LIBRE
 import com.mesamagic.contador.juego.Tirada
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
-import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -98,9 +97,9 @@ class TirarTest {
         val vm = app.mesa(partida(4))
         abrir()
         app.waitForIdle()
-        val rival = app.onNodeWithText("Rival al azar")
+        val alAzar = app.onNodeWithText("Jugador al azar")
         app.mainClock.autoAdvance = false
-        app.tocarEn(rival)
+        app.tocarEn(alAzar)
         app.mainClock.advanceTimeBy(200)
         assertEquals(1, vm.tiradas.size)
         app.onNodeWithContentDescription("Girando").assertIsDisplayed()
@@ -111,54 +110,54 @@ class TirarTest {
     @Test fun cerrarDevuelveLaBarraYOlvidaElResultado() {
         app.mesa(partida(4))
         abrir()
-        app.onAllNodesWithText("Pasar turno").assertCountEquals(0)
+        app.onNodeWithContentDescription("Historial").assertDoesNotExist()
         app.tocarEn(dado(8))
         app.tocarEn(texto("Cerrar"))
-        texto("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
         app.onNodeWithContentDescription("Preguntar al árbitro").assertIsDisplayed()
         abrir()
         app.onNodeWithContentDescription(VACIO).assertIsDisplayed()
     }
 
-    @Test fun rivalSoloSiHayEntreQuienElegir() {
+    @Test fun elSorteoSaleConTresOMas() {
         val vm = app.mesa(partida(3))
         abrir()
-        texto("Rival al azar").assertIsDisplayed()
+        texto("Jugador al azar").assertIsDisplayed()
         vm.tocar(2, VIDA, -40)
-        texto("Rival al azar").assertDoesNotExist()
+        texto("Jugador al azar").assertDoesNotExist()
         texto("Moneda").assertIsDisplayed()
     }
 
-    @Test fun conDosNoHayRivalAlAzar() {
+    @Test fun conDosBastaLaMoneda() {
         app.mesa(partida(2))
         abrir()
         texto("Moneda").assertIsDisplayed()
-        texto("Rival al azar").assertDoesNotExist()
+        texto("Jugador al azar").assertDoesNotExist()
     }
 
     /** Con todas las ilustraciones magenta, solo queda a plena luz la de quien ha salido. */
-    @Test fun seIluminaElPanelDelRival() {
+    @Test fun seIluminaElPanelDeQuienSale() {
         val vm = app.mesa(partida(4).conCartas(0, 1, 2, 3))
         for (i in 1..4) app.waitUntil(5000) {
             app.onAllNodes(hasContentDescription("Ilustración de Artista $i")).fetchSemanticsNodes().isNotEmpty()
         }
         abrir()
-        app.tocarEn(texto("Rival al azar"))
+        app.tocarEn(texto("Jugador al azar"))
         app.waitForIdle()
         val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
         val rojo = listOf(1262 to 480, 20 to 480, 20 to 320, 1262 to 320)
             .map { (x, y) -> Color.red(foto.getPixel(x * foto.width / 1280, y * foto.height / 800)) }
-        val rival = vm.tiradas.single().resultado
-        assertTrue("$rojo, ha salido $rival", rojo[rival] > 240)
-        assertTrue("$rojo, ha salido $rival", rojo.filterIndexed { i, _ -> i != rival }.all { it < 120 })
+        val sale = vm.tiradas.single().resultado
+        assertTrue("$rojo, ha salido $sale", rojo[sale] > 240)
+        assertTrue("$rojo, ha salido $sale", rojo.filterIndexed { i, _ -> i != sale }.all { it < 120 })
     }
 
     @Test fun losBotonesNoSePisanNiSeSalen() {
         val vm = app.mesa(partida(2))
-        fun comprobar(rival: Boolean) {
+        fun comprobar(sorteo: Boolean) {
             abrir()
             app.waitForIdle()
-            val botones = (listOfNotNull("Cerrar", "Moneda", "Rival al azar".takeIf { rival }).map { texto(it) } +
+            val botones = (listOfNotNull("Cerrar", "Moneda", "Jugador al azar".takeIf { sorteo }).map { texto(it) } +
                 listOf(4, 6, 8, 10, 12, 20).map { app.onNodeWithContentDescription(dado(it)) } +
                 app.onNodeWithContentDescription(VACIO)).map { caja(it.fetchSemanticsNode().boundsInRoot) }
             botones.forEachIndexed { i, a ->
@@ -168,14 +167,14 @@ class TirarTest {
             }
             app.tocarEn(texto("Cerrar"))
         }
-        comprobar(rival = false)
+        comprobar(sorteo = false)
         app.girarLaMesa()
-        comprobar(rival = false)
+        comprobar(sorteo = false)
         app.irANuevaPartida()
         app.tocarEn("6 jugadores")
         app.tocarEn(texto("Empezar con 6 jugadores"))
         assertEquals(6, vm.ui.value.partida!!.config.jugadores.size)
-        comprobar(rival = true)
+        comprobar(sorteo = true)
     }
 
     private fun entero(texto: String) = app.onAllNodesWithText(texto, useUnmergedTree = true).apply {
@@ -192,7 +191,7 @@ class TirarTest {
         val nombres = listOf("Quien Empieza", "Maximiliano Jose", "Guadalupe Marina")
         val vm = app.mesa(partida(3, nombres = nombres))
         abrir()
-        app.tocarEn(texto("Rival al azar"))
+        app.tocarEn(texto("Jugador al azar"))
         app.waitForIdle()
         entero(nombres[vm.tiradas.single().resultado]).assertCountEquals(3) // En su panel y hacia los dos lados.
     }
@@ -228,24 +227,19 @@ class TirarTest {
         // Cerrar con el dado en el aire.
         app.tocarEn(texto("Cerrar"))
         app.mainClock.advanceTimeBy(1500)
-        texto("Pasar turno").assertIsDisplayed()
+        app.seVeLaMesa()
         app.onAllNodesWithTag("letrero").assertCountEquals(0)
     }
 
-    /** A un lado del número se ve el vidrio de quien tiene el turno. */
-    @Test fun elDadoEsDelColorDeQuienTira() {
+    /** A un lado del número se ve su vidrio: ni el azul ni el rojo de quienes están cerca. */
+    @Test fun elDadoNoEsDelColorDeNadie() {
         app.mesa(partida(4))
-        fun color(): Int {
-            abrir()
-            app.tocarEn(dado(6))
-            app.waitForIdle()
-            val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
-            app.tocarEn(texto("Cerrar"))
-            return foto.getPixel(608 * foto.width / 1280, 380 * foto.height / 800)
-        }
-        color().let { assertTrue(Integer.toHexString(it), Color.blue(it) > Color.red(it) + 60) }
-        app.tocarEn(texto("Pasar turno"))
-        color().let { assertTrue(Integer.toHexString(it), Color.red(it) > Color.blue(it) + 60) }
+        abrir()
+        app.tocarEn(dado(6))
+        app.waitForIdle()
+        val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
+        val c = foto.getPixel(608 * foto.width / 1280, 380 * foto.height / 800)
+        assertTrue(Integer.toHexString(c), Color.blue(c) > Color.red(c) + 20 && Color.red(c) > Color.green(c) + 20)
     }
 
     @Test fun losLetrerosNoTapanLasVidas() {
@@ -280,7 +274,8 @@ class TirarTest {
     }
 
     @Test fun losTextosDeLaMesaCaben() {
-        app.mesa(partida(4, LIBRE, listOf("", "Guadalupe Marina")).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
+        app.mesa(partida(4, LIBRE, listOf("", "Guadalupe Marina")).ajustar(1, RADIACION, 13, 0))
+        app.tocarEn("Radiación de Guadalupe Marina: 13")
         entero("Guadalupe Marina").assertCountEquals(1)
         entero("Muele 13 por radiación").assertCountEquals(1)
     }

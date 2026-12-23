@@ -61,7 +61,7 @@ class CandidatosTest {
         campo(1).assertTextEquals("Ondra, Last Light")
         app.onNodeWithTag("candidatos").assertDoesNotExist()
         app.onNodeWithText("Empezar con 4 jugadores").performTouchInput { click() }
-        app.tocarEn(app.onNodeWithText("Pasar turno")) // A quien tiene el turno se le lee eso, y no su comandante.
+        app.tocarEn("Sumar 1 vida a Jugador 2") // Hasta el primer cambio, a quien empieza se le lee eso, y no su comandante.
         app.onNodeWithText("Ondra, Last Light").assertIsDisplayed()
         assertEquals(arte(2), vm.ui.value.partida!!.config.jugadores[0].arte)
     }
@@ -112,7 +112,7 @@ class CandidatosTest {
         campo(1).performTextInput("ondra")
         app.waitUntil(5000) { app.onAllNodes(hasText(SIN_CONEXION)).fetchSemanticsNodes().isNotEmpty() }
         app.onNodeWithText("Empezar con 4 jugadores").performTouchInput { click() }
-        app.tocarEn(app.onNodeWithText("Pasar turno")) // A quien tiene el turno se le lee eso, y no su comandante.
+        app.tocarEn("Sumar 1 vida a Jugador 2") // Hasta el primer cambio, a quien empieza se le lee eso, y no su comandante.
         app.onNodeWithText("ondra").assertIsDisplayed()
         app.pulsar("Restar 1 vida a Jugador 1")
         app.vidas(1, "39")

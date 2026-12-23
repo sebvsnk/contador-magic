@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val DADOS = Azar.entries - Azar.MONEDA - Azar.RIVAL
+private val DADOS = Azar.entries - Azar.MONEDA - Azar.JUGADOR
 
 class CuerpoTest {
     @Test fun cadaDadoTieneSusCarasYSusLados() {

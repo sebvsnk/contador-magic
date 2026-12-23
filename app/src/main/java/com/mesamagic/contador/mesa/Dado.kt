@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.mesamagic.contador.R
-import com.mesamagic.contador.dibujo.COLORES
+import com.mesamagic.contador.dibujo.CREMA
 import com.mesamagic.contador.dibujo.Caja
 import com.mesamagic.contador.dibujo.CaraDado
 import com.mesamagic.contador.dibujo.Cuerpo
@@ -35,7 +35,6 @@ import com.mesamagic.contador.dibujo.EJE_Z
 import com.mesamagic.contador.dibujo.Giro
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.Pose
-import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.Vec
 import com.mesamagic.contador.dibujo.cuerpo
 import com.mesamagic.contador.dibujo.dibujo
@@ -60,19 +59,19 @@ private val BRILLO = (LUZ + EJE_Z).unitario()
 /** Un cristal o una moneda que se ha lanzado: por dónde va y de qué color es. */
 private class Lanzado(val que: Azar, val vidrio: Long, val tinta: Long, val vuelo: (Float) -> Pose)
 
-/** Entra por el borde de quien tira y se para mirando hacia su sitio. */
-private fun lanzar(tirada: Tirada, sitio: Sitio, mesa: Caja, centro: Pair<Float, Float>): Lanzado {
-    val (vidrio, tinta) = COLORES[sitio.jugador]
-    val haciaSuSitio = giro(EJE_Z, if (sitio.abajo) 0f else PI.toFloat())
+/** De un color que no es de nadie: la app no sabe quién tira. */
+private const val AMATISTA = 0xFF7B4FB3
+
+/** Entra por el borde de abajo y se para al derecho. */
+private fun lanzar(tirada: Tirada, mesa: Caja, centro: Pair<Float, Float>): Lanzado {
     if (tirada.que == Azar.MONEDA) {
         val lado = giro(EJE_X, -0.3f) * giro(EJE_Y, if (tirada.resultado == 1) 0f else PI.toFloat())
-        return Lanzado(tirada.que, ORO, tinta, salto(centro, haciaSuSitio * lado))
+        return Lanzado(tirada.que, ORO, CREMA, salto(centro, lado))
     }
     val azar = Random.Default
-    val x = sitio.x + sitio.ancho / 2 + (azar.nextFloat() - 0.5f) * sitio.ancho * 0.3f
-    val y = if (sitio.abajo) mesa.abajo + RADIO_DADO else mesa.y - RADIO_DADO
-    val parado = haciaSuSitio * cuerpo(tirada.que).parado(tirada.resultado)
-    return Lanzado(tirada.que, vidrio, tinta, rueda(x to y, centro, parado, azar))
+    val x = mesa.x + mesa.ancho / 2 + (azar.nextFloat() - 0.5f) * mesa.ancho * 0.6f
+    val parado = cuerpo(tirada.que).parado(tirada.resultado)
+    return Lanzado(tirada.que, AMATISTA, CREMA, rueda(x to mesa.abajo + RADIO_DADO, centro, parado, azar))
 }
 
 /** Del centro al borde del recuadro en que se dibuja, con sitio para la sombra cuando está en lo más alto. */
@@ -83,9 +82,8 @@ private val Azar.margen get() = if (this == Azar.MONEDA) 320 else 260
  * él y recorta, para que en cada fotograma solo se repinte ese trozo y no la mesa entera.
  */
 @Composable
-fun Rodando(salida: Salida, sitios: List<Sitio>, turno: Int, mesa: Caja, centro: Pair<Float, Float>) {
-    // El color y el sitio son los de cuando se tiró.
-    val lanzado = remember(salida.tirada.id) { lanzar(salida.tirada, sitios.first { it.jugador == turno }, mesa, centro) }
+fun Rodando(salida: Salida, mesa: Caja, centro: Pair<Float, Float>) {
+    val lanzado = remember(salida.tirada.id) { lanzar(salida.tirada, mesa, centro) }
     val numeros = numeros()
     val pincel = remember { Path() }
     val margen = lanzado.que.margen

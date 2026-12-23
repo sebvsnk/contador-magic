@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -158,6 +159,11 @@ fun ComposeContentTestRule.tocarEn(nodo: SemanticsNodeInteraction, mantener: Boo
 fun ComposeContentTestRule.elegir(que: String, jugador: String) {
     tocarEn("Más contadores para $jugador")
     tocarEn("$que para $jugador")
+}
+
+/** Están los botones de la isla, y no los dados, el árbitro u otra pantalla. */
+fun SemanticsNodeInteractionsProvider.seVeLaMesa() {
+    onNodeWithContentDescription("Moneda y dados").assertIsDisplayed()
 }
 
 /** Está a la vista: detrás de los tres puntos no se encontraba. */

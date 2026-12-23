@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HistorialTest {
-    private fun Partida.ultima() = historial().first().lineas.first()
+    private fun Partida.ultima() = historial().first()
     private fun texto(p: Partida) = p.ultima().run { listOf(texto, antes, despues) }
 
     @Test fun textos() {
@@ -43,33 +43,37 @@ class HistorialTest {
     }
 
     @Test fun textoDeLaMolida() {
-        val p = mesa().ajustar(1, RADIACION, 3, 0).pasarTurno(1)
-        assertEquals("Jugador 2 muele 3 por radiación y pierde 2 vidas", p.moler(2, 2).ultima().texto)
-        assertEquals("Jugador 2 muele 3 por radiación y no pierde vidas", p.moler(0, 2).ultima().texto)
+        val p = mesa().ajustar(1, RADIACION, 3, 0).moler(1, 2, 2)
+        assertEquals(listOf("Jugador 2 muele 3 por radiación y pierde 2 vidas", "40", "38"), texto(p))
     }
 
-    @Test fun cadaTurnoEncabezaSusCambiosYLoNuevoVaArriba() {
-        val p = mesa().ajustar(0, VIDA, -1, 0).pasarTurno(1).ajustar(1, VIDA, -2, 2).ajustar(2, VIDA, -3, 3)
-        val h = p.historial()
-        assertEquals(listOf(1, 0), h.map { it.jugador })
-        assertEquals(listOf("Jugador 3 pierde 3 vidas", "Jugador 2 pierde 2 vidas"), h[0].lineas.map { it.texto })
+    @Test fun loNuevoVaArriba() {
+        val p = mesa().ajustar(0, VIDA, -1, 0).ajustar(1, VIDA, -2, 2).ajustar(2, VIDA, -3, 3)
+        assertEquals(
+            listOf("Jugador 3 pierde 3 vidas", "Jugador 2 pierde 2 vidas", "Jugador 1 pierde 1 vida"),
+            p.historial().map { it.texto },
+        )
     }
 
     @Test fun loDeshechoQuedaTachadoConSusValores() {
         val p = mesa().ajustar(0, VIDA, -1, 0).ajustar(0, VENENO, 1, 0).deshacer(9).deshacer(9)
-        assertEquals(listOf(true, true), p.historial().single().lineas.map { it.anulada })
-        assertEquals("40" to "39", p.historial().single().lineas.last().run { antes to despues })
+        assertEquals(listOf(true, true), p.historial().map { it.anulada })
+        assertEquals("40" to "39", p.historial().last().run { antes to despues })
     }
 
-    @Test fun unTurnoDeshechoSeMarcaYSeVuelveAlAnterior() {
-        val h = mesa().pasarTurno(0).deshacer(1).ajustar(0, VIDA, -1, 2).historial()
-        assertEquals(listOf(0 to false, 1 to true), h.map { it.jugador to it.anulado })
-    }
-
-    @Test fun repetirUnTurnoDeshechoAbreOtroGrupo() {
-        val h = mesa().pasarTurno(0).ajustar(1, VIDA, -1, 0).deshacer(1).deshacer(1).pasarTurno(2).historial()
-        assertEquals(listOf(1 to false, 1 to true), h.map { it.jugador to it.anulado })
-        assertEquals(listOf(0, 1), h.map { it.lineas.size })
+    /** No se enseñan, y tampoco descuadran los números de lo que se deshace con uno en medio. */
+    @Test fun losTurnosDeAntesNoSalen() {
+        val p = mesa().ajustar(0, VIDA, -1, 0).conTurno(1).ajustar(1, VIDA, -2, 2).conTurno(2)
+            .deshacer(3).deshacer(4).ajustar(0, VIDA, -5, 9000)
+        assertEquals(
+            listOf(
+                listOf("Jugador 1 pierde 5 vidas", "40", "35", false),
+                listOf("Jugador 2 pierde 2 vidas", "40", "38", true),
+                listOf("Jugador 1 pierde 1 vida", "40", "39", true),
+            ),
+            p.historial().map { listOf(it.texto, it.antes, it.despues, it.anulada) },
+        )
+        assertEquals(35, p.estado().jugadores[0].vida)
     }
 
     @Test fun aviso() {

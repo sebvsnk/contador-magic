@@ -36,6 +36,7 @@ class PartidaCompletaTest {
     }
 
     private fun moler(noTierras: Int) {
+        app.tocarEn("Radiación de Leo: 3")
         tocarTexto("Muele 3 por radiación")
         repeat(noTierras) { app.tocarEn("Añadir uno") }
         app.onNodeWithTag("molidas").assertTextEquals("$noTierras")
@@ -49,7 +50,7 @@ class PartidaCompletaTest {
         nombres.forEachIndexed { i, n -> app.onNodeWithContentDescription("Nombre de Jugador ${i + 1}").performTextInput(n) }
         app.onNodeWithContentDescription("Empieza Jugador 1").performSemanticsAction(SemanticsActions.OnClick)
         tocarTexto("Empezar con 6 jugadores")
-        app.onNodeWithContentDescription("Ronda 1. Turno de Ana").assertIsDisplayed()
+        app.onNodeWithContentDescription("Nombre de Ana. Empieza").assertIsDisplayed()
 
         app.tocarEn("Restar 1 vida a Leo")
         app.tocarEn("Restar 1 vida a Iván", mantener = true)
@@ -64,19 +65,12 @@ class PartidaCompletaTest {
         poner("Daño de comandante de Ana a Mía: 0", 5)
         listOf("40", "39", "35", "41", "40", "30").forEachIndexed { i, v -> app.vidas(i + 1, v) }
 
-        tocarTexto("Pasar turno")
         moler(2)
         app.vidas(2, "37")
         app.tocarEn("Deshacer")
         app.vidas(2, "39")
-        app.tocarEn("Deshacer")
-        app.onNodeWithContentDescription("Ronda 1. Turno de Ana").assertIsDisplayed()
-        tocarTexto("Pasar turno")
         moler(1)
         app.vidas(2, "38")
-
-        repeat(11) { tocarTexto("Pasar turno") }
-        app.onNodeWithContentDescription("Ronda 3. Turno de Ana").assertIsDisplayed()
 
         poner("Veneno de Leo: 2", 8)
         app.onNodeWithContentDescription("Nombre de Leo. Eliminado por veneno").assertIsDisplayed()
@@ -89,11 +83,10 @@ class PartidaCompletaTest {
         repeat(4) { app.tocarEn("Restar 1 vida a Sol", mantener = true) }
         repeat(3) { app.tocarEn("Restar 1 vida a Iván", mantener = true) }
         app.onNodeWithContentDescription("Gana Ana").assertIsDisplayed()
-        app.onNodeWithText("Pasar turno").assertDoesNotExist()
 
         app.tocarEn("Historial")
-        val lineas = vm.ui.value.partida!!.historial().flatMap { it.lineas }
-        // Siete cambios de la primera ronda, las dos moliendas y las cinco eliminaciones.
+        val lineas = vm.ui.value.partida!!.historial()
+        // Los siete cambios del principio, las dos moliendas y las cinco eliminaciones.
         assertTrue("${lineas.size} cambios", lineas.size >= 14)
         for (l in lineas) {
             val leida = if (l.anulada) "Deshecho: ${l.texto}" else l.texto
@@ -104,10 +97,5 @@ class PartidaCompletaTest {
             )
         }
         assertEquals("Leo muele 3 por radiación y pierde 2 vidas", lineas.single { it.anulada }.texto)
-        app.onNodeWithTag("registro").performScrollToNode(
-            SemanticsMatcher("turno deshecho") { n ->
-                n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Ronda 1, turno de Leo" } == true
-            },
-        )
     }
 }

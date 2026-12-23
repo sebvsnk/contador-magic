@@ -22,7 +22,6 @@ import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.extras
-import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -74,14 +73,13 @@ class AbajoTest {
     }
 
     @Test fun losBotonesDeLaIslaCabenEnLasDosVistas() {
-        app.mesa(partida(4, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1).pasarTurno(2))
+        app.mesa(partida(4, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1))
         for (vuelta in 1..2) {
             app.waitForIdle()
-            app.onNodeWithText("Pasar turno").fetchSemanticsNode().seLeeEntero()
             val botones = listOf(
-                "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Girar la mesa", "Es de día. Pasar a la noche", "Moneda y dados",
+                "Deshacer", "Historial", "Girar la mesa", "Es de día. Pasar a la noche", "Moneda y dados",
                 "Más opciones de la mesa", "Preguntar al árbitro",
-            ).map(::que) + enUnidades(app.onNodeWithText("Pasar turno").fetchSemanticsNode().boundsInRoot)
+            ).map(::que)
             botones.forEachIndexed { i, a ->
                 assertTrue("$a", a.left >= 0 && a.top >= 0 && a.right <= 1280 && a.bottom <= 800)
                 for (b in botones.drop(i + 1)) assertFalse("$a y $b", a.deflate(0.5f).overlaps(b.deflate(0.5f)))
@@ -90,16 +88,16 @@ class AbajoTest {
         }
     }
 
-    @Test fun elRivalQueSaleSeEscribeUnaSolaVez() {
+    @Test fun quienSaleSeEscribeUnaSolaVez() {
         val vm = app.mesa(partida(4))
         app.girarLaMesa()
         app.tocarEn("Moneda y dados")
-        app.tocarEn(app.onNodeWithText("Rival al azar"))
+        app.tocarEn(app.onNodeWithText("Jugador al azar"))
         app.waitForIdle()
-        val rival = "Jugador ${vm.tiradas.single().resultado + 1}"
-        app.onNodeWithContentDescription("$rival. Lanzar otra vez").assertIsDisplayed()
+        val elegido = "Jugador ${vm.tiradas.single().resultado + 1}"
+        app.onNodeWithContentDescription("$elegido. Lanzar otra vez").assertIsDisplayed()
         // En su panel y en el resultado, sin la copia para quien estaría enfrente.
-        app.onAllNodesWithText(rival, useUnmergedTree = true).assertCountEquals(2)
+        app.onAllNodesWithText(elegido, useUnmergedTree = true).assertCountEquals(2)
     }
 
     private fun Partida.conCinta(jugador: Int) =

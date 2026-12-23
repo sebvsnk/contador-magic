@@ -159,8 +159,7 @@ class MesaViewModelTest {
     @Test fun molerNuncaPasaDeLoQueQueda() = runTest {
         almacen.guardar(mesa().ajustar(1, RADIACION, 2, 0))
         val vm = vm()
-        vm.pasarTurno()
-        vm.moler(5)
+        vm.moler(1, 5)
         assertEquals(38 to 0, vm.partida.estado().jugadores[1].run { vida to radiacion })
     }
 

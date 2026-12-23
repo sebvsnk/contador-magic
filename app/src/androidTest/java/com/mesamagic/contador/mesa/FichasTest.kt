@@ -21,7 +21,6 @@ import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.PAUPER
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
-import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -76,8 +75,9 @@ class FichasTest {
         texto("Daño de comandante").assertDoesNotExist()
     }
 
-    @Test fun molerDesdeElAviso() {
-        app.mesa(partida().ajustar(1, RADIACION, 3, 0).pasarTurno(1))
+    @Test fun noSeMuelenMasDeLasQueHay() {
+        app.mesa(partida().ajustar(1, RADIACION, 3, 0))
+        app.tocarEn("Radiación de Jugador 2: 3")
         pulsarTexto("Muele 3 por radiación")
         texto("¿Cuántas no eran tierra?").assertIsDisplayed()
         app.onNodeWithTag("molidas").assertTextEquals("0")
@@ -90,14 +90,14 @@ class FichasTest {
         texto("Muele 1 por radiación").assertDoesNotExist()
     }
 
-    @Test fun pasarElTurnoNoDesviaLosToquesDeOtroJugador() {
+    @Test fun loQueHaceOtroNoDesviaLosToques() {
         val vm = app.mesa(partida())
         app.tocarEn("Daño de comandante de Jugador 2 a Jugador 1: 0")
         app.waitForIdle()
         val mas = app.onNodeWithContentDescription("Añadir uno").fetchSemanticsNode().boundsInRoot.center -
             app.onNodeWithTag("lienzo").fetchSemanticsNode().boundsInRoot.topLeft
         app.enMesa { click(mas) }
-        vm.pasarTurno()
+        vm.tocar(1, VIDA, -1)
         app.waitForIdle()
         repeat(2) { app.enMesa { click(mas) } }
         app.waitForIdle()
@@ -125,16 +125,18 @@ class FichasTest {
         texto("Sigue en juego").assertDoesNotExist()
     }
 
-    @Test fun laPreguntaDeRadiacionNoVuelveEnOtraRonda() {
-        val vm = app.mesa(partida(2).ajustar(1, RADIACION, 3, 0).pasarTurno(1))
+    @Test fun laPreguntaDeRadiacionSeVaSiYaNoLaTiene() {
+        val vm = app.mesa(partida(2).ajustar(1, RADIACION, 3, 0))
+        app.tocarEn("Radiación de Jugador 2: 3")
         app.tocarEn(texto("Muele 3 por radiación"))
         texto("¿Cuántas no eran tierra?").assertIsDisplayed()
-        repeat(2) {
-            vm.pasarTurno()
-            app.waitForIdle()
-            texto("¿Cuántas no eran tierra?").assertDoesNotExist()
-        }
-        texto("Muele 3 por radiación").assertIsDisplayed()
+        vm.deshacer()
+        app.waitForIdle()
+        texto("¿Cuántas no eran tierra?").assertDoesNotExist()
+        vm.tocar(1, RADIACION, 2)
+        app.waitForIdle()
+        texto("¿Cuántas no eran tierra?").assertDoesNotExist()
+        ver("Radiación de Jugador 2: 2")
     }
 
     @Test fun eliminadoYSigueEnJuego() {
@@ -160,7 +162,7 @@ class FichasTest {
         app.tocarEn("Restar 1 vida a Jugador 1")
         texto("Gana la partida").assertIsDisplayed()
         ver("Gana Jugador 2")
-        texto("Pasar turno").assertDoesNotExist()
+        texto("Nueva partida").assertIsDisplayed()
         repeat(4) { app.tocarEn("Restar 1 vida a Jugador 2", mantener = true) }
         ver("Nadie queda en pie")
     }

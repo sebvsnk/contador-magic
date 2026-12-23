@@ -265,7 +265,7 @@ enum class Dibujo(val capas: List<Capa>) {
             ),
         ),
     ),
-    RIVAL(
+    AL_AZAR(
         listOf(
             Capa(
                 "M16 16L16 2A14 14 0 0 1 28.120 23Z",
@@ -455,7 +455,7 @@ fun dibujo(titulo: Titulo): Dibujo = if (titulo == Titulo.MONARCA) Dibujo.MONARC
 /** La moneda enseña el lado que ha salido; sin [resultado], la cara. */
 fun dibujo(que: Azar, resultado: Int = 1): Dibujo = when (que) {
     Azar.MONEDA -> if (resultado == 1) Dibujo.CARA else Dibujo.SELLO
-    Azar.RIVAL -> Dibujo.RIVAL
+    Azar.JUGADOR -> Dibujo.AL_AZAR
     Azar.D4 -> Dibujo.D4
     Azar.D6 -> Dibujo.D6
     Azar.D8 -> Dibujo.D8

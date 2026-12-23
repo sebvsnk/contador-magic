@@ -79,17 +79,15 @@ class TocarTest {
         app.vidas(5, "40")
     }
 
-    @Test fun laIslaPasaElTurnoYDeshace() {
+    @Test fun laIslaDeshace() {
         app.mesa(partida(2))
-        fun ver(que: String) = app.onNodeWithContentDescription(que).assertIsDisplayed()
-        ver("Ronda 1. Turno de Jugador 1")
-        app.tocarEn(app.onNodeWithText("Pasar turno"))
-        ver("Ronda 1. Turno de Jugador 2")
-        app.onNodeWithText("Su turno").assertIsDisplayed()
-        app.tocarEn(app.onNodeWithText("Pasar turno"))
-        ver("Ronda 2. Turno de Jugador 1")
+        app.tocarEn("Restar 1 vida a Jugador 1")
+        app.tocarEn("Restar 1 vida a Jugador 2")
         app.tocarEn("Deshacer")
-        ver("Ronda 1. Turno de Jugador 2")
+        app.vidas(1, "39")
+        app.vidas(2, "40")
+        app.tocarEn("Deshacer")
+        app.vidas(1, "40")
     }
 
     /** La isla flota sobre los paneles: fallar un botón por poco no debe cambiarle las vidas a nadie. */
@@ -97,7 +95,7 @@ class TocarTest {
         val vm = app.mesa(partida(4))
         app.waitForIdle()
         val antes = vm.ui.value.partida
-        for ((x, y) in listOf(345 to 390, 382 to 410, 483 to 380, 483 to 421, 535 to 400, 600 to 400, 744 to 374, 946 to 426, 640 to 352)) app.toque(x, y)
+        for ((x, y) in listOf(429 to 400, 483 to 380, 483 to 421, 535 to 400, 744 to 373, 797 to 400, 851 to 410, 640 to 352)) app.toque(x, y)
         app.waitForIdle()
         assertEquals(antes, vm.ui.value.partida)
     }

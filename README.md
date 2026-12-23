@@ -21,14 +21,15 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con el mismo botón.
 - **Los paneles llegan hasta los bordes**, con el nombre y los contadores en placas de vidrio sobre la ilustración, y los botones de la mesa en el centro, alrededor del micrófono.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
-- **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
-- **Monarca e iniciativa:** desde que alguien las toma, cada panel enseña de quién son y se pasan con un toque. Si queda eliminado quien las tenía, pasan solas a quien dicen las reglas.
+- **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 de un toque.
+- **Monarca e iniciativa:** desde que alguien las toma, cada panel enseña de quién son y se pasan con un toque. Si queda eliminado quien las tenía, quedan libres hasta que alguien las toque.
 - **A cada rival:** «cada oponente pierde 3 vidas» se apunta de una vez, con lo que gana quien lo hace, y se deshace de una vez.
 - **Día y noche**, con un sol o una luna en el centro desde que hace falta.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
-- **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
-- **Moneda, dados y rival al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados de la mesa. Cada tirada queda en el historial y no se puede deshacer.
-- **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
+- **Sin turnos que pasar:** nadie tiene que avisar a la app de que ha acabado. Solo sortea quién empieza.
+- **Radiación:** al abrir su contador, dice cuántas cartas se muelen, pregunta cuántas no eran tierra y hace las dos restas.
+- **Moneda, dados y jugador al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados de la mesa. Cada tirada queda en el historial y no se puede deshacer.
+- **Historial**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, o tocándolo entre los jugados hace poco, y se puede quitar. Sin conexión, el contador funciona igual.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
@@ -83,7 +84,7 @@ Kotlin y Jetpack Compose, en un solo módulo:
 
 | Carpeta | Contenido |
 | --- | --- |
-| [`juego`](app/src/main/java/com/mesamagic/contador/juego) | Reglas, turnos, deshacer e historial. No depende de Android |
+| [`juego`](app/src/main/java/com/mesamagic/contador/juego) | Reglas, deshacer e historial. No depende de Android |
 | [`guardado`](app/src/main/java/com/mesamagic/contador/guardado) | La partida en curso y la anterior |
 | [`cartas`](app/src/main/java/com/mesamagic/contador/cartas) | Buscar comandantes en Scryfall y guardar sus ilustraciones |
 | [`arbitro`](app/src/main/java/com/mesamagic/contador/arbitro) | Entender la pregunta, reglamento, cartas, dictado y descargas. Sus respuestas están en [`resources/arbitro`](app/src/main/resources/arbitro) |
