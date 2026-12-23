@@ -66,13 +66,15 @@ El dictado es el de Android, dentro de la tablet. Entiende bien los nombres de c
 
 ## Instalarla
 
-Necesita Android 13 o posterior. No está en Google Play y aquí no hay un APK para descargar, así que hay que crearlo:
+Necesita Android 13 o posterior. No está en Google Play: descarga el APK de la [última versión](https://github.com/sebvsnk/contador-magic/releases/latest) y sigue la [guía de instalación](docs/instalar.md).
+
+Para crearlo tú:
 
 1. Instala [Android Studio](https://developer.android.com/studio) con la plataforma Android 37.
 2. Abre la carpeta del proyecto en Android Studio y, en su terminal, ejecuta `./gradlew assembleRelease` (en Windows, `.\gradlew assembleRelease`).
 3. Copia `app/build/outputs/apk/release/app-release.apk` a la tablet y sigue la [guía de instalación](docs/instalar.md).
 
-El APK se firma con la clave de depuración del ordenador que lo crea. Para actualizar la app sin perder la partida, usa siempre el mismo.
+El APK se firma con la clave de depuración del ordenador que lo crea. Uno creado por ti no puede actualizar el de la descarga, ni al revés: habría que desinstalar la app, y se pierde la partida.
 
 ## Para desarrollar
 
