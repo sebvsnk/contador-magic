@@ -1933,9 +1933,8 @@ r 701.21a Sacrificar | 601.2h Pagar costes
 
 sacrificar-respuesta
 t sacrificar responder
-? ¿Puedo sacrificar una criatura en respuesta a un hechizo que la hace objetivo?
-? ¿Puedo sacrificar mi criatura antes de que me la exilien?
 ? Me van a quitar una criatura, ¿la puedo sacrificar en respuesta?
+? ¿Puedo sacrificar mi criatura en respuesta antes de que me la exilien?
 ? Quieren robarme una criatura, ¿puedo sacrificarla en respuesta?
 = Sí, si algo te deja sacrificarla en ese momento.
 - Hace falta una habilidad o un instantáneo que lo pida. No se puede sacrificar porque sí.
