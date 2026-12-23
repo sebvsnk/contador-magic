@@ -20,6 +20,9 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Un botón cambia de una a otra.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
 - **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
+- **Monarca e iniciativa:** desde que alguien las toma, cada panel enseña de quién son y se pasan con un toque. Si queda eliminado quien las tenía, pasan solas a quien dicen las reglas.
+- **A cada rival:** «cada oponente pierde 3 vidas» se apunta de una vez, con lo que gana quien lo hace, y se deshace de una vez.
+- **Día y noche**, con un sol o una luna en la barra desde que hace falta.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
 - **Moneda, dados y rival al azar:** dados de 4 a 20 caras, con el resultado en grande y legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
@@ -27,20 +30,20 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Es lo único que usa internet: sin conexión, el contador funciona igual.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
 
-| Formato | Vidas | Siempre a la vista | En los tres puntos |
+| Formato | Vidas | Siempre a la vista | Contadores en los tres puntos |
 | --- | --- | --- | --- |
 | Commander | 40 | Daño de comandante e impuesto | Todos |
 | Brawl | 30 (25 si son 2) | Impuesto | Todos menos radiación y experiencia |
 | Estándar, Modern y Pauper | 20 | Solo las vidas | Todos menos radiación y experiencia |
 | A tu medida | 30 | Daño de comandante e impuesto | Todos |
 
-Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato.
+Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato. El monarca, la iniciativa, «A cada rival» y el día y la noche están en los tres puntos de todos.
 
 ![El historial: cada cambio con su hora, los deshechos tachados y la tabla de daño de comandante](docs/capturas/historial.png)
 
 ## Estado
 
-- El contador está completo y ya se usa en una tablet. **La mesa de dos jugadores, los tres puntos y los dados solo se han probado en un emulador.**
+- El contador está completo y ya se usa en una tablet. **La mesa de dos jugadores, los tres puntos, los dados, el monarca, «A cada rival» y el día y la noche solo se han probado en un emulador.**
 - El micrófono del centro todavía solo muestra un aviso. Será un árbitro por voz que resuelva dudas citando las reglas oficiales. Está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
 - Está pensada para una Galaxy Tab S10 FE (10,9", horizontal). En otros tamaños se ve, pero no está ajustada.
 

@@ -20,6 +20,9 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Tres puntos:** en plena partida se encuentran a la primera, los nombres del menú se leen con seis jugadores y no se abren sin querer.
 - [ ] **Maná flotante:** da tiempo a apuntarlo mientras se juega, y los botones de cada color se aciertan con el dedo.
 - [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Nadie lo abre sin querer al ir a «Pasar turno».
+- [ ] **Monarca e iniciativa:** se ve de un vistazo quién las tiene, también en los paneles oscuros, y nadie se las lleva sin querer al tocar su nombre.
+- [ ] **A cada rival:** se entiende sin explicarlo, y da tiempo a ver cuánto ha perdido cada uno.
+- [ ] **Día y noche:** el sol y la luna se distinguen desde los seis sitios.
 - [ ] Apoyar la mano o una carta en el borde no cambia las vidas.
 - [ ] **Fluidez:** los números, el destello y el estallido se mueven sin tirones con seis jugadores, también con seis ilustraciones.
 - [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.
