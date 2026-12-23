@@ -114,7 +114,7 @@ fun Tirar(
                 for (dado in fila) Lanzar(
                     dado, dado.name, salida, tirar,
                     Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Lanzar un dado de ${dado.caras}" },
-                    icono = 26,
+                    icono = if (columnas == 3) 26 else 22,
                 )
             }
         }
@@ -141,7 +141,7 @@ private fun Lanzar(que: Azar, texto: String, salida: Salida?, tirar: (Azar) -> U
     Alignment.CenterVertically,
 ) {
     Icono(dibujo(que), icono.dp)
-    Linea(texto, letra(18, FontWeight.ExtraBold))
+    Linea(texto, letra(if (icono < 26) 16 else 18, FontWeight.ExtraBold))
 }
 
 /**

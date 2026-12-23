@@ -53,6 +53,14 @@ class SitioTest {
         assertEquals("Los dos miran al mismo lado", listOf(true, true), s.map { it.abajo })
     }
 
+    @Test fun elCreditoVaLejosDelMicrofono() {
+        fun derecha(s: List<Sitio>) = s.map { it.creditoALaDerecha }
+        assertEquals(listOf(true, false, true, false), derecha(sitios(4)))
+        assertEquals("Los de en medio, a su izquierda", listOf(true, false, false, true, false, false), derecha(sitios(6)))
+        assertEquals(listOf(false, true), derecha(sitios(2, LADO)))
+        assertEquals(listOf(false, false), derecha(sitios(2, VERTICAL)))
+    }
+
     @Test fun laIslaVaEnElCentroDeLaMesa() {
         assertEquals(Caja(330f, 370f, 620f, 60f), isla(FILAS, dados = false))
         assertEquals(Caja(120f, 12f, 1040f, 60f), isla(LADO, dados = true))

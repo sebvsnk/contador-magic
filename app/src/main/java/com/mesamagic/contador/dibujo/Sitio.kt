@@ -105,6 +105,9 @@ data class Sitio(
     /** Los paneles de una fila de dos, el doble de anchos que los de una de tres. */
     val amplio = !medidas.grande && ancho > 500
 
+    /** El crédito de la ilustración va arriba, en el lado que queda lejos del micrófono. */
+    val creditoALaDerecha = ancho < ANCHO_MESA / 2 && (x + ancho / 2 - ANCHO_MESA / 2).let { if (abajo) it > 1 else it < -1 }
+
     /** El que tiene el micrófono encima. */
     val centrado = !medidas.grande && abs(x + ancho / 2 - ANCHO_MESA / 2) < 1
 

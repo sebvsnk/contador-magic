@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -265,21 +265,30 @@ private val PINCEL = camino("M15 1L7 8.5L9 10.5ZM6 9.5C3.5 9.5 4 13 1 14.5C5 15.
 /** Quién pintó la ilustración: Scryfall pide nombrarlo. */
 @Composable
 private fun Credito(sitio: Sitio, artista: String) {
-    val y = sitio.medidas.tope - if (sitio.medidas.grande) 0 else 4
-    val x = sitio.izquierda(y, y + 16) + if (sitio.medidas.grande) 20 else 13
-    Row(
-        Modifier
-            .offset(x.dp, y.dp)
-            .widthIn(max = if (sitio.medidas.grande) 220.dp else 118.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color(0x8C090B0E))
-            .padding(horizontal = 6.dp)
-            .clearAndSetSemantics { contentDescription = "Ilustración de $artista" },
-        Arrangement.spacedBy(3.dp),
-        Alignment.CenterVertically,
+    val grande = sitio.medidas.grande
+    val alto = if (sitio.centrado) 30f else 16f
+    val y = sitio.medidas.tope + if (grande) 10 else -4
+    val margen = if (grande) 20 else 13
+    val desde = sitio.izquierda(y, y + alto) + margen
+    val hasta = sitio.derecha(y, y + alto) - margen
+    // En los paneles de en medio, el micrófono está justo al lado: ahí un nombre largo va en dos líneas, entero.
+    val ancho = if (sitio.centrado) 94f else 220f
+    Box(
+        Modifier.offset((if (sitio.creditoALaDerecha) hasta - ancho else desde).dp, y.dp).width(ancho.dp),
+        if (sitio.creditoALaDerecha) Alignment.TopEnd else Alignment.TopStart,
     ) {
-        Canvas(Modifier.size(9.dp)) { enUnidades { scale(9 / 16f, Offset.Zero) { drawPath(PINCEL, Color(CREMA)) } } }
-        Linea(artista, letra(12, linea = 16))
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0x8C090B0E))
+                .padding(horizontal = 6.dp)
+                .clearAndSetSemantics { contentDescription = "Ilustración de $artista" }
+                .testTag("credito${sitio.jugador + 1}"),
+            Arrangement.spacedBy(3.dp),
+        ) {
+            Canvas(Modifier.padding(top = 3.5.dp).size(9.dp)) { enUnidades { scale(9 / 16f, Offset.Zero) { drawPath(PINCEL, Color(CREMA)) } } }
+            BasicText(artista, style = letra(12, linea = 15), maxLines = if (sitio.centrado) 2 else 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

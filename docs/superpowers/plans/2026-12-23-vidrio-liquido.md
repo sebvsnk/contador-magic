@@ -59,7 +59,8 @@
 
 - [ ] La situación de cada jugador va en la segunda línea de su nombre: «Su turno», «Muele 3 por radiación», «Eliminado sin vidas», «Sigue en juego», «Gana la partida» o, si no hay nada que decir, su comandante. Tocarla hace lo que hacía el aviso.
 - [ ] El menú de los tres puntos enseña las trece opciones en una sola hoja.
-- [ ] Quien cae conserva su ilustración, en gris.
+- [ ] Quien cae vuelve al cristal roto, como hasta ahora. La maqueta le ponía la ilustración en gris, pero Scryfall pide no quitarles el color.
+- [ ] El nombre del artista va en pequeño arriba a la izquierda: la maqueta lo había perdido.
 - [ ] Adaptar las pruebas que miran posiciones y pasarlas.
 - [ ] Commit.
 
