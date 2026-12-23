@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -187,6 +188,26 @@ class FichasTest {
         app.mesa(partida())
         fun centro(tag: String) = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
         for (i in 1..6) assertEquals("Jugador $i", (centro("menos$i") + centro("mas$i")) / 2, centro("vida$i"), 45f)
+    }
+
+    /** El nombre, en el centro de su placa, y los contadores, en el del panel. Con uno más, también. */
+    @Test fun elNombreYLosContadoresVanCentrados() {
+        app.mesa(partida(4))
+        fun caja(descripcion: String) = app.onNodeWithContentDescription(descripcion).fetchSemanticsNode().boundsInRoot
+        fun comprobar(ultimo: String) {
+            app.waitForIdle()
+            for (i in 1..4) {
+                val placa = app.onNode(hasContentDescription("Nombre de Jugador $i", substring = true)).fetchSemanticsNode().boundsInRoot
+                val texto = app.onNodeWithTag("nombre$i", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                assertEquals("Nombre de $i", placa.center.x, texto.center.x, 4f)
+            }
+            val desde = caja("Daño de comandante de Jugador 2 a Jugador 1: 0").left
+            assertEquals("Hasta $ultimo", caja("Jugador 1").center.x, (desde + caja(ultimo).right) / 2, 4f)
+        }
+        comprobar("Impuesto de comandante de Jugador 1: 0")
+        app.elegir("Tesoros", "Jugador 1")
+        app.tocarEn(app.onNodeWithText("Listo"))
+        comprobar("Tesoros de Jugador 1: 1")
     }
 
     @Test fun lasCifrasDeLosContadoresCabenEnSuFicha() {

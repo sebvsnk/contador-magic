@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -251,7 +252,7 @@ private fun Nombre(
             { abrir(Abierto.Nombre) },
         ),
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = if (grande) 24.dp else 18.dp), Arrangement.Center) {
+        Column(Modifier.fillMaxSize().padding(horizontal = if (grande) 24.dp else 18.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             val alto = if (grande) 26 else 21
             Linea(nombre, letra(alto, FontWeight.ExtraBold, tinta, alto + 2), Modifier.testTag("nombre${i + 1}"))
             val segunda = situacion ?: partida.config.jugadores[i].comandante
@@ -322,7 +323,8 @@ private fun Muelle(
     val fijos = partida.config.formato.fijos
     Placa(cristal, reparto.muelle, tinteDeMuelle(sitio.jugador), radio = sitio.medidas.radio, lente = LENTE_PLACA) {
         Box(Modifier.fillMaxSize().padding(reparto.relleno.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(reparto.hueco.dp)) {
+            val desde = reparto.contadores.x - reparto.muelle.x - reparto.relleno
+            Row(Modifier.offset(desde.dp), Arrangement.spacedBy(reparto.hueco.dp)) {
                 if (Contador.COMANDANTE in fijos) {
                     for (rival in 0 until sitio.jugadores) if (rival != sitio.jugador) {
                         val dano = jugador.dano[rival]

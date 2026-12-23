@@ -190,6 +190,28 @@ class RepartoTest {
         }
     }
 
+    /** En el centro del muelle, haya los que haya. Cuando no caben ahí, tan a la derecha como dejan los tres puntos. */
+    @Test fun losContadoresVanCentrados() {
+        for (s in todos) for (elegidos in 0..9) for (dano in listOf(true, false)) {
+            val r = Reparto(s, elegidos, conDano = dano, conImpuesto = dano)
+            val caso = "Jugador ${s.jugador + 1} de ${s.jugadores}, ${s.medidas.alto}, $elegidos contadores, daño $dano"
+            val c = r.contadores
+            // Sin ninguno, el muelle es solo los tres puntos: no hay nada que centrar.
+            if (c.ancho == 0f) continue
+            val puntos = r.muelle.derecha - r.relleno - r.anchoMenu
+            assertTrue("$caso: se sale por la izquierda, $c", c.x >= r.muelle.x + r.relleno - 0.01f)
+            assertTrue("$caso: pisa los tres puntos, $c", c.derecha <= puntos - r.hueco + 0.01f)
+            val centro = r.muelle.x + r.muelle.ancho / 2
+            val topa = puntos - r.hueco - c.derecha < 0.5f
+            assertTrue("$caso: $c no está en $centro", topa || kotlin.math.abs(c.x + c.ancho / 2 - centro) < 0.5f)
+        }
+        reparto(4, 1, 0).run {
+            assertEquals("Tres rivales y el impuesto", 330f, contadores.ancho)
+            assertEquals(muelle.x + muelle.ancho / 2, contadores.x + contadores.ancho / 2, 0.01f)
+        }
+        reparto(4, 1, 1).run { assertEquals("Uno más los ensancha hacia los dos lados", 394f, contadores.ancho) }
+    }
+
     @Test fun lasHojasNoSeSalen() {
         for (s in todos) for (hoja in Hoja.entries) {
             val c = Reparto(s, 0).hoja(hoja, 13)

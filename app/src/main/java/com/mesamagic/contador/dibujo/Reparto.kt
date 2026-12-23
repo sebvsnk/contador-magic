@@ -68,6 +68,19 @@ class Reparto(
         tramo.copy(x = tramo.x + round((tramo.ancho - ancho) / 2), ancho = ancho)
     }
 
+    /**
+     * Lo que ocupan el daño de los rivales, el impuesto y los contadores que caben: en el centro del muelle, haya los que
+     * haya. Si ahí no caben, tan a la derecha como dejan los tres puntos, que no se mueven.
+     */
+    val contadores: Caja = run {
+        val fichas = fijas + enMuelle
+        val piezas = if (rivales > 0) rivales + 1 + fichas else fichas
+        val ancho = rivales * anchoRival + (if (rivales > 0) SEPARACION else 0f) + fichas * anchoFicha + maxOf(0, piezas - 1) * hueco
+        val tope = muelle.derecha - relleno - anchoMenu - hueco - ancho
+        val x = minOf(muelle.x + (muelle.ancho - ancho) / 2, tope).coerceAtLeast(muelle.x + relleno)
+        Caja(x, muelle.y + relleno, ancho, muelle.alto - 2 * relleno)
+    }
+
     val enNombre: Int = (elegidos - enMuelle).let { minOf(it, if (m.grande) 4 else maxOf(2, it - 5)) }
     val enCinta: Int = elegidos - enMuelle - enNombre
 
