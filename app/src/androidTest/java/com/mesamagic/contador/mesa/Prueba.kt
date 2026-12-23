@@ -158,12 +158,10 @@ fun ComposeContentTestRule.elegir(que: String, jugador: String) {
     tocarEn("$que para $jugador")
 }
 
-/** Lo que solo hace falta de vez en cuando está detrás de los tres puntos de la isla. */
-fun ComposeContentTestRule.girarLaMesa() {
-    tocarEn("Más opciones de la mesa")
-    tocarEn(onNodeWithText("Girar la mesa"))
-}
+/** Está a la vista: detrás de los tres puntos no se encontraba. */
+fun ComposeContentTestRule.girarLaMesa() = tocarEn("Girar la mesa")
 
+/** Lo que solo hace falta de vez en cuando está detrás de los tres puntos de la isla. */
 fun ComposeContentTestRule.irANuevaPartida() {
     tocarEn("Más opciones de la mesa")
     tocarEn(onNodeWithText("Nueva partida"))

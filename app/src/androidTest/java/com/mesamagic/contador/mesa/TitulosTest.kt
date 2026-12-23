@@ -235,6 +235,7 @@ class TitulosTest {
         val vm = app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1).pasarTurno(2))
         val ronda = "Ronda 1. Turno de Jugador 2"
         val textos = listOf("Muele 13 por radiación", "Pasar turno")
+        val botones = botones + "Girar la mesa"
         barra(textos, botones + ronda)
         app.girarLaMesa()
         barra(textos, botones + ronda)

@@ -165,10 +165,17 @@ private fun enFilas(n: Int): List<Sitio> {
     }
 }
 
-/** El hueco de la isla en la mesa, sin girar. Con [dados] es más larga: lleva todo lo que se puede lanzar. */
+/**
+ * El hueco de la isla en la mesa, sin girar. Con dos jugadores lleva un botón más, y con [dados] es aún más larga:
+ * lleva todo lo que se puede lanzar.
+ */
 fun isla(disposicion: Disposicion, dados: Boolean): Caja {
     val vertical = disposicion == Disposicion.VERTICAL
-    val ancho = if (!dados) 620f else if (vertical) 780f else 1040f
+    val ancho = when {
+        !dados -> if (disposicion == Disposicion.FILAS) 620f else 726f
+        vertical -> 780f
+        else -> 1040f
+    }
     val alto = if (dados && vertical) 108f else 60f
     val (x, y) = centro(disposicion)
     return Caja(x - ancho / 2, y - alto / 2, ancho, alto)

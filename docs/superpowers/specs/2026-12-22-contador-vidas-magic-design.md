@@ -105,7 +105,7 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 - **Con dos jugadores hay dos mesas**, y las vidas van en el centro de la ilustración:
   - **Vertical**, la de siempre: cada uno ocupa un extremo corto de la tablet, frente a frente, y ve su ilustración casi entera.
   - **De izquierda a derecha**, con la tablet en horizontal: los dos del mismo lado, el jugador 1 a la izquierda y la isla arriba.
-  - «Girar la mesa», en los tres puntos de la isla, pasa de una a otra, y la app recuerda la última. En las dos, el jugador 1 está a la izquierda de la tablet.
+  - Un botón de la isla, junto al micrófono, pasa de una a otra, y la app recuerda la última. Dibuja cómo quedará la mesa. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde. En las dos, el jugador 1 está a la izquierda de la tablet.
   - «Nueva partida» y el historial siguen siempre en horizontal.
 - El orden de los turnos sigue el sentido del reloj.
 - Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**.
@@ -116,7 +116,7 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 
 En lugar de una barra de lado a lado, los botones de la mesa van en una placa de vidrio en el centro, alrededor del micrófono, y los paneles llegan hasta los bordes.
 
-- A la izquierda, la ronda, «Deshacer», «Historial» y, si hace falta, el sol o la luna. A la derecha, los dados, «Pasar turno» y tres puntos con «Nueva partida» y, con dos jugadores, «Girar la mesa».
+- A la izquierda, la ronda, «Deshacer», «Historial», con dos jugadores «Girar la mesa» y, si hace falta, el sol o la luna. A la derecha, los dados, «Pasar turno» y tres puntos con «Nueva partida».
 - El turno no se escribe ahí: lo dicen el borde ancho y el nombre en crema de quien lo tiene, con «Su turno» debajo.
 - Los avisos de que alguien gana, de que nadie queda en pie y de que no se puede guardar salen en el sitio de la ronda.
 - Los toques que caen entre sus botones no llegan a los paneles.

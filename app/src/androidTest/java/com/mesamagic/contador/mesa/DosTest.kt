@@ -91,9 +91,9 @@ class DosTest {
 
     @Test fun soloSeGiraConDos() {
         app.mesa(partida(3))
+        app.onNodeWithContentDescription("Girar la mesa").assertDoesNotExist()
         app.tocarEn("Más opciones de la mesa")
         app.onNodeWithText("Nueva partida").assertIsDisplayed()
-        app.onNodeWithText("Girar la mesa").assertDoesNotExist()
         app.tocarEn(app.onNodeWithText("Cerrar"))
         app.onNodeWithText("Pasar turno").assertIsDisplayed()
     }
@@ -134,7 +134,8 @@ class DosTest {
         for (vuelta in 1..2) {
             entero("Muele 13 por radiación")
             val botones = listOf(
-                "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Moneda y dados", "Más opciones de la mesa", "Preguntar al árbitro",
+                "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Girar la mesa", "Moneda y dados", "Más opciones de la mesa",
+                "Preguntar al árbitro",
             ).map(::que) + texto("Pasar turno")
             botones.forEachIndexed { i, a ->
                 assertTrue("$a", a.left >= 0 && a.top >= 0 && a.right <= 1280 && a.bottom <= 800)

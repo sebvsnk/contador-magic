@@ -120,18 +120,16 @@ fun Isla(
                 Ronda(partida, estado, ui.sinGuardar, Modifier.weight(1f))
                 BotonTrazo("Deshacer", DESHACER, 24, 20, alPulsar = vm::deshacer)
                 BotonTrazo("Historial", HISTORIAL, 24, 20) { vm.ir(Pantalla.HISTORIAL) }
+                if (disposicion != Disposicion.FILAS) {
+                    BotonTrazo("Girar la mesa", if (disposicion == Disposicion.VERTICAL) DE_LADO else DE_FRENTE, 30, 28, alPulsar = vm::girarMesa)
+                }
                 if (momento != null && !estado.terminada) SolOLuna(momento, vm::cambiarMomento)
             }
         }
         Box(Modifier.width(VACIO_CENTRAL.dp))
         Row(Modifier.weight(1f), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
             when {
-                mas -> {
-                    if (disposicion != Disposicion.FILAS) {
-                        BotonDeVidrio("Girar la mesa", { mas = false; vm.girarMesa() }, boton.weight(1.6f), RADIO_BOTON, 19, VAHO)
-                    }
-                    BotonClaro("Cerrar", { mas = false }, boton.weight(1f), RADIO_BOTON, 19)
-                }
+                mas -> BotonClaro("Cerrar", { mas = false }, boton.weight(1f), RADIO_BOTON, 19)
                 else -> {
                     BotonTrazo("Moneda y dados", DADO, 30, 28, alPulsar = abrirDados)
                     if (estado.terminada) BotonClaro("Nueva partida", { vm.ir(Pantalla.NUEVA) }, boton.weight(1f), RADIO_BOTON, 19, Color(DORADO))
@@ -176,6 +174,12 @@ private fun Ronda(partida: Partida, estado: Estado, sinGuardar: Boolean, modifie
 private const val DESHACER = "M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7"
 private const val HISTORIAL = "M3 5h14M3 10h14M3 15h9"
 private const val MAS = "M4 10h.01M10 10h.01M16 10h.01"
+
+/** Los dos jugadores como quedarán al pulsar, y una flecha que gira. */
+private const val DE_LADO =
+    "M5 11H23a2 2 0 0 1 2 2V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2ZM14 11V25M7 7a9 9 0 0 1 14 0M21 2.5V7H16.5"
+private const val DE_FRENTE =
+    "M5 3H15a2 2 0 0 1 2 2V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 14H17M21 7a9 9 0 0 1 0 14M25.5 21H21V16.5"
 private const val DADO =
     "M14 2.5L24 8.2V19.8L14 25.5L4 19.8V8.2ZM14 8L20 18H8ZM14 2.5V8M24 8.2L20 18L24 19.8M4 8.2L8 18L4 19.8"
 

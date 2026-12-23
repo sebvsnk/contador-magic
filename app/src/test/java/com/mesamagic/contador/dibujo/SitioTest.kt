@@ -63,6 +63,9 @@ class SitioTest {
 
     @Test fun laIslaVaEnElCentroDeLaMesa() {
         assertEquals(Caja(330f, 370f, 620f, 60f), isla(FILAS, dados = false))
+        // Con dos jugadores cabe además el botón que gira la mesa.
+        assertEquals(Caja(37f, 610f, 726f, 60f), isla(VERTICAL, dados = false))
+        assertEquals(Caja(277f, 12f, 726f, 60f), isla(LADO, dados = false))
         assertEquals(Caja(120f, 12f, 1040f, 60f), isla(LADO, dados = true))
         assertEquals(Caja(10f, 586f, 780f, 108f), isla(VERTICAL, dados = true))
         assertEquals(Caja(348f, 588f, 104f, 104f), microfono(VERTICAL))

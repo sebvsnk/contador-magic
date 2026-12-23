@@ -16,7 +16,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Con ilustraciones, los números se leen igual** desde los seis sitios, también sobre las más claras. Si molestan, se quitan en «Nueva partida» sin perder la partida.
 - [ ] **Seis personas tocando a la vez:** ningún toque se pierde ni va al panel de al lado. Probad también a pasar turno mientras otro suma daño de comandante.
 - [ ] **Gestos de Samsung.** Con varios dedos en la pantalla no salta la captura con la palma, la pantalla dividida ni el cambio de app. Si salta alguno, se quita en Ajustes › Funciones avanzadas › Movimientos y gestos.
-- [ ] **Con dos jugadores**, la mesa sale en vertical y cada uno lee la suya desde un extremo corto. «Girar la mesa», en los tres puntos del centro, los pone de izquierda a derecha, y la app recuerda la última.
+- [ ] **Con dos jugadores**, la mesa sale en vertical y cada uno lee la suya desde un extremo corto. El botón de los dos paneles con una flecha, a la izquierda del micrófono, los pone de izquierda a derecha, como un marcador, y la app recuerda la última. Girar la tablet no cambia nada: tumbada en la mesa, el sensor se confunde.
 - [ ] **Tres puntos:** en plena partida se encuentran a la primera, los nombres del menú se leen con seis jugadores y no se abren sin querer.
 - [ ] **La isla del centro:** «Deshacer», «Historial» y los dados se reconocen por su dibujo, y nadie pulsa «Pasar turno» sin querer al tocar su panel.
 - [ ] **Se ve de quién es el turno** desde los seis sitios, por el borde ancho y el nombre en crema.

@@ -17,7 +17,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 ## Qué hace
 
 - **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
-- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra en los tres puntos del centro.
+- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con un botón a la vista, junto al micrófono.
 - **Los paneles llegan hasta los bordes**, con el nombre y los contadores en placas de vidrio sobre la ilustración, y los botones de la mesa en el centro, alrededor del micrófono.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
 - **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
