@@ -22,6 +22,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
+- **Moneda, dados y rival al azar:** dados de 4 a 20 caras, con el resultado en grande y legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Es lo único que usa internet: sin conexión, el contador funciona igual.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
@@ -39,7 +40,7 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato.
 
 ## Estado
 
-- El contador está completo y ya se usa en una tablet. **La mesa de dos jugadores y los tres puntos solo se han probado en un emulador.**
+- El contador está completo y ya se usa en una tablet. **La mesa de dos jugadores, los tres puntos y los dados solo se han probado en un emulador.**
 - El micrófono del centro todavía solo muestra un aviso. Será un árbitro por voz que resuelva dudas citando las reglas oficiales. Está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
 - Está pensada para una Galaxy Tab S10 FE (10,9", horizontal). En otros tamaños se ve, pero no está ajustada.
 

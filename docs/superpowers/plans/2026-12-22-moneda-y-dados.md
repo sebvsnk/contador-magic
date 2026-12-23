@@ -35,9 +35,9 @@
 - `Estado.posibles(que: Azar): List<Int>` y `Partida.tirar(que: Azar, azar: Random, hora: Long)`. Sin resultados posibles, devuelve la misma partida.
 - `MesaViewModel.tirar(que: Azar)`.
 
-- [ ] Pruebas que fallan: salen todas las caras y ninguna otra; el rival nunca es quien tiene el turno ni alguien eliminado; sin rivales no pasa nada; tirar no cambia el estado; deshacer se salta la tirada; los toques seguidos se siguen agrupando con una tirada en medio; textos del historial y grupo correcto tras deshacer un turno; guardar y leer; una partida con solo tiradas se cambia por otra sin preguntar ni archivarla.
-- [ ] Construirlo y ver que pasan con `gradlew testDebugUnitTest`.
-- [ ] Commit.
+- [x] Pruebas que fallan: salen todas las caras y ninguna otra; el rival nunca es quien tiene el turno ni alguien eliminado; sin rivales no pasa nada; tirar no cambia el estado; deshacer se salta la tirada; los toques seguidos se siguen agrupando con una tirada en medio; textos del historial y grupo correcto tras deshacer un turno; guardar y leer; una partida con solo tiradas se cambia por otra sin preguntar ni archivarla.
+- [x] Construirlo y ver que pasan con `gradlew testDebugUnitTest`.
+- [x] Commit.
 
 ## Tarea 2: Botón, barra de dados y resultado
 
@@ -45,11 +45,11 @@
 
 **Usa:** todo lo de la tarea 1.
 
-- [ ] Pruebas que fallan: el resultado que se ve es el apuntado; tocarlo tira otra vez; dos toques seguidos son una tirada; cerrar devuelve la barra y no enseña el resultado viejo al volver a abrir; «Rival al azar» solo con dos rivales o más; ningún botón se pisa ni se sale en las tres mesas; un nombre de 16 letras cabe; los textos de la barra de siempre caben.
-- [ ] Construirlo, pasar las pruebas y commit.
+- [x] Pruebas que fallan: el resultado que se ve es el apuntado; tocarlo tira otra vez; dos toques seguidos son una tirada; cerrar devuelve la barra y no enseña el resultado viejo al volver a abrir; «Rival al azar» solo con dos rivales o más; ningún botón se pisa ni se sale en las tres mesas; un nombre de 16 letras cabe; los textos de la barra de siempre caben.
+- [x] Construirlo, pasar las pruebas y commit.
 
 ## Tarea 3: Repaso final
 
-- [ ] Todas las pruebas, con y sin emulador, y capturas de 2, 4 y 6 jugadores comparadas con la maqueta.
-- [ ] `README.md` y `docs/prueba-en-la-tablet.md` al día.
-- [ ] Revisar la rama entera y generar el APK. No se une a `main` ni se sube sin que la persona lo pida.
+- [x] Todas las pruebas, con y sin emulador, y capturas de 2, 4 y 6 jugadores comparadas con la maqueta.
+- [x] `README.md` y `docs/prueba-en-la-tablet.md` al día.
+- [x] Revisar la rama entera y generar el APK. No se une a `main` ni se sube sin que la persona lo pida.

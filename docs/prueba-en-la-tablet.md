@@ -19,6 +19,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Con dos jugadores**, la mesa sale en vertical y cada uno lee la suya desde un extremo corto. El botón junto a «Historial» los pone de izquierda a derecha, y la app recuerda la última.
 - [ ] **Tres puntos:** en plena partida se encuentran a la primera, los nombres del menú se leen con seis jugadores y no se abren sin querer.
 - [ ] **Maná flotante:** da tiempo a apuntarlo mientras se juega, y los botones de cada color se aciertan con el dedo.
+- [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Nadie lo abre sin querer al ir a «Pasar turno».
 - [ ] Apoyar la mano o una carta en el borde no cambia las vidas.
 - [ ] **Fluidez:** los números, el destello y el estallido se mueven sin tirones con seis jugadores, también con seis ilustraciones.
 - [ ] Al volver desde otra app, el primer toque funciona. En el emulador se perdían los de los primeros segundos, también en las apps de Android.

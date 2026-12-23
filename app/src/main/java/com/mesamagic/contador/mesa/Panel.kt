@@ -111,13 +111,13 @@ fun signo(n: Int): String = if (n < 0) "−${abs(n)}" else "$n"
 /**
  * El sitio de un jugador, girado hacia él. [pie] es lo que va bajo la repisa: contadores y nombre.
  * Con [enciende], el cristal aparece a oscuras y se ilumina al llegarle la vez. [cuadro] sustituye al cristal
- * mientras el jugador siga en pie.
+ * mientras el jugador siga en pie. [oscuro], de 0 a 1, es lo que se apaga si no es su momento.
  */
 @Composable
 fun Panel(
     sitio: Sitio,
     jugador: EstadoJugador,
-    activo: Boolean,
+    oscuro: Float,
     nombre: String,
     aviso: Int?,
     enciende: Boolean,
@@ -132,7 +132,7 @@ fun Panel(
     val vidrio = remember(sitio.jugador, caido, jugador.grieta) { vidrio(sitio.jugador, caido, jugador.grieta) }
     val cambioVida = paso(jugador.vida)
     val numero = avance(cambioVida, 340, LLEGA)
-    val velo = velo(if (caido) 0.35f else if (activo) 0f else 0.3f, enciende, turno = sitio.jugador)
+    val velo = velo(oscuro, enciende, turno = sitio.jugador)
     val medio = sitio.medio
     val medidas = sitio.medidas
     val signoIzq = maxOf(sitio.izquierda(138f) + medidas.margenSigno, medio - medidas.alcanceSigno)

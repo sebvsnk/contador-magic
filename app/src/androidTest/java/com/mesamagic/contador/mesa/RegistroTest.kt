@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Contador.COMANDANTE
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.PAUPER
@@ -58,6 +59,17 @@ class RegistroTest {
         app.onNode(linea("Deshecho: Jugador 2 pierde 3 vidas")).assertIsDisplayed()
         pulsarTexto("Volver a la mesa")
         app.vidas(2, "40")
+    }
+
+    @Test fun lasTiradasQuedanApuntadasYNoSeDeshacen() {
+        val vm = app.mesa(partida(4).ajustar(1, VIDA, -3, 0))
+        vm.tirar(Azar.D20)
+        vm.tirar(Azar.D20)
+        pulsarTexto("Historial")
+        app.onAllNodes(linea("Dado de 20: ")).assertCountEquals(2)
+        pulsarTexto("Deshacer lo último")
+        app.onNode(linea("Deshecho: Jugador 2 pierde 3 vidas")).assertIsDisplayed()
+        app.onAllNodes(linea("Dado de 20: ")).assertCountEquals(2)
     }
 
     @Test fun matrizDeComandante() {

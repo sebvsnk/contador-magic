@@ -133,7 +133,7 @@ class DosTest {
             entero("El árbitro llegará en la próxima versión")
             app.mainClock.advanceTimeBy(4000)
             val botones = listOf("Deshacer", "Historial", "Pasar turno", "Nueva partida").map(::texto) + que("Girar la mesa") +
-                que("Preguntar al árbitro")
+                que("Moneda y dados") + que("Preguntar al árbitro")
             botones.forEachIndexed { i, a ->
                 assertTrue("$a", a.left >= 0 && a.top >= 0 && a.right <= 1280 && a.bottom <= 800)
                 for (b in botones.drop(i + 1)) assertFalse("$a y $b", a.overlaps(b))

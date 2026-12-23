@@ -77,13 +77,20 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
     val avisos = avisos(partida, vm)
     // Cada jugador tiene lo suyo abierto. Nadie más se lo cierra: los toques que siguieran caerían en otro contador.
     val abiertos = remember(partida.config) { mutableStateMapOf<Int, Abierto>() }
+    var tirando by remember(partida.config) { mutableStateOf(false) }
+    val salida = if (tirando) salida(partida, estado) else null
     for (sitio in sitios) {
         val i = sitio.jugador
         val jugador = estado.jugadores[i]
         val nombre = partida.config.nombre(i)
-        val activo = estado.turno == i && jugador.causa == null
+        val oscuro = when {
+            // Hasta que se sabe qué rival ha salido, todos a oscuras.
+            salida?.rival != null -> if (salida.rival == i && !salida.girando) 0f else 0.7f
+            jugador.causa != null -> 0.35f
+            else -> if (estado.turno == i) 0f else 0.3f
+        }
         val cuadro = galeria.elegida(partida.config.jugadores[i].arte?.takeIf { ui.ilustraciones })
-        Panel(sitio, jugador, activo, nombre, avisos[i], enciende, cuadro, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
+        Panel(sitio, jugador, oscuro, nombre, avisos[i], enciende, cuadro, { vm.tocar(i, Contador.VIDA, it) }) { tinta ->
             val suyo = abiertos[i]
             val vigente = suyo?.takeIf { it.tieneSentido(i, estado) }
             // Se quita, no solo se esconde: si no, volvería a salir más adelante sin que nadie la pidiera.
@@ -92,8 +99,23 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
             Fichas(sitio, partida, estado, vigente, abrir, vm, tinta)
         }
     }
-    Barra(partida, estado, ui, vm, disposicion) { abiertos[estado.turno] = Abierto.Moler }
+    val vertical = disposicion == Disposicion.VERTICAL
+    Box(
+        Modifier
+            .offset(0.dp, disposicion.yBarra.dp)
+            .size(if (vertical) 800.dp else ANCHO.dp, if (vertical) 96.dp else 64.dp)
+            .background(Color(PLOMO)),
+    )
+    if (tirando) Tirar(partida.config, estado, salida, disposicion, vm::tirar) { tirando = false }
+    else Barra(partida, estado, ui, vm, disposicion, { tirando = true }) { abiertos[estado.turno] = Abierto.Moler }
 }
+
+val Disposicion.yBarra: Int
+    get() = when (this) {
+        Disposicion.FILAS -> 368
+        Disposicion.VERTICAL -> 592
+        Disposicion.LADO -> 0
+    }
 
 /** Una pregunta puede quedarse sin motivo estando abierta: al deshacer, al pasar el turno o si el jugador revive. */
 private fun Abierto.tieneSentido(jugador: Int, estado: Estado): Boolean = when (this) {
@@ -126,6 +148,7 @@ private fun Barra(
     ui: Ui,
     vm: MesaViewModel,
     disposicion: Disposicion,
+    abrirDados: () -> Unit,
     preguntarRadiacion: () -> Unit,
 ) {
     var arbitro by remember { mutableStateOf(false) }
@@ -158,27 +181,27 @@ private fun Barra(
     val izquierda: @Composable () -> Unit = {
         Boton("Deshacer", vm::deshacer, margen = margen) { Trazo("M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7") }
         Boton("Historial", { vm.ir(Pantalla.HISTORIAL) }, margen = margen) { Trazo("M3 5h14M3 10h14M3 15h9") }
-        if (disposicion != Disposicion.FILAS) Girar(vm::girarMesa)
+        if (disposicion != Disposicion.FILAS) BotonTrazo("Girar la mesa", GIRAR, 26, vm::girarMesa)
     }
     val derecha: @Composable () -> Unit = {
-        if (!estado.terminada) Boton("Pasar turno", vm::pasarTurno, fondo = CREMA, margen = if (vertical) 9 else 18)
-        Boton("Nueva partida", { vm.ir(Pantalla.NUEVA) }, fondo = if (estado.terminada) DORADO else null, margen = margen)
+        BotonTrazo("Moneda y dados", DADO, 28, abrirDados)
+        if (!estado.terminada) Boton("Pasar turno", vm::pasarTurno, fondo = CREMA, margen = if (vertical) 9 else 14)
+        val fondo = if (estado.terminada) DORADO else null
+        Boton("Nueva partida", { vm.ir(Pantalla.NUEVA) }, fondo = fondo, margen = if (vertical) 9 else 12)
     }
     if (vertical) {
-        Box(Modifier.offset(0.dp, 592.dp).size(800.dp, 96.dp).background(Color(PLOMO)))
         Box(Modifier.offset(14.dp, 597.dp).size(296.dp, 26.dp)) { formato(Modifier, TextAlign.Start) }
         Box(Modifier.offset(490.dp, 597.dp).size(296.dp, 26.dp).viva(), Alignment.CenterEnd) { turno() }
         Row(Modifier.offset(14.dp, 630.dp).size(296.dp, 48.dp), Arrangement.spacedBy(8.dp)) { izquierda() }
         Row(Modifier.offset(490.dp, 630.dp).size(296.dp, 48.dp), Arrangement.spacedBy(8.dp, Alignment.End)) { derecha() }
     } else {
-        val y = if (disposicion == Disposicion.LADO) 0 else 368
-        val fila = Arrangement.spacedBy(10.dp)
-        Box(Modifier.offset(0.dp, y.dp).size(ANCHO.dp, 64.dp).background(Color(PLOMO)))
+        val y = disposicion.yBarra
+        val fila = Arrangement.spacedBy(8.dp)
         Row(Modifier.offset(14.dp, (y + 8).dp).size(530.dp, 48.dp), fila, Alignment.CenterVertically) {
             izquierda()
             formato(Modifier.weight(1f).padding(end = 8.dp), TextAlign.End)
         }
-        Row(Modifier.offset(736.dp, (y + 8).dp).size(530.dp, 48.dp), fila, Alignment.CenterVertically) {
+        Row(Modifier.offset(728.dp, (y + 8).dp).size(538.dp, 48.dp), fila, Alignment.CenterVertically) {
             Column(Modifier.weight(1f).viva()) { turno() }
             derecha()
         }
@@ -194,16 +217,21 @@ private fun Barra(
 private fun Modifier.viva() = semantics { liveRegion = LiveRegionMode.Polite }
 
 /** Cambia entre las dos mesas de dos jugadores: frente a frente en vertical, o los dos del mismo lado. */
+private const val GIRAR = "M3 9h9v14H3ZM12 15h11v8H12M9 4h6a5 5 0 0 1 5 5v2M16.5 8 20 11.5 23.5 8"
+private const val DADO =
+    "M14 2.5L24 8.2V19.8L14 25.5L4 19.8V8.2ZM14 8L20 18H8ZM14 2.5V8M24 8.2L20 18L24 19.8M4 8.2L8 18L4 19.8"
+
+/** Botón cuadrado de la barra, solo con un dibujo de línea en un cuadro de [lado] unidades. */
 @Composable
-private fun Girar(alPulsar: () -> Unit) = Box(
+private fun BotonTrazo(descripcion: String, trazo: String, lado: Int, alPulsar: () -> Unit) = Box(
     Modifier
         .size(48.dp)
         .clip(Esquina)
         .border(1.dp, Color(BORDE), Esquina)
         .clickable(role = Role.Button, onClick = alPulsar)
-        .semantics { contentDescription = "Girar la mesa" },
+        .semantics { contentDescription = descripcion },
     Alignment.Center,
-) { Trazo("M3 9h9v14H3ZM12 15h11v8H12M9 4h6a5 5 0 0 1 5 5v2M16.5 8 20 11.5 23.5 8", 26) }
+) { Trazo(trazo, lado) }
 
 @Composable
 private fun AvisoRadiacion(muele: Int, alPulsar: () -> Unit) = Row(

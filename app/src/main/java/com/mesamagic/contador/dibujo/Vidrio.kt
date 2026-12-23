@@ -110,8 +110,11 @@ fun vidrio(jugador: Int, caido: Boolean, grieta: Int): Vidrio {
     )
 }
 
-/** El rosetón de la barra, en un cuadro de 160 × 160: un pétalo por jugador, encendido el de [activo]. */
-fun petalos(n: Int, activo: Int): List<Pieza> {
+/**
+ * El rosetón de la barra, en un cuadro de 160 × 160: un pétalo por jugador, encendido el de [activo].
+ * [dentro] es el radio del hueco del centro.
+ */
+fun petalos(n: Int, activo: Int, dentro: Int = 40): List<Pieza> {
     val filaAbajo = (n + 1) / 2
     fun punto(a: Double, r: Int) = String.format(Locale.ROOT, "%.1f %.1f", 80 + r * cos(a), 80 + r * sin(a))
     return List(n) { i ->
@@ -120,7 +123,8 @@ fun petalos(n: Int, activo: Int): List<Pieza> {
         val a = de + paso
         val color = COLORES[i].first
         Pieza(
-            "M${punto(de, 40)}L${punto(de, 75)}A75 75 0 0 1 ${punto(a, 75)}L${punto(a, 40)}A40 40 0 0 0 ${punto(de, 40)}Z",
+            "M${punto(de, dentro)}L${punto(de, 75)}A75 75 0 0 1 ${punto(a, 75)}" +
+                "L${punto(a, dentro)}A$dentro $dentro 0 0 0 ${punto(de, dentro)}Z",
             if (i == activo) color else mezcla(color, PLOMO, 0.62),
         )
     }
