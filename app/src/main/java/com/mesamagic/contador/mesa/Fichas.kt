@@ -62,8 +62,6 @@ import com.mesamagic.contador.juego.fijos
 import com.mesamagic.contador.juego.nombre
 import com.mesamagic.contador.juego.ultimoCadaRival
 
-/** Para lo que va sobre las pantallas de siempre, que no son de vidrio. */
-const val GRIS_BOTON = 0xFF2A2E36
 private const val ALFA_A_CERO = 0.72f
 
 /** Lo que alguien tiene abierto en su panel. */
@@ -110,13 +108,13 @@ private val Causa.porQue: String
     }
 
 /** Quienes tienen el vidrio claro, y encima la letra oscura. */
-private fun claro(jugador: Int) = jugador in 2..4
+fun claro(jugador: Int) = jugador in 2..4
 
 /** El fondo de las casillas de alguien: sobre el vidrio crema hace falta más oscuro. */
-private fun humo(jugador: Int) = if (jugador == 4) HUMO_DENSO else HUMO
+fun humo(jugador: Int) = if (jugador == 4) HUMO_DENSO else HUMO
 
 /** El vidrio de su muelle y de las hojas que se abren en él. */
-private fun tinteDeMuelle(jugador: Int) = Color(COLORES[jugador].first).let {
+fun tinteDeMuelle(jugador: Int) = Color(COLORES[jugador].first).let {
     Tinte(it.copy(alpha = 0.42f), it.copy(alpha = 0.62f), luz = if (claro(jugador)) 1.1f else 0.9f)
 }
 
@@ -127,7 +125,9 @@ private val TITULO_SUYO = Tinte(Color(0xF0F5F1E6))
 private val TITULO_AJENO = Tinte(Color(0x52090B0E))
 private val BURBUJA = Tinte(Color(0x80090B0E))
 
-private fun tinteDeNombre(jugador: Int) = Color(COLORES[jugador].first).let {
+fun tintaDeNombre(jugador: Int) = if (claro(jugador)) 0xFF14110C else 0xFFF6F2E8
+
+fun tinteDeNombre(jugador: Int) = Color(COLORES[jugador].first).let {
     if (claro(jugador)) Tinte(lerp(it, Color.White, 0.12f).copy(alpha = 0.82f), luz = 1.2f)
     else Tinte(it.copy(alpha = 0.72f), luz = 0.62f)
 }
@@ -199,16 +199,6 @@ fun Fichas(
 
 const val RELLENO_HOJA = 6
 
-private fun elegir(opcion: Opcion, jugador: Int, vm: MesaViewModel, abrir: (Abierto?) -> Unit) {
-    when (opcion) {
-        Opcion.MONARCA -> vm.tomar(jugador, Titulo.MONARCA)
-        Opcion.INICIATIVA -> vm.tomar(jugador, Titulo.INICIATIVA)
-        Opcion.MOMENTO -> vm.cambiarMomento()
-        else -> if (opcion.contador != null) vm.elegir(jugador, opcion.contador)
-    }
-    abrir(if (opcion == Opcion.CADA_RIVAL) Abierto.ACadaRival else opcion.contador?.let(::tira))
-}
-
 /**
  * El nombre y, debajo, lo que le pasa: si está eliminado, si tiene el turno, si muele… Si no le pasa nada, su comandante.
  * Tocarlo abre lo que se pueda hacer con ello, y mantenerlo pulsado, salir de la partida.
@@ -243,8 +233,7 @@ private fun Nombre(
     val tinta = when {
         causa != null -> CREMA
         suTurno || gana -> PLOMO
-        claro(i) -> 0xFF14110C
-        else -> 0xFFF6F2E8
+        else -> tintaDeNombre(i)
     }
     Placa(
         cristal, reparto.nombre,
@@ -255,7 +244,7 @@ private fun Nombre(
             else -> tinteDeNombre(i)
         },
         Modifier.tocarOMantener(
-            "Nombre de $nombre",
+            listOfNotNull("Nombre de $nombre", situacion).joinToString(". "),
             { if (muele > 0) abrir(Abierto.Moler) else if (causa != null || sigue) abrir(Abierto.Eliminado) },
             { abrir(Abierto.Nombre) },
         ),

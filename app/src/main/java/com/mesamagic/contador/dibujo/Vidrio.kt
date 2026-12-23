@@ -112,7 +112,7 @@ fun vidrio(jugador: Int, caido: Boolean, grieta: Int): Vidrio {
 }
 
 /**
- * El rosetón de la barra, en un cuadro de 160 × 160: un pétalo por jugador, encendido el de [activo].
+ * El rosetón del micrófono, en un cuadro de 160 × 160: un pétalo por jugador, encendido el de [activo].
  * [dentro] es el radio del hueco del centro.
  */
 fun petalos(n: Int, activo: Int, dentro: Int = 40): List<Pieza> {

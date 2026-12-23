@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -174,7 +173,7 @@ private fun Ronda(partida: Partida, estado: Estado, sinGuardar: Boolean, modifie
     }
     val turno = if (estado.terminada) "" else ". Turno de ${partida.config.nombre(estado.turno)}"
     Column(
-        modifier.clearAndSetSemantics {
+        modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
             contentDescription = "$arriba $abajo$turno"
         },

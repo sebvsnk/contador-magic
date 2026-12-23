@@ -3,10 +3,7 @@ package com.mesamagic.contador.mesa
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,42 +101,34 @@ fun Boton(
     alto: Int = 48,
     margen: Int = 16,
     tamano: Int = 18,
-    icono: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    Row(
+    Box(
         modifier
             .height(alto.dp)
             .clip(Esquina)
             .then(if (fondo == null) Modifier.border(1.dp, Color(BORDE), Esquina) else Modifier.background(Color(fondo)))
             .clickable(role = Role.Button, onClick = alPulsar)
             .padding(horizontal = margen.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center,
     ) {
-        icono?.invoke(this)
         Linea(texto, letra(tamano, if (fondo == null) FontWeight.Bold else FontWeight.ExtraBold, tinta))
     }
 }
 
-/** Botón cuadrado con un signo. Con [alMantener], mantenerlo pulsado hace otra cosa. */
+/** Botón cuadrado con un signo. */
 @Composable
 fun BotonSigno(
     signo: String,
     descripcion: String,
     alPulsar: () -> Unit,
-    modifier: Modifier = Modifier,
-    fondo: Long? = null,
-    alMantener: (() -> Unit)? = null,
 ) {
     Box(
-        modifier
+        Modifier
             .size(56.dp)
             .clip(Esquina)
-            .then(if (fondo == null) Modifier.border(1.dp, Color(BORDE), Esquina) else Modifier.background(Color(fondo)))
-            .then(
-                if (alMantener != null) Modifier.tocarOMantener(descripcion, alPulsar, alMantener)
-                else Modifier.clickable(role = Role.Button, onClick = alPulsar).semantics { contentDescription = descripcion },
-            ),
+            .border(1.dp, Color(BORDE), Esquina)
+            .clickable(role = Role.Button, onClick = alPulsar)
+            .semantics { contentDescription = descripcion },
         contentAlignment = Alignment.Center,
     ) {
         Linea(signo, letra(30, FontWeight.ExtraBold))

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.dibujo.CREMA
 import com.mesamagic.contador.dibujo.Caja
 import com.mesamagic.contador.dibujo.Capa
@@ -99,6 +100,20 @@ fun opciones(formato: Formato, estado: Estado, jugador: Int): List<Opcion> {
             else -> it.contador in formato.extras
         }
     }
+}
+
+/**
+ * Lo que pasa al tocar una. Está en este archivo, y no con las fichas, porque [Opcion] usa [titulo] al crearse: si los
+ * dos `when` compartieran archivo, cada uno esperaría a que el otro terminara de cargarse y la app se cerraría.
+ */
+fun elegir(opcion: Opcion, jugador: Int, vm: MesaViewModel, abrir: (Abierto?) -> Unit) {
+    when (opcion) {
+        Opcion.MONARCA -> vm.tomar(jugador, Titulo.MONARCA)
+        Opcion.INICIATIVA -> vm.tomar(jugador, Titulo.INICIATIVA)
+        Opcion.MOMENTO -> vm.cambiarMomento()
+        else -> if (opcion.contador != null) vm.elegir(jugador, opcion.contador)
+    }
+    abrir(if (opcion == Opcion.CADA_RIVAL) Abierto.ACadaRival else opcion.contador?.let(::tira))
 }
 
 /** Todo lo que se puede añadir, de una vez. Lo que ya está se ve encendido, y los contadores, con su valor. */
