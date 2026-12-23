@@ -62,7 +62,7 @@ class TirarTest {
             assertEquals(Azar.D20, vm.tiradas.last().que)
             resultado("${vm.tiradas.last().resultado}").assertIsDisplayed()
             app.tocarEn(texto("Cerrar"))
-            app.tocarEn("Girar la mesa")
+            app.girarLaMesa()
         }
         assertEquals(4, vm.tiradas.size)
     }
@@ -145,7 +145,7 @@ class TirarTest {
         app.tocarEn(texto("Rival al azar"))
         app.waitForIdle()
         val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
-        val rojo = listOf(1270 to 440, 10 to 440, 10 to 355, 1270 to 355)
+        val rojo = listOf(1262 to 480, 20 to 480, 20 to 320, 1262 to 320)
             .map { (x, y) -> Color.red(foto.getPixel(x * foto.width / 1280, y * foto.height / 800)) }
         val rival = vm.tiradas.single().resultado
         assertTrue("$rojo, ha salido $rival", rojo[rival] > 240)
@@ -168,9 +168,9 @@ class TirarTest {
             app.tocarEn(texto("Cerrar"))
         }
         comprobar(rival = false)
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         comprobar(rival = false)
-        app.tocarEn(texto("Nueva partida"))
+        app.irANuevaPartida()
         app.tocarEn("6 jugadores")
         app.tocarEn(texto("Empezar con 6 jugadores"))
         assertEquals(6, vm.ui.value.partida!!.config.jugadores.size)
@@ -226,11 +226,9 @@ class TirarTest {
         } while (vm.tiradas.last().resultado < 10)
     }
 
-    /** El botón nuevo quita sitio a los textos de la barra. */
-    @Test fun losTextosDeLaBarraDeSiempreCaben() {
+    @Test fun losTextosDeLaMesaCaben() {
         app.mesa(partida(4, LIBRE, listOf("", "Guadalupe Marina")).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
-        entero("${LIBRE.titulo}, ronda 1").assertCountEquals(1)
-        entero("Turno de Guadalupe Marina").assertCountEquals(1)
+        entero("Guadalupe Marina").assertCountEquals(1)
         entero("Muele 13 por radiación").assertCountEquals(1)
         app.tocarEn("Preguntar al árbitro")
         entero("El árbitro llegará en la próxima versión").assertCountEquals(1)

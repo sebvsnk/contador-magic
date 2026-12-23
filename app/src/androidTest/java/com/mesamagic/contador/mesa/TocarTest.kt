@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -78,17 +79,38 @@ class TocarTest {
         app.vidas(5, "40")
     }
 
-    @Test fun laBarraPasaElTurnoYDeshace() {
+    @Test fun laIslaPasaElTurnoYDeshace() {
         app.mesa(partida(2))
-        app.onNodeWithText("Commander, ronda 1").assertIsDisplayed()
-        app.onNodeWithText("Turno de Jugador 1").assertIsDisplayed()
+        fun ver(que: String) = app.onNodeWithContentDescription(que).assertIsDisplayed()
+        ver("Ronda 1. Turno de Jugador 1")
         app.tocarEn(app.onNodeWithText("Pasar turno"))
-        app.onNodeWithText("Turno de Jugador 2").assertIsDisplayed()
+        ver("Ronda 1. Turno de Jugador 2")
+        app.onNodeWithText("Su turno").assertIsDisplayed()
         app.tocarEn(app.onNodeWithText("Pasar turno"))
-        app.onNodeWithText("Commander, ronda 2").assertIsDisplayed()
-        app.tocarEn(app.onNodeWithText("Deshacer"))
-        app.onNodeWithText("Commander, ronda 1").assertIsDisplayed()
+        ver("Ronda 2. Turno de Jugador 1")
+        app.tocarEn("Deshacer")
+        ver("Ronda 1. Turno de Jugador 2")
         app.tocarEn("Preguntar al árbitro")
         app.onNodeWithText("El árbitro llegará en la próxima versión").assertIsDisplayed()
+    }
+
+    /** La isla flota sobre los paneles: fallar un botón por poco no debe cambiarle las vidas a nadie. */
+    @Test fun losToquesEntreLosBotonesDeLaIslaNoCambianNada() {
+        val vm = app.mesa(partida(4))
+        app.waitForIdle()
+        val antes = vm.ui.value.partida
+        for ((x, y) in listOf(345 to 390, 382 to 410, 483 to 380, 483 to 421, 600 to 400, 744 to 374, 893 to 426, 640 to 352)) app.toque(x, y)
+        app.waitForIdle()
+        assertEquals(antes, vm.ui.value.partida)
+    }
+
+    @Test fun losToquesEnLasPlacasNoCambianLasVidas() {
+        val vm = app.mesa(partida(4))
+        app.waitForIdle()
+        val antes = vm.ui.value.partida
+        // El nombre, el muelle entre los contadores y el menú, y el hueco entre las dos placas.
+        for ((x, y) in listOf(950 to 690, 1130 to 755, 950 to 716)) app.toque(x, y)
+        app.waitForIdle()
+        assertEquals(antes, vm.ui.value.partida)
     }
 }

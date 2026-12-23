@@ -4,7 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -57,6 +57,7 @@ class NuevaTest {
         app.onNodeWithContentDescription("Nombre de Jugador 2").performTextInput("Ana")
         pulsarTexto("Empezar con 4 jugadores")
         app.onNodeWithContentDescription("Nombre de Ana").assertIsDisplayed()
+        app.tocarEn(app.onNodeWithText("Pasar turno")) // A quien tiene el turno se le lee eso, y no su comandante.
         app.onNodeWithContentDescription("Nombre de Maximiliano Alej").assertIsDisplayed()
         texto("Atraxa").assertIsDisplayed()
     }
@@ -80,17 +81,17 @@ class NuevaTest {
         texto("Empieza").assertDoesNotExist()
         tocarSitio3()
         pulsarTexto("Empezar con 4 jugadores")
-        texto("Turno de Jugador 3").assertIsDisplayed()
+        app.onNodeWithContentDescription("Ronda 1. Turno de Jugador 3").assertIsDisplayed()
     }
 
     @Test fun confirmarSiHayUnaEnCurso() {
         app.mesa(partida(2).ajustar(0, VIDA, -3, 0))
-        app.tocarEn(texto("Nueva partida"))
+        app.irANuevaPartida()
         pulsarTexto("Empezar con 2 jugadores")
         texto("Hay una partida en curso").assertIsDisplayed()
         pulsarTexto("Seguir con ella")
         app.vidas(1, "37")
-        app.tocarEn(texto("Nueva partida"))
+        app.irANuevaPartida()
         pulsarTexto("Empezar con 2 jugadores")
         pulsarTexto("Empezar otra")
         app.vidas(1, "40")
@@ -98,15 +99,15 @@ class NuevaTest {
 
     @Test fun recuperarLaAnterior() {
         app.mesa(partida(2).ajustar(0, VIDA, -3, 0))
-        app.tocarEn(texto("Nueva partida"))
+        app.irANuevaPartida()
         texto("Recuperar la anterior").assertDoesNotExist()
         app.pulsar("3 jugadores")
         pulsarTexto("Empezar con 3 jugadores")
         pulsarTexto("Empezar otra")
         app.vidas(3, "40")
-        pulsarTexto("Nueva partida")
+        app.irANuevaPartida()
         pulsarTexto("Recuperar la anterior")
-        app.waitUntil(3000) { app.onAllNodesWithText("Turno de Jugador 1").fetchSemanticsNodes().isNotEmpty() }
+        app.waitUntil(3000) { app.onAllNodesWithContentDescription("Ronda 1. Turno de Jugador 1").fetchSemanticsNodes().isNotEmpty() }
         app.vidas(1, "37")
         app.onNodeWithTag("vida3").assertDoesNotExist()
     }
@@ -115,7 +116,7 @@ class NuevaTest {
         app.mesa(null)
         texto("Volver").assertDoesNotExist()
         pulsarTexto("Empezar con 4 jugadores")
-        pulsarTexto("Nueva partida")
+        app.irANuevaPartida()
         pulsarTexto("Volver")
         texto("Pasar turno").assertIsDisplayed()
     }

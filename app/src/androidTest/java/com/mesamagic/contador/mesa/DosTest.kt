@@ -43,10 +43,11 @@ class DosTest {
     private fun cerca(x: Int, y: Int, donde: Offset) =
         assertTrue("$donde", (donde - Offset(x.toFloat(), y.toFloat())).getDistance() < 25)
 
+    // La caja del número es más alta que él y el panel la recorta: por eso su centro no es el de las cifras.
     @Test fun enVerticalCadaUnoEstaEnUnExtremoYLaVidaEnElCentro() {
         app.mesa(partida(2))
-        cerca(378, 400, caja("vida1").center)
-        cerca(902, 400, caja("vida2").center)
+        cerca(337, 400, caja("vida1").center)
+        cerca(943, 400, caja("vida2").center)
         app.toque(378, 650)
         app.toque(378, 650)
         app.toque(585, 150)
@@ -61,7 +62,7 @@ class DosTest {
 
     @Test fun girarLosPoneDeIzquierdaADerecha() {
         val vm = app.mesa(partida(2))
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         app.waitForIdle()
         assertFalse(vm.ui.value.vertical)
         cerca(319, 350, caja("vida1").center)
@@ -70,33 +71,37 @@ class DosTest {
         app.toque(700, 500)
         app.vidas(1, "41")
         app.vidas(2, "39")
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         app.waitForIdle()
-        cerca(378, 400, caja("vida1").center)
+        cerca(337, 400, caja("vida1").center)
     }
 
     /** Al apagarse, el número se dibuja aparte, y lo que sale de su caja se corta. */
     @Test fun elNumeroDeQuienCaeSeVeEntero() {
         app.mesa(partida(2).ajustar(0, VIDA, -40, 0))
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         app.vidas(1, "0")
         app.waitForIdle()
         val imagen = app.onNodeWithTag("lienzo").captureToImage().toPixelMap()
         val u = imagen.width / ANCHO.toFloat()
-        // El trazo de abajo del 0, en el centro de su panel: la cifra baja unos 95 desde el centro del cristal.
-        val claros = (424..450).count { y -> imagen[(319 * u).toInt(), (y * u).toInt()].luminance() > 0.2f }
+        // El trazo de abajo del 0, en el centro de su panel.
+        val claros = (470..505).count { y -> imagen[(319 * u).toInt(), (y * u).toInt()].luminance() > 0.2f }
         assertTrue("$claros puntos claros", claros > 5)
     }
 
     @Test fun soloSeGiraConDos() {
         app.mesa(partida(3))
-        app.onNodeWithContentDescription("Girar la mesa").assertDoesNotExist()
+        app.tocarEn("Más opciones de la mesa")
+        app.onNodeWithText("Nueva partida").assertIsDisplayed()
+        app.onNodeWithText("Girar la mesa").assertDoesNotExist()
+        app.tocarEn(app.onNodeWithText("Cerrar"))
+        app.onNodeWithText("Pasar turno").assertIsDisplayed()
     }
 
     @Test fun loAbiertoSigueAbiertoAlGirar() {
         app.mesa(partida(2))
         app.elegir("Pistas", "Jugador 2")
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         app.tocarEn("Añadir uno")
         app.tocarEn(app.onNodeWithText("Listo"))
         app.onNodeWithContentDescription("Pistas de Jugador 2: 2").assertIsDisplayed()
@@ -110,7 +115,7 @@ class DosTest {
                 app.vidas(1, "$vida".replace('-', '−'))
                 for (signo in listOf("menos1", "mas1")) assertFalse("$vida y $signo", caja("vida1").overlaps(caja(signo)))
             }
-            app.tocarEn("Girar la mesa")
+            app.girarLaMesa()
         }
     }
 
@@ -127,24 +132,24 @@ class DosTest {
     @Test fun losTextosDeLaBarraCaben() {
         app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
         for (vuelta in 1..2) {
-            entero("${LIBRE.titulo}, ronda 1")
             entero("Muele 13 por radiación")
             app.tocarEn("Preguntar al árbitro")
             entero("El árbitro llegará en la próxima versión")
             app.mainClock.advanceTimeBy(4000)
-            val botones = listOf("Deshacer", "Historial", "Pasar turno", "Nueva partida").map(::texto) + que("Girar la mesa") +
-                que("Moneda y dados") + que("Preguntar al árbitro")
+            val botones = listOf(
+                "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Moneda y dados", "Más opciones de la mesa", "Preguntar al árbitro",
+            ).map(::que) + texto("Pasar turno")
             botones.forEachIndexed { i, a ->
                 assertTrue("$a", a.left >= 0 && a.top >= 0 && a.right <= 1280 && a.bottom <= 800)
                 for (b in botones.drop(i + 1)) assertFalse("$a y $b", a.overlaps(b))
             }
-            app.tocarEn("Girar la mesa")
+            app.girarLaMesa()
         }
     }
 
     @Test fun nuevaPartidaSigueEnHorizontal() {
         app.mesa(partida(2))
-        app.tocarEn(app.onNodeWithText("Nueva partida"))
+        app.irANuevaPartida()
         texto("Empezar con 2 jugadores").run { assertTrue("$this", width > height) }
         val (uno, dos) = listOf(1, 2).map { que("Empieza Jugador $it") }
         assertTrue("$uno y $dos", uno.right <= dos.left)

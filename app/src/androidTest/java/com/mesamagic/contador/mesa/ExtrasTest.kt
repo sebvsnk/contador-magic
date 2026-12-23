@@ -7,19 +7,22 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import com.mesamagic.contador.ANCHO
 import com.mesamagic.contador.juego.Contador.MANA
 import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.PAUPER
 import com.mesamagic.contador.juego.Mana
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.extras
+import com.mesamagic.contador.juego.tomar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -88,7 +91,7 @@ class ExtrasTest {
         nodo("Maná flotante de Jugador 2: 3").assertIsDisplayed()
         tocarTexto("Pasar turno")
         nodo("Maná flotante de Jugador 2: 0").assertIsDisplayed()
-        tocarTexto("Deshacer")
+        app.tocarEn("Deshacer")
         nodo("Maná flotante de Jugador 2: 3").assertIsDisplayed()
     }
 
@@ -110,43 +113,48 @@ class ExtrasTest {
 
     private fun caja(descripcion: String): Rect = nodo(descripcion).fetchSemanticsNode().boundsInRoot
 
-    /** Los nodos de contadores de un jugador, tal como se ven. */
-    private fun fichas(jugador: Int): List<Rect> = app.onAllNodes(
-        SemanticsMatcher("contadores de $jugador") { n ->
-            n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any {
-                (" de Jugador $jugador: " in it && !it.startsWith("Daño")) || " a Jugador $jugador: " in it ||
-                    it == "Más contadores para Jugador $jugador"
-            }
-        },
+    private fun cajas(que: (String) -> Boolean): List<Rect> = app.onAllNodes(
+        SemanticsMatcher("cajas") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any(que) },
     ).fetchSemanticsNodes().map { it.boundsInRoot }
+
+    /** Los contadores de un jugador, tal como se ven. */
+    private fun fichas(jugador: Int) = cajas {
+        (" de Jugador $jugador: " in it && !it.startsWith("Daño")) || it == "Más contadores para Jugador $jugador" ||
+            (" a Jugador $jugador: " in it && !it.startsWith("Pasar"))
+    }
+
+    /** Su nombre y las marcas que lleva al lado. */
+    private fun nombreYMarcas(jugador: Int) = cajas {
+        it.startsWith("Nombre de Jugador $jugador") || it.startsWith("Jugador $jugador tiene") || it.startsWith("Pasar a Jugador $jugador:")
+    }
 
     private fun comprobar(p: Partida, visibles: Int) {
         app.mesa(p.conTodos())
         val n = p.config.jugadores.size
         for (i in 1..n) {
             val panel = app.onNodeWithContentDescription("Jugador $i").fetchSemanticsNode().boundsInRoot
-            val cajas = fichas(i)
-            assertEquals("Jugador $i", visibles, cajas.size)
+            val fichas = fichas(i)
+            assertEquals("Jugador $i", visibles, fichas.size)
+            val cajas = fichas + nombreYMarcas(i)
+            val unidad = ANCHO / app.onNodeWithTag("lienzo").fetchSemanticsNode().boundsInRoot.width
+            for (c in cajas) assertTrue("Se acierta con el dedo: $c", c.width * unidad > 38.5f && c.height * unidad > 38.5f)
             for (c in cajas) assertTrue("$c en $panel", c.left >= panel.left && c.right <= panel.right && c.top >= panel.top && c.bottom <= panel.bottom)
             cajas.forEachIndexed { a, uno ->
                 for (otro in cajas.drop(a + 1)) assertFalse("$uno y $otro de $i", uno.deflate(1f).overlaps(otro.deflate(1f)))
             }
         }
-        // El menú los tiene todos, con su valor, y ningún nombre se sale de su casilla.
+        // El menú los tiene todos, con su valor.
         app.tocarEn("Más contadores para Jugador 1")
-        val faltan = p.config.formato.extras.map { "${it.titulo} para Jugador 1: ${if (it == VENENO) 1 else 12}" }.toMutableList()
-        fun tachar() = faltan.removeAll { app.onAllNodesWithContentDescription(it).fetchSemanticsNodes().size == 1 }
-        app.waitForIdle()
-        tachar()
-        if (n > 2) app.tocarEn("Más opciones para Jugador 1")
-        app.waitForIdle()
-        tachar()
-        assertEquals(emptyList<String>(), faltan)
+        for (e in p.config.formato.extras) nodo("${e.titulo} para Jugador 1: ${if (e == VENENO) 1 else 12}").assertIsDisplayed()
     }
 
-    // Daño de los rivales, impuesto, los elegidos que caben y los tres puntos.
-    @Test fun todosElegidosConSeis() = comprobar(partida(6), visibles = 5 + 1 + 3 + 1)
-    @Test fun todosElegidosConCuatro() = comprobar(partida(4), visibles = 3 + 1 + 4 + 1)
+    private fun Partida.conMarcas() = tomar(0, Titulo.MONARCA, 0).tomar(1, Titulo.INICIATIVA, 0)
+
+    // Daño de los rivales, impuesto, todos los elegidos y los tres puntos.
+    @Test fun todosElegidosConSeis() = comprobar(partida(6), visibles = 5 + 1 + 9 + 1)
+    @Test fun todosElegidosYLasDosMarcasConSeis() = comprobar(partida(6).conMarcas(), visibles = 5 + 1 + 9 + 1)
+    @Test fun todosElegidosYLasDosMarcasConCinco() = comprobar(partida(5).conMarcas(), visibles = 4 + 1 + 9 + 1)
+    @Test fun todosElegidosConCuatro() = comprobar(partida(4).conMarcas(), visibles = 3 + 1 + 9 + 1)
     @Test fun todosElegidosConDos() = comprobar(partida(2), visibles = 1 + 1 + 9 + 1)
     @Test fun todosElegidosEnPauperConSeis() = comprobar(partida(6, PAUPER), visibles = 7 + 1)
 
@@ -159,47 +167,33 @@ class ExtrasTest {
         app.mesa(partida(2))
         nombresEnteros()
         app.tocarEn(app.onNodeWithText("Cerrar"))
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         nombresEnteros()
     }
 
     private val menu = SemanticsMatcher("casillas del menú") { n ->
         val que = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().singleOrNull().orEmpty()
-        (que.endsWith(" para Jugador 1") && !que.startsWith("Más contadores")) || que == "Día y noche" || que == "Volver"
+        (que.endsWith(" para Jugador 1") && !que.startsWith("Más contadores")) || que == "Día y noche"
     }
 
     /** Todas las opciones salen una vez, con su nombre entero. */
     private fun nombresEnteros() {
         val vistas = mutableListOf<String>()
-        fun repasar() {
-            app.waitForIdle()
-            for (casilla in app.onAllNodes(menu, useUnmergedTree = true).fetchSemanticsNodes()) {
-                val texto = casilla.children.single { SemanticsProperties.Text in it.config }
-                vistas += casilla.config[SemanticsProperties.ContentDescription].single().removeSuffix(" para Jugador 1")
-                texto.seLeeEntero()
-                assertTrue("${vistas.last()} se sale", texto.boundsInRoot.run { left >= casilla.boundsInRoot.left && right <= casilla.boundsInRoot.right })
-            }
-        }
         app.tocarEn("Más contadores para Jugador 1")
-        repasar()
-        val opciones = Opcion.entries.map { it.titulo }
-        if ("Más opciones" in vistas) {
-            app.tocarEn("Más opciones para Jugador 1")
-            repasar()
-            assertEquals((opciones + "Más opciones" + "Volver").sorted(), vistas.sorted())
-            app.tocarEn("Volver")
-            nodo("Tesoros para Jugador 1").assertIsDisplayed()
-        } else assertEquals(opciones.sorted(), vistas.sorted())
+        app.waitForIdle()
+        for (casilla in app.onAllNodes(menu, useUnmergedTree = true).fetchSemanticsNodes()) {
+            val texto = casilla.children.single { SemanticsProperties.Text in it.config }
+            vistas += casilla.config[SemanticsProperties.ContentDescription].single().removeSuffix(" para Jugador 1")
+            texto.seLeeEntero()
+            assertTrue("${vistas.last()} se sale", texto.boundsInRoot.run { left >= casilla.boundsInRoot.left && right <= casilla.boundsInRoot.right })
+        }
+        assertEquals(Opcion.entries.map { it.titulo }.sorted(), vistas.sorted())
     }
 
     @Test fun quienEstaEliminadoNoTomaNiQuitaVidas() {
         app.mesa(partida(4).ajustar(0, VIDA, -40, 0))
         app.tocarEn("Más contadores para Jugador 1")
-        fun sinEllas() = listOf("Monarca", "Iniciativa", "A cada rival").forEach { noEsta("$it para Jugador 1") }
-        nodo("Día y noche").assertIsDisplayed()
-        sinEllas()
-        app.tocarEn("Más opciones para Jugador 1")
-        nodo("Tormenta para Jugador 1").assertIsDisplayed()
-        sinEllas()
+        for (que in listOf("Día y noche", "Tormenta para Jugador 1")) nodo(que).assertIsDisplayed()
+        for (que in listOf("Monarca", "Iniciativa", "A cada rival")) noEsta("$que para Jugador 1")
     }
 }

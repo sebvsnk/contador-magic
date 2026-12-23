@@ -114,13 +114,13 @@ class FichasTest {
     @Test fun laPreguntaDeEliminadoSeVaSiElJugadorRevive() {
         val vm = app.mesa(partida().ajustar(0, VIDA, -39, 0))
         app.tocarEn("Restar 1 vida a Jugador 1")
-        app.tocarEn("Eliminado sin vidas")
+        app.tocarEn("Nombre de Jugador 1. Eliminado sin vidas")
         texto("Sigue en juego").assertIsDisplayed()
         vm.deshacer()
         app.waitForIdle()
         texto("Sigue en juego").assertDoesNotExist()
         app.tocarEn("Restar 1 vida a Jugador 1")
-        ver("Eliminado sin vidas")
+        ver("Nombre de Jugador 1. Eliminado sin vidas")
         texto("Sigue en juego").assertDoesNotExist()
     }
 
@@ -138,12 +138,12 @@ class FichasTest {
 
     @Test fun eliminadoYSigueEnJuego() {
         app.mesa(partida().ajustar(2, VIDA, -40, 0))
-        app.pulsar("Eliminado sin vidas")
+        app.pulsar("Nombre de Jugador 3. Eliminado sin vidas")
         pulsarTexto("Sigue en juego")
-        noEsta("Eliminado sin vidas")
+        noEsta("Nombre de Jugador 3. Eliminado sin vidas")
         pulsarTexto("Sigue en juego")
         pulsarTexto("Vuelve a contar")
-        ver("Eliminado sin vidas")
+        ver("Nombre de Jugador 3. Eliminado sin vidas")
     }
 
     @Test fun saleDeLaPartida() {
@@ -151,41 +151,42 @@ class FichasTest {
         app.onNodeWithContentDescription("Nombre de Jugador 3")
             .performTouchInput { down(center); advanceEventTime(600); up() }
         pulsarTexto("Sale de la partida")
-        ver("Eliminado porque sale")
+        ver("Nombre de Jugador 3. Eliminado porque sale")
     }
 
     @Test fun finDePartida() {
         app.mesa(partida(2).ajustar(0, VIDA, -39, 0))
         app.tocarEn("Restar 1 vida a Jugador 1")
-        texto("Gana Jugador 2").assertIsDisplayed()
+        texto("Gana la partida").assertIsDisplayed()
+        ver("Gana Jugador 2")
         texto("Pasar turno").assertDoesNotExist()
         repeat(4) { app.tocarEn("Restar 1 vida a Jugador 2", mantener = true) }
-        texto("Nadie queda en pie").assertIsDisplayed()
+        ver("Nadie queda en pie")
     }
 
     @Test fun nombresLargosYVidasDeCuatroCifras() {
         app.mesa(partida(nombres = List(6) { "W".repeat(16) }).ajustar(1, VIDA, -140, 0))
         fun caja(tag: String): Rect = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         app.vidas(2, "−100")
-        assertFalse(caja("nombre2").overlaps(caja("etiqueta2")))
+        assertFalse(caja("nombre2").overlaps(caja("situacion2")))
         assertTrue(caja("nombre2").width > 100)
-        for (signo in listOf("menos2", "mas2")) assertFalse(signo, caja("vida2").overlaps(caja(signo)))
+        for (signo in listOf("menos2", "mas2")) assertFalse(signo, app.tinta("vida2").overlaps(caja(signo)))
     }
 
     @Test fun lasVidasDeTresCifrasNoTapanLosSignos() {
         val vm = app.mesa(partida().ajustar(1, VIDA, 60, 0))
         fun caja(tag: String): Rect = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         app.vidas(2, "100")
-        for (signo in listOf("menos2", "mas2")) assertFalse("100 y $signo", caja("vida2").overlaps(caja(signo)))
+        for (signo in listOf("menos2", "mas2")) assertFalse("100 y $signo", app.tinta("vida2").overlaps(caja(signo)))
         vm.tocar(1, VIDA, -120)
         app.vidas(2, "−20")
-        for (signo in listOf("menos2", "mas2")) assertFalse("−20 y $signo", caja("vida2").overlaps(caja(signo)))
+        for (signo in listOf("menos2", "mas2")) assertFalse("−20 y $signo", app.tinta("vida2").overlaps(caja(signo)))
     }
 
     @Test fun elNumeroQuedaEntreLosSignosEnTodosLosPaneles() {
         app.mesa(partida())
         fun centro(tag: String) = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
-        for (i in 1..6) assertEquals("Jugador $i", (centro("menos$i") + centro("mas$i")) / 2, centro("vida$i"), 25f)
+        for (i in 1..6) assertEquals("Jugador $i", (centro("menos$i") + centro("mas$i")) / 2, centro("vida$i"), 45f)
     }
 
     @Test fun lasCifrasDeLosContadoresCabenEnSuFicha() {

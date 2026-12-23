@@ -29,12 +29,12 @@ import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.tomar
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 
 /** Monarca, iniciativa, «A cada rival» y día y noche. */
 class TitulosTest {
@@ -77,7 +77,7 @@ class TitulosTest {
         nodo("Jugador 1 tiene: monarca").assertIsDisplayed()
         noEsta("Jugador 3 tiene: monarca")
         noEsta("Pasar a Jugador 3: monarca")
-        tocarTexto("Deshacer")
+        app.tocarEn("Deshacer")
         nodo("Jugador 3 tiene: monarca").assertIsDisplayed()
     }
 
@@ -93,7 +93,7 @@ class TitulosTest {
         app.vidas(1, "37")
         app.onNodeWithText("+9").assertIsDisplayed()
         app.onNodeWithText("Aplicar").assertDoesNotExist()
-        tocarTexto("Deshacer")
+        app.tocarEn("Deshacer")
         assertEquals(listOf(40, 40, 40, 40), vm.vidas)
     }
 
@@ -152,10 +152,10 @@ class TitulosTest {
         app.tocarEn("Día y noche")
         app.tocarEn("Es de día. Pasar a la noche")
         assertEquals(Momento.NOCHE, vm.estado.momento)
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         app.tocarEn("Es de noche. Pasar al día")
-        tocarTexto("Deshacer")
-        app.tocarEn("Girar la mesa")
+        app.tocarEn("Deshacer")
+        app.girarLaMesa()
         app.tocarEn("Deshacer")
         nodo("Es de día. Pasar a la noche").assertIsDisplayed()
     }
@@ -192,7 +192,7 @@ class TitulosTest {
                     .fetchSemanticsNode()
             }
             val texto = app.onNodeWithTag("nombre$i", useUnmergedTree = true).fetchSemanticsNode()
-            val etiqueta = app.onAllNodes(hasTestTag("etiqueta$i"), useUnmergedTree = true).fetchSemanticsNodes()
+            val etiqueta = app.onAllNodes(hasTestTag("situacion$i"), useUnmergedTree = true).fetchSemanticsNodes()
             sinPisarse(nombre, marcas + texto + etiqueta)
             for (n in marcas + texto + etiqueta) assertTrue(nombre, panel.boundsInRoot.inflate(1f).run { contains(n.boundsInRoot.topLeft) && contains(n.boundsInRoot.bottomRight) })
             assertTrue("Del nombre se lee algo", caja(texto).width > 70)
@@ -214,9 +214,9 @@ class TitulosTest {
         app.mesa(partida(2))
         comprobar("Jugador 1")
         comprobar("Jugador 2")
-        app.tocarEn("Girar la mesa")
+        app.girarLaMesa()
         comprobar("Jugador 2")
-        tocarTexto("Nueva partida")
+        app.irANuevaPartida()
         app.tocarEn("6 jugadores")
         tocarTexto("Empezar con 6 jugadores")
         for (i in 1..6) comprobar("Jugador $i")
@@ -229,28 +229,31 @@ class TitulosTest {
         sinPisarse("Barra", nodos.map { it.fetchSemanticsNode() })
     }
 
+    private val botones = listOf("Deshacer", "Historial", "Es de día. Pasar a la noche", "Moneda y dados", "Más opciones de la mesa", "Preguntar al árbitro")
+
     @Test fun laBarraCabeConElSolConDos() {
         val vm = app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1).pasarTurno(2))
-        val dibujos = listOf("Es de día. Pasar a la noche", "Girar la mesa", "Moneda y dados", "Preguntar al árbitro")
-        val textos = listOf("Historial", "Muele 13 por radiación", "Pasar turno", "Nueva partida")
-        barra(textos + "A tu medida, ronda 1", dibujos + "Deshacer")
-        app.tocarEn("Girar la mesa")
-        barra(textos + "Ronda 1" + "Deshacer", dibujos)
+        val ronda = "Ronda 1. Turno de Jugador 2"
+        val textos = listOf("Muele 13 por radiación", "Pasar turno")
+        barra(textos, botones + ronda)
+        app.girarLaMesa()
+        barra(textos, botones + ronda)
+        enteros(ronda)
         // Una carpeta en el sitio del archivo hace fallar la escritura, como con el almacenamiento lleno.
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val carpeta = cache.listFiles { f -> f.name.startsWith("prueba-") }!!.maxBy { it.lastModified() }
         File(carpeta, "partida.json.tmp").mkdir()
         vm.tocar(0, VIDA, -1)
         app.waitUntil(5000) { vm.ui.value.sinGuardar }
-        barra(textos + "Sin guardar" + "Deshacer", dibujos)
+        val aviso = "No se puede guardar. Turno de Jugador 2"
+        barra(textos, botones + aviso)
+        enteros(aviso)
     }
 
     @Test fun laBarraCabeConElSolConCuatro() {
-        val p = (1..40L).fold(partida(4, LIBRE).cambiarMomento(0)) { p, i -> p.pasarTurno(i) }
+        val p = (1..400L).fold(partida(4, LIBRE).cambiarMomento(0)) { p, i -> p.pasarTurno(i) }
         app.mesa(p)
-        barra(
-            listOf("Deshacer", "Historial", "A tu medida, ronda 11", "Turno de Jugador 1", "Pasar turno", "Nueva partida"),
-            listOf("Es de día. Pasar a la noche", "Moneda y dados", "Preguntar al árbitro"),
-        )
+        barra(listOf("Pasar turno"), botones + "Ronda 101. Turno de Jugador 1")
+        enteros("Ronda 101. Turno de Jugador 1")
     }
 }

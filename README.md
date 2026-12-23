@@ -17,12 +17,13 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 ## Qué hace
 
 - **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
-- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Un botón cambia de una a otra.
+- **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra en los tres puntos del centro.
+- **Los paneles llegan hasta los bordes**, con el nombre y los contadores en placas de vidrio sobre la ilustración, y los botones de la mesa en el centro, alrededor del micrófono.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
 - **El resto, en los tres puntos:** tesoros, maná flotante por colores, veneno, radiación, energía, experiencia, pistas, comida y tormenta. Cada jugador elige los suyos, y solo esos se quedan en su panel. El maná y la tormenta vuelven a 0 al pasar turno.
 - **Monarca e iniciativa:** desde que alguien las toma, cada panel enseña de quién son y se pasan con un toque. Si queda eliminado quien las tenía, pasan solas a quien dicen las reglas.
 - **A cada rival:** «cada oponente pierde 3 vidas» se apunta de una vez, con lo que gana quien lo hace, y se deshace de una vez.
-- **Día y noche**, con un sol o una luna en la barra desde que hace falta.
+- **Día y noche**, con un sol o una luna en el centro desde que hace falta.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
 - **Moneda, dados y rival al azar:** dados de 4 a 20 caras, con el resultado en grande y legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
@@ -43,7 +44,7 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato. El monarca
 
 ## Estado
 
-- El contador está completo y ya se usa en una tablet. **La mesa de dos jugadores, los tres puntos, los dados, el monarca, «A cada rival» y el día y la noche solo se han probado en un emulador.**
+- El contador está completo y ya se usa en una tablet. **El diseño de vidrio, la mesa de dos jugadores, los tres puntos, los dados, el monarca, «A cada rival» y el día y la noche solo se han probado en un emulador.**
 - El micrófono del centro todavía solo muestra un aviso. Será un árbitro por voz que resuelva dudas citando las reglas oficiales. Está descrito en la [especificación](docs/superpowers/specs/2026-12-22-contador-vidas-magic-design.md).
 - Está pensada para una Galaxy Tab S10 FE (10,9", horizontal). En otros tamaños se ve, pero no está ajustada.
 

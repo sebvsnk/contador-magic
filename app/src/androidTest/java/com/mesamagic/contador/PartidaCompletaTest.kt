@@ -49,8 +49,7 @@ class PartidaCompletaTest {
         nombres.forEachIndexed { i, n -> app.onNodeWithContentDescription("Nombre de Jugador ${i + 1}").performTextInput(n) }
         app.onNodeWithContentDescription("Empieza Jugador 1").performSemanticsAction(SemanticsActions.OnClick)
         tocarTexto("Empezar con 6 jugadores")
-        app.onNodeWithText("Turno de Ana").assertIsDisplayed()
-        app.onNodeWithText("Commander, ronda 1").assertIsDisplayed()
+        app.onNodeWithContentDescription("Ronda 1. Turno de Ana").assertIsDisplayed()
 
         app.tocarEn("Restar 1 vida a Leo")
         app.tocarEn("Restar 1 vida a Iván", mantener = true)
@@ -68,32 +67,31 @@ class PartidaCompletaTest {
         tocarTexto("Pasar turno")
         moler(2)
         app.vidas(2, "37")
-        tocarTexto("Deshacer")
+        app.tocarEn("Deshacer")
         app.vidas(2, "39")
-        tocarTexto("Deshacer")
-        app.onNodeWithText("Turno de Ana").assertIsDisplayed()
+        app.tocarEn("Deshacer")
+        app.onNodeWithContentDescription("Ronda 1. Turno de Ana").assertIsDisplayed()
         tocarTexto("Pasar turno")
         moler(1)
         app.vidas(2, "38")
 
         repeat(11) { tocarTexto("Pasar turno") }
-        app.onNodeWithText("Commander, ronda 3").assertIsDisplayed()
-        app.onNodeWithText("Turno de Ana").assertIsDisplayed()
+        app.onNodeWithContentDescription("Ronda 3. Turno de Ana").assertIsDisplayed()
 
         poner("Veneno de Leo: 2", 8)
-        app.onNodeWithContentDescription("Eliminado por veneno").assertIsDisplayed()
+        app.onNodeWithContentDescription("Nombre de Leo. Eliminado por veneno").assertIsDisplayed()
         poner("Daño de comandante de Ana a Mía: 5", 16)
         app.vidas(3, "19")
-        app.onNodeWithContentDescription("Eliminado por comandante").assertIsDisplayed()
+        app.onNodeWithContentDescription("Nombre de Mía. Eliminado por comandante").assertIsDisplayed()
         app.tocarEn("Nombre de Raúl", mantener = true)
         tocarTexto("Sale de la partida")
-        app.onNodeWithContentDescription("Eliminado porque sale").assertIsDisplayed()
+        app.onNodeWithContentDescription("Nombre de Raúl. Eliminado porque sale").assertIsDisplayed()
         repeat(4) { app.tocarEn("Restar 1 vida a Sol", mantener = true) }
         repeat(3) { app.tocarEn("Restar 1 vida a Iván", mantener = true) }
-        app.onNodeWithText("Gana Ana").assertIsDisplayed()
+        app.onNodeWithContentDescription("Gana Ana").assertIsDisplayed()
         app.onNodeWithText("Pasar turno").assertDoesNotExist()
 
-        tocarTexto("Historial")
+        app.tocarEn("Historial")
         val lineas = vm.ui.value.partida!!.historial().flatMap { it.lineas }
         // Siete cambios de la primera ronda, las dos moliendas y las cinco eliminaciones.
         assertTrue("${lineas.size} cambios", lineas.size >= 14)

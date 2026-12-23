@@ -3,6 +3,7 @@ package com.mesamagic.contador.mesa
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -12,9 +13,9 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
@@ -34,11 +35,11 @@ import com.mesamagic.contador.juego.Formato
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.vidasIniciales
-import kotlinx.coroutines.Dispatchers
-import org.junit.Assert.assertFalse
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertFalse
 
 fun partida(n: Int = 6, f: Formato = Formato.COMMANDER, nombres: List<String> = emptyList()) =
     Partida(Config(f, f.vidasIniciales(n), List(n) { Jugador(nombres.getOrElse(it) { "" }) }, empieza = 0))
@@ -92,6 +93,17 @@ fun SemanticsNode.seLeeEntero() {
     assertFalse("«${m.layoutInput.text}» no cabe", m.isLineEllipsized(ultima) || ancho > m.size.width + 1)
 }
 
+/** Lo que ocupan las cifras de verdad en un panel que no esté girado: la caja del texto es más alta que ellas. */
+fun ComposeContentTestRule.tinta(tag: String): Rect {
+    val nodo = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
+    val medidas = mutableListOf<TextLayoutResult>()
+    nodo.config[SemanticsActions.GetTextLayoutResult].action!!(medidas)
+    val cuerpo = medidas.single().layoutInput.run { with(density) { style.fontSize.toPx() } }
+    val (x, y) = nodo.positionInRoot
+    val centro = y + nodo.size.height / 2
+    return Rect(x, centro - 0.265f * cuerpo, x + nodo.size.width, centro + 0.395f * cuerpo)
+}
+
 /** Un punto de la pantalla en unidades de la maqueta (1280 × 800). */
 fun TouchInjectionScope.punto(x: Int, y: Int) = Offset(x.toFloat(), y.toFloat()) * (width / ANCHO.toFloat())
 
@@ -116,12 +128,21 @@ fun ComposeContentTestRule.tocarEn(nodo: SemanticsNodeInteraction, mantener: Boo
     enMesa { if (mantener) longClick(sitio, 700) else click(sitio) }
 }
 
-/** Elige algo en los tres puntos de un jugador, esté en la hoja que esté. Si es un contador, deja abierta su tira, en 1. */
+/** Elige algo en los tres puntos de un jugador. Si es un contador, deja abierta su tira, en 1. */
 fun ComposeContentTestRule.elegir(que: String, jugador: String) {
     tocarEn("Más contadores para $jugador")
-    waitForIdle()
-    if (onAllNodesWithContentDescription("$que para $jugador").fetchSemanticsNodes().isEmpty()) tocarEn("Más opciones para $jugador")
     tocarEn("$que para $jugador")
+}
+
+/** Lo que solo hace falta de vez en cuando está detrás de los tres puntos de la isla. */
+fun ComposeContentTestRule.girarLaMesa() {
+    tocarEn("Más opciones de la mesa")
+    tocarEn(onNodeWithText("Girar la mesa"))
+}
+
+fun ComposeContentTestRule.irANuevaPartida() {
+    tocarEn("Más opciones de la mesa")
+    tocarEn(onNodeWithText("Nueva partida"))
 }
 
 fun ComposeContentTestRule.tocarEn(descripcion: String, mantener: Boolean = false) =
