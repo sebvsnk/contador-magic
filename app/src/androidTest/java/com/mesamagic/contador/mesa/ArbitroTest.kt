@@ -214,6 +214,8 @@ class ArbitroTest {
         val vm = abrir(n = 2, a = a)
         for (vertical in listOf(true, false)) {
             ver("Te escucho")
+            // Sale al terminar de abrir las cartas.
+            ver("Actualizar")
             enSuSitio("Cancelar", "Escribir", "He terminado", "Actualizar", "¿Qué hace Anillo solar?", "¿Cuándo me muele la radiación?")
             preguntar(a, "lanzo dragón de cartón y lo contrarrestan con lluvia azul")
             ver("Por revisar")

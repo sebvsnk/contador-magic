@@ -36,7 +36,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Dictado sin internet:** con el modo avión puesto, toca el micrófono y pregunta «¿Qué hace Anillo solar?». Si dice que falta el español, descárgalo desde ahí mismo.
 - [ ] **Con ruido de mesa**, prueba cinco cartas vuestras por su nombre en español y cinco en inglés, y anota cuáles entiende.
 - [ ] **Una pausa a mitad de la pregunta** no corta lo que ya se había dicho.
-- [ ] **«Leer en voz alta»** se oye y se entiende desde los seis sitios.
+- [ ] **«Leer en voz alta»** se oye y se entiende desde los seis sitios, también en modo avión. La voz es la de Android y puede que la tablet tenga que descargarla.
 - [ ] Si una respuesta os parece mal, haced una captura: salen la pregunta, lo que se ha entendido y las reglas.
 
 ## Al acabar

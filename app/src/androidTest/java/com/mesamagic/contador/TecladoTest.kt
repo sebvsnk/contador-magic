@@ -36,7 +36,7 @@ class TecladoTest {
 
     @Test fun elArbitroSeEscribeConElTecladoAbierto() {
         sistema.uiAutomation.grantRuntimePermission(sistema.targetContext.packageName, Manifest.permission.RECORD_AUDIO)
-        app.onNodeWithText("Empezar").performTouchInput { click() }
+        app.onNodeWithText("Empezar con 4 jugadores").performTouchInput { click() }
         app.onNodeWithContentDescription("Preguntar al árbitro").performTouchInput { click() }
         app.onNodeWithText("Ahora no").performTouchInput { click() }
         // Según lo que tenga el emulador, escucha o pregunta cómo dictar.
