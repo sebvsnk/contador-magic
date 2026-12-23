@@ -100,5 +100,11 @@ fun ComposeContentTestRule.tocarEn(nodo: SemanticsNodeInteraction, mantener: Boo
     enMesa { if (mantener) longClick(sitio, 700) else click(sitio) }
 }
 
+/** Elige un contador en los tres puntos de un jugador. Deja abierta su tira, con el contador en 1. */
+fun ComposeContentTestRule.elegir(contador: String, jugador: String) {
+    tocarEn("Más contadores para $jugador")
+    tocarEn("$contador para $jugador")
+}
+
 fun ComposeContentTestRule.tocarEn(descripcion: String, mantener: Boolean = false) =
     tocarEn(onNodeWithContentDescription(descripcion), mantener)

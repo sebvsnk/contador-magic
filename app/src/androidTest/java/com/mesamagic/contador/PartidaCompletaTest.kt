@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import com.mesamagic.contador.juego.historial
+import com.mesamagic.contador.mesa.elegir
 import com.mesamagic.contador.mesa.mesa
 import com.mesamagic.contador.mesa.tocarEn
 import com.mesamagic.contador.mesa.vidas
@@ -54,8 +55,12 @@ class PartidaCompletaTest {
         app.tocarEn("Restar 1 vida a Leo")
         app.tocarEn("Restar 1 vida a Iván", mantener = true)
         app.tocarEn("Sumar 1 vida a Raúl")
-        poner("Veneno de Leo: 0", 2)
-        poner("Radiación de Leo: 0", 3)
+        app.elegir("Veneno", "Leo")
+        app.tocarEn("Añadir uno")
+        tocarTexto("Listo")
+        app.elegir("Radiación", "Leo")
+        repeat(2) { app.tocarEn("Añadir uno") }
+        tocarTexto("Listo")
         poner("Impuesto de comandante de Ana: 0", 1)
         poner("Daño de comandante de Ana a Mía: 0", 5)
         listOf("40", "39", "35", "41", "40", "30").forEachIndexed { i, v -> app.vidas(i + 1, v) }

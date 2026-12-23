@@ -69,7 +69,7 @@ class RegistroTest {
 
     @Test fun sinMatrizEnPauper() {
         app.mesa(partida(2, PAUPER))
-        pulsarTexto("Historial")
+        app.tocarEn(app.onNodeWithText("Historial"))
         app.onNodeWithText("Volver a la mesa").assertIsDisplayed()
         app.onAllNodesWithText("Daño de comandante").assertCountEquals(0)
     }

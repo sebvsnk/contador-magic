@@ -85,12 +85,12 @@ class NuevaTest {
 
     @Test fun confirmarSiHayUnaEnCurso() {
         app.mesa(partida(2).ajustar(0, VIDA, -3, 0))
-        pulsarTexto("Nueva partida")
+        app.tocarEn(texto("Nueva partida"))
         pulsarTexto("Empezar con 2 jugadores")
         texto("Hay una partida en curso").assertIsDisplayed()
         pulsarTexto("Seguir con ella")
         app.vidas(1, "37")
-        pulsarTexto("Nueva partida")
+        app.tocarEn(texto("Nueva partida"))
         pulsarTexto("Empezar con 2 jugadores")
         pulsarTexto("Empezar otra")
         app.vidas(1, "40")
@@ -98,7 +98,7 @@ class NuevaTest {
 
     @Test fun recuperarLaAnterior() {
         app.mesa(partida(2).ajustar(0, VIDA, -3, 0))
-        pulsarTexto("Nueva partida")
+        app.tocarEn(texto("Nueva partida"))
         texto("Recuperar la anterior").assertDoesNotExist()
         app.pulsar("3 jugadores")
         pulsarTexto("Empezar con 3 jugadores")

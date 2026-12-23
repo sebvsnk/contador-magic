@@ -66,7 +66,6 @@ import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.PASO_VIDAS
 import com.mesamagic.contador.Pantalla
 import com.mesamagic.contador.Ui
-import com.mesamagic.contador.dibujo.ALTO_PANEL
 import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.CREMA
 import com.mesamagic.contador.dibujo.DORADO
@@ -74,6 +73,7 @@ import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.dibujo
+import com.mesamagic.contador.dibujo.disposicion
 import com.mesamagic.contador.dibujo.sitios
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Formato
@@ -146,7 +146,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
                     style = letra(18, linea = 23),
                 )
                 Box(Modifier.size(688.dp, 430.dp)) {
-                    val lugares = remember(b.n) { sitios(b.n) }
+                    val lugares = remember(b.n) { sitios(b.n, disposicion(b.n, vertical = false)) }
                     for (s in lugares) Asiento(s, b.empieza == s.jugador) {
                         vm.editar(b.copy(empieza = s.jugador.takeIf { it != b.empieza }))
                     }
@@ -272,7 +272,7 @@ private fun Casilla(descripcion: String, elegida: Boolean, alElegir: () -> Unit,
 private fun Asiento(s: Sitio, empieza: Boolean, alTocar: () -> Unit) = Box(
     Modifier
         .offset((s.x * MINI).dp, (s.y * MINI).dp)
-        .size((s.ancho * MINI).dp, (ALTO_PANEL * MINI).dp)
+        .size((s.ancho * MINI).dp, (s.medidas.alto * MINI).dp)
         .rotate(if (s.abajo) 0f else 180f)
         .clip(remember(s) { contorno(s) })
         .background(Color(COLORES[s.jugador].first))

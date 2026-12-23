@@ -74,6 +74,7 @@ data class Ui(
     val confirmar: Boolean = false,
     val sinGuardar: Boolean = false,
     val ilustraciones: Boolean = true,
+    val vertical: Boolean = true,
     val busqueda: Busqueda? = null,
 )
 
@@ -98,6 +99,7 @@ class MesaViewModel(
 
     init {
         val partida = almacen.leer()
+        val ajustes = almacen.leerAjustes()
         guardada = partida
         _ui = MutableStateFlow(
             Ui(
@@ -105,7 +107,8 @@ class MesaViewModel(
                 pantalla = if (partida == null) Pantalla.NUEVA else Pantalla.MESA,
                 borrador = partida?.config?.borrador() ?: Borrador(),
                 hayAnterior = almacen.hayAnterior(),
-                ilustraciones = almacen.leerAjustes().ilustraciones,
+                ilustraciones = ajustes.ilustraciones,
+                vertical = ajustes.vertical,
             ),
         )
         ui = _ui.asStateFlow()
@@ -196,7 +199,18 @@ class MesaViewModel(
     fun ponerIlustraciones(si: Boolean) {
         if (!si) dejarDeBuscar()
         _ui.update { it.copy(ilustraciones = si) }
-        enDisco { almacen.guardarAjustes(Ajustes(si)) }
+        guardarAjustes()
+    }
+
+    /** La mesa de dos pasa de vertical a tener a los dos de lado a lado, o al revés. */
+    fun girarMesa() {
+        _ui.update { it.copy(vertical = !it.vertical) }
+        guardarAjustes()
+    }
+
+    private fun guardarAjustes() {
+        val ajustes = _ui.value.run { Ajustes(ilustraciones, vertical) }
+        enDisco { almacen.guardarAjustes(ajustes) }
     }
 
     private fun poner(jugador: Int, como: Jugador) = _ui.update {

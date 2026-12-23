@@ -65,8 +65,10 @@ class AlmacenTest {
 
     @Test fun losAjustesSeRecuerdan() {
         assertEquals(Ajustes(ilustraciones = true), almacen.leerAjustes())
-        almacen.guardarAjustes(Ajustes(ilustraciones = false))
-        assertEquals(Ajustes(ilustraciones = false), Almacen(carpeta.root).leerAjustes())
+        almacen.guardarAjustes(Ajustes(ilustraciones = false, vertical = false))
+        assertEquals(Ajustes(ilustraciones = false, vertical = false), Almacen(carpeta.root).leerAjustes())
+        archivo("ajustes.json").writeText("""{"ilustraciones":false}""")
+        assertEquals("Los de la versión anterior", Ajustes(ilustraciones = false, vertical = true), almacen.leerAjustes())
         archivo("ajustes.json").writeText("{")
         assertEquals("Dañado: los de fábrica", Ajustes(ilustraciones = true), almacen.leerAjustes())
     }

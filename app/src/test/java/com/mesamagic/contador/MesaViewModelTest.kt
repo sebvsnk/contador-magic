@@ -336,6 +336,18 @@ class MesaViewModelTest {
         assertTrue(vm().ui.value.ilustraciones)
     }
 
+    @Test fun girarLaMesaSeRecuerdaSinTocarLasIlustraciones() = runTest {
+        val vm = vm()
+        assertTrue(vm.ui.value.vertical)
+        vm.ponerIlustraciones(false)
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals(false to false, vm().ui.value.run { vertical to ilustraciones })
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals(true to false, vm().ui.value.run { vertical to ilustraciones })
+    }
+
     @Test fun enFormatosSinComandanteNoQuedaIlustracion() = runTest {
         val vm = vm()
         vm.elegir(0, Candidato("Ondra", arte(1)))

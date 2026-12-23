@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -96,7 +97,8 @@ fun App(vm: MesaViewModel) {
     }
     val vista = remember { Vista(ui.partida?.config) }
     val galeria = remember(vm) { Galeria(vm.ilustraciones) }
-    Lienzo {
+    val dos = ui.partida?.config?.jugadores?.size == 2
+    Lienzo(vertical = dos && ui.vertical && ui.pantalla == Pantalla.MESA) {
         val partida = ui.partida
         when {
             partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm, galeria)
@@ -110,13 +112,27 @@ fun App(vm: MesaViewModel) {
     }
 }
 
-/** Lienzo de 1280 × 800 centrado: dentro, 1 dp es una unidad de la maqueta. */
+/**
+ * Lienzo de 1280 × 800 centrado: dentro, 1 dp es una unidad de la maqueta. Con [vertical] es de 800 × 1280 y, como
+ * la pantalla está bloqueada en horizontal, se dibuja tumbado, con lo de abajo hacia la izquierda.
+ */
 @Composable
-fun Lienzo(contenido: @Composable BoxScope.() -> Unit) {
+fun Lienzo(vertical: Boolean = false, contenido: @Composable BoxScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0E1013)), contentAlignment = Alignment.Center) {
-        val escala = minOf(constraints.maxWidth / ANCHO.toFloat(), constraints.maxHeight / ALTO.toFloat())
+        val apaisada = constraints.maxWidth >= constraints.maxHeight
+        val ancho = if (vertical) ALTO else ANCHO
+        val alto = if (vertical) ANCHO else ALTO
+        val tumbado = vertical && apaisada
+        val escala = if (tumbado) minOf(constraints.maxWidth / alto.toFloat(), constraints.maxHeight / ancho.toFloat())
+        else minOf(constraints.maxWidth / ancho.toFloat(), constraints.maxHeight / alto.toFloat())
         CompositionLocalProvider(LocalDensity provides Density(escala, fontScale = 1f)) {
-            Box(Modifier.requiredSize(ANCHO.dp, ALTO.dp).testTag("lienzo"), content = contenido)
+            Box(
+                if (tumbado) Modifier.requiredSize(alto.dp, ancho.dp).testTag("lienzo")
+                else Modifier.requiredSize(ancho.dp, alto.dp).testTag("lienzo"),
+                Alignment.Center,
+            ) {
+                Box(Modifier.requiredSize(ancho.dp, alto.dp).rotate(if (tumbado) 90f else 0f), content = contenido)
+            }
         }
     }
 }

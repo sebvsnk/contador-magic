@@ -101,9 +101,13 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 
 ### Sitios y turnos
 
-- Los paneles se reparten en dos filas. Los de arriba están girados 180°.
-- **Con dos jugadores la mesa se pone en vertical:** cada uno ocupa un extremo corto de la tablet y ve su ilustración casi entera. Solo gira la mesa; «Nueva partida» y el historial siguen en horizontal.
-- El jugador 1 está abajo a la derecha. El orden sigue el sentido del reloj.
+- Con tres jugadores o más, los paneles se reparten en dos filas. Los de arriba están girados 180°, y el jugador 1 está abajo a la derecha.
+- **Con dos jugadores hay dos mesas**, y las vidas van en el centro de la ilustración:
+  - **Vertical**, la de siempre: cada uno ocupa un extremo corto de la tablet, frente a frente, y ve su ilustración casi entera.
+  - **De izquierda a derecha**, con la tablet en horizontal: los dos del mismo lado, el jugador 1 a la izquierda y la barra arriba.
+  - Un botón junto a «Historial» pasa de una a otra, y la app recuerda la última. En las dos, el jugador 1 está a la izquierda de la tablet.
+  - «Nueva partida» y el historial siguen siempre en horizontal.
+- El orden de los turnos sigue el sentido del reloj.
 - Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**.
 - La ronda sube cuando el turno vuelve a pasar por el sitio de quien empezó, aunque ese jugador ya esté eliminado.
 - Pasar turno se salta a los eliminados.
@@ -141,7 +145,7 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 - Si baja a 0 sigue en pantalla, y el botón «−» pasa a ser «Quitar».
 - **Maná flotante:** se apunta por colores (blanco, azul, negro, rojo, verde e incoloro). La ficha enseña el total y un círculo con los colores que hay. «Vaciar» lo deja a 0 de una vez.
 - **Al pasar turno, el maná y la tormenta de todos vuelven a 0.** Deshacer el paso de turno los recupera. No se vacían al cambiar de fase, porque la app no sabe en qué fase se está.
-- Si no caben todos junto al impuesto, dos van sobre la esquina de la ilustración. El resto se ve, con su valor, al abrir los tres puntos.
+- Si no caben todos junto al impuesto, dos van sobre la esquina de la ilustración; con dos jugadores, hasta cuatro. El resto se ve, con su valor, al abrir los tres puntos.
 - Poner, quitar y vaciar son cambios como los demás: salen en el historial y se deshacen.
 - Las partidas guardadas antes de esto enseñan el veneno y la radiación que ya se habían tocado.
 
@@ -361,7 +365,7 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 
 Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
 
-Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vacíen al pasar turno y que «Nueva partida» siga en horizontal. Sin haberlo hablado: radiación y experiencia no salen en los formatos donde esas cartas no se juegan, y sin ilustración el cristal se ve igual que siempre, pero al doble de tamaño.
+Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vacíen al pasar turno y que «Nueva partida» siga en horizontal. Ese mismo día la persona pidió las vidas en el centro y, con la tablet en horizontal, los dos jugadores de izquierda a derecha en vez de frente a frente. Sin haberlo hablado: que se cambie de una mesa a otra con un botón, que radiación y experiencia no salgan en los formatos donde esas cartas no se juegan y que, sin ilustración, el cristal sea el de siempre más grande.
 
 ## 13. Lo que no está comprobado
 

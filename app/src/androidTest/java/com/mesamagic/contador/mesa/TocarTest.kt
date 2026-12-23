@@ -82,13 +82,13 @@ class TocarTest {
         app.mesa(partida(2))
         app.onNodeWithText("Commander, ronda 1").assertIsDisplayed()
         app.onNodeWithText("Turno de Jugador 1").assertIsDisplayed()
-        app.onNodeWithText("Pasar turno").performTouchInput { down(center); up() }
+        app.tocarEn(app.onNodeWithText("Pasar turno"))
         app.onNodeWithText("Turno de Jugador 2").assertIsDisplayed()
-        app.onNodeWithText("Pasar turno").performTouchInput { down(center); up() }
+        app.tocarEn(app.onNodeWithText("Pasar turno"))
         app.onNodeWithText("Commander, ronda 2").assertIsDisplayed()
-        app.onNodeWithText("Deshacer").performTouchInput { down(center); up() }
+        app.tocarEn(app.onNodeWithText("Deshacer"))
         app.onNodeWithText("Commander, ronda 1").assertIsDisplayed()
-        app.pulsar("Preguntar al árbitro")
+        app.tocarEn("Preguntar al árbitro")
         app.onNodeWithText("El árbitro llegará en la próxima versión").assertIsDisplayed()
     }
 }

@@ -61,10 +61,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.mesamagic.contador.dibujo.ALTO_CRISTAL
-import com.mesamagic.contador.dibujo.ALTO_PANEL
 import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.CREMA
+import com.mesamagic.contador.dibujo.Medidas
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.Vidrio
@@ -78,7 +77,10 @@ import kotlin.math.abs
 
 private const val TINTA_CAIDO = 0xFFD6D2C8
 private const val FONDO_CAIDO = 0xFF16181D
-private const val LADO_SIGNO = 52
+
+/** Lo que miden, en los trazados, el alto del cristal y el ancho que ocupan las siluetas. */
+private const val ALTO_VIDRIO = 212f
+private const val ANCHO_VIDRIO = 380f
 private const val ESQUIRLA_MS = 620
 private const val ENTRE_ESQUIRLAS_MS = 45
 private const val LLEGADA_MS = 500
@@ -98,10 +100,10 @@ fun contorno(s: Sitio) = GenericShape { tamano, _ ->
 }
 
 /** Tamaño de las vidas para que quepan entre los botones − y +, que en los paneles centrales están muy juntos. */
-private fun cuerpo(vida: String, hueco: Float): Int {
-    if (vida.length <= 2) return 214
+private fun cuerpo(vida: String, hueco: Float, m: Medidas): Int {
+    if (vida.length <= 2) return m.cuerpo
     val ancho = vida.sumOf { if (it.isDigit()) 0.504 else 0.606 }
-    return minOf(150, ((hueco - 10) / ancho).toInt())
+    return minOf(m.cuerpoLargo, ((hueco - 10) / ancho).toInt())
 }
 
 fun signo(n: Int): String = if (n < 0) "−${abs(n)}" else "$n"
@@ -132,15 +134,16 @@ fun Panel(
     val numero = avance(cambioVida, 340, LLEGA)
     val velo = velo(if (caido) 0.35f else if (activo) 0f else 0.3f, enciende, turno = sitio.jugador)
     val medio = sitio.medio
-    val signoIzq = maxOf(sitio.izquierda(138f) + 10, medio - 290)
-    val signoDer = minOf(sitio.derecha(138f) - 10, medio + 290) - LADO_SIGNO
-    val cuerpo = cuerpo(vida, hueco = 2 * minOf(medio - signoIzq - LADO_SIGNO, signoDer - medio))
+    val medidas = sitio.medidas
+    val signoIzq = maxOf(sitio.izquierda(138f) + medidas.margenSigno, medio - medidas.alcanceSigno)
+    val signoDer = minOf(sitio.derecha(138f) - medidas.margenSigno, medio + medidas.alcanceSigno) - medidas.ladoSigno
+    val cuerpo = cuerpo(vida, hueco = 2 * minOf(medio - signoIzq - medidas.ladoSigno, signoDer - medio), medidas)
         .let { if (arte == null) it else (it * 0.8f).toInt() }
     val tintaNumero = if (arte == null) tinta else CREMA
     Box(
         Modifier
             .offset(sitio.x.dp, sitio.y.dp)
-            .size(sitio.ancho.dp, ALTO_PANEL.dp)
+            .size(sitio.ancho.dp, medidas.alto.dp)
             .rotate(if (sitio.abajo) 0f else 180f)
             .clip(remember(sitio) { contorno(sitio) })
             .background(Color(fondo))
@@ -152,8 +155,9 @@ fun Panel(
         if (arte != null) Credito(sitio, arte.artista)
         Box(
             Modifier
-                .offset((medio - 130).dp, (130 - 0.372f * cuerpo + if (arte == null) 0 else 8).dp)
-                .size(260.dp, 144.dp)
+                // Tan grande como permite el panel: mientras el número no es opaco, lo que sale de esta caja se corta.
+                .offset((medio - sitio.ancho / 2).dp, (medidas.yNumero(cuerpo, conArte = arte != null) - 100).dp)
+                .size(sitio.ancho.dp, 344.dp)
                 .graphicsLayer {
                     val falta = 1 - numero.value
                     translationY = (if (cambioVida.ahora > cambioVida.antes) 22 else -22).dp.toPx() * falta
@@ -174,13 +178,13 @@ fun Panel(
         if (aviso != null && !caido) {
             val texto = if (aviso > 0) "+$aviso" else signo(aviso)
             val estilo = letra(26, FontWeight.ExtraBold, tintaNumero, 26, alinear = TextAlign.Center)
-            Box(Modifier.offset((medio - 130).dp, 47.dp).size(260.dp, 26.dp), Alignment.Center) {
+            Box(Modifier.offset((medio - 130).dp, medidas.yAviso(cuerpo).dp).size(260.dp, 26.dp), Alignment.Center) {
                 if (arte != null) Borde(texto, estilo, BORDE_AVISO)
                 BasicText(texto, Modifier.fillMaxSize().semantics { liveRegion = LiveRegionMode.Polite }, estilo)
             }
         }
-        Mitad(0f, medio, signoIzq, "Restar 1 vida a $nombre", { alTocar(-1) }, { alTocar(-10) }, "menos${sitio.jugador + 1}", suma = false)
-        Mitad(medio, sitio.ancho, signoDer, "Sumar 1 vida a $nombre", { alTocar(1) }, { alTocar(10) }, "mas${sitio.jugador + 1}", suma = true)
+        Mitad(medidas, 0f, medio, signoIzq, "Restar 1 vida a $nombre", { alTocar(-1) }, { alTocar(-10) }, "menos${sitio.jugador + 1}", suma = false)
+        Mitad(medidas, medio, sitio.ancho, signoDer, "Sumar 1 vida a $nombre", { alTocar(1) }, { alTocar(10) }, "mas${sitio.jugador + 1}", suma = true)
         pie(tinta)
     }
 }
@@ -203,10 +207,11 @@ private val PINCEL = camino("M15 1L7 8.5L9 10.5ZM6 9.5C3.5 9.5 4 13 1 14.5C5 15.
 /** Quién pintó la ilustración: Scryfall pide nombrarlo. */
 @Composable
 private fun Credito(sitio: Sitio, artista: String) {
-    val x = maxOf(sitio.izquierda(188f), sitio.izquierda(208f)) + 7
+    val y = sitio.medidas.cristal - 24
+    val x = sitio.izquierda(y, y + 20) + 7
     Row(
         Modifier
-            .offset(x.dp, 188.dp)
+            .offset(x.dp, y.dp)
             .widthIn(max = (sitio.medio - x).dp)
             .clip(RoundedCornerShape(2.dp))
             .background(Color(PLOMO))
@@ -222,6 +227,7 @@ private fun Credito(sitio: Sitio, artista: String) {
 
 @Composable
 private fun Mitad(
+    medidas: Medidas,
     desde: Float,
     hasta: Float,
     xSigno: Float,
@@ -234,16 +240,16 @@ private fun Mitad(
     Box(
         Modifier
             .offset(desde.dp, 0.dp)
-            .size((hasta - desde).dp, ALTO_CRISTAL.dp)
+            .size((hasta - desde).dp, medidas.cristal.dp)
             .tocarOMantener(descripcion, alTocar, alMantener),
     ) {
         Canvas(
             Modifier
-                .offset((xSigno - desde).dp, 112.dp)
-                .size(LADO_SIGNO.dp)
+                .offset((xSigno - desde).dp, medidas.ySigno.dp)
+                .size(medidas.ladoSigno.dp)
                 .testTag(marca),
         ) {
-            enUnidades {
+            scale(size.width / 52f, Offset.Zero) {
                 drawCircle(Color(PLOMO), 24f, Offset(26f, 26f))
                 drawLine(Color(CREMA), Offset(15f, 26f), Offset(37f, 26f), 5f)
                 if (suma) drawLine(Color(CREMA), Offset(26f, 15f), Offset(26f, 37f), 5f)
@@ -278,9 +284,9 @@ private fun Cristal(sitio: Sitio, v: Vidrio, caido: Boolean, grieta: Int, velo: 
     val crece = avance(paso(grieta), 420, LLEGA) { it.ahora > it.antes }
     Canvas(Modifier.fillMaxSize()) {
         enPanel(sitio) {
-            facetas(v)
+            enVidrio(sitio) { facetas(v) }
             if (arte != null) ilustracion(sitio, arte.imagen, llega.value)
-            repisa(v)
+            repisa(sitio.medidas, v)
         }
     }
     Canvas(Modifier.fillMaxSize()) {
@@ -290,12 +296,15 @@ private fun Cristal(sitio: Sitio, v: Vidrio, caido: Boolean, grieta: Int, velo: 
         enPanel(sitio) {
             // El velo lleva el color del jugador, que teñiría la ilustración: sobre ella es solo oscuro.
             val arriba = if (arte == null) oscuro else lerp(oscuro, Color(PLOMO), llega.value)
-            drawRect(arriba, Offset(-900f, 0f), Size(1800f, ALTO_CRISTAL), velo.value)
-            drawRect(oscuro, Offset(-900f, ALTO_CRISTAL), Size(1800f, ALTO_PANEL - ALTO_CRISTAL), velo.value)
-            drawPath(astillas, Color.White, 0.26f)
-            drawPath(astillas, Color.White, 0.45f, Stroke(1f))
-            drawPath(roto, Color(PLOMO), 0.6f, Stroke(5f, join = StrokeJoin.Bevel, pathEffect = guion))
-            drawPath(roto, Color.White, 0.9f, Stroke(1.8f, join = StrokeJoin.Bevel, pathEffect = guion))
+            val (alto, cristal) = sitio.medidas.run { alto to cristal }
+            drawRect(arriba, Offset(-900f, 0f), Size(1800f, cristal), velo.value)
+            drawRect(oscuro, Offset(-900f, cristal), Size(1800f, alto - cristal), velo.value)
+            enVidrio(sitio) {
+                drawPath(astillas, Color.White, 0.26f)
+                drawPath(astillas, Color.White, 0.45f, Stroke(1f))
+                drawPath(roto, Color(PLOMO), 0.6f, Stroke(5f, join = StrokeJoin.Bevel, pathEffect = guion))
+                drawPath(roto, Color.White, 0.9f, Stroke(1.8f, join = StrokeJoin.Bevel, pathEffect = guion))
+            }
         }
     }
 }
@@ -304,7 +313,7 @@ private fun Cristal(sitio: Sitio, v: Vidrio, caido: Boolean, grieta: Int, velo: 
 private fun DrawScope.ilustracion(sitio: Sitio, imagen: ImageBitmap, alfa: Float) {
     val e = encuadre(sitio, imagen.width, imagen.height)
     val tamano = IntSize(imagen.width, imagen.height)
-    clipRect(-900f, 0f, 900f, ALTO_CRISTAL) {
+    clipRect(-900f, 0f, 900f, sitio.medidas.cristal) {
         translate(e.x, e.y) {
             scale(e.ancho / imagen.width, Offset.Zero) {
                 drawImage(imagen, srcSize = tamano, dstSize = tamano, alpha = alfa, filterQuality = FilterQuality.High)
@@ -337,7 +346,9 @@ private fun Destello(sitio: Sitio, vida: Paso<Int>) {
     Canvas(Modifier.fillMaxSize()) {
         val t = haz.value
         if (t < 1f) enPanel(sitio) {
-            translate(-420f + 940f * t, 0f) { drawPath(HAZ, Color.White, 0.8f * minOf(t, 1 - t)) }
+            scale(sitio.medidas.cristal / ALTO_VIDRIO, Offset.Zero) {
+                translate(-420f + 940f * t, 0f) { drawPath(HAZ, Color.White, 0.8f * minOf(t, 1 - t)) }
+            }
         }
     }
 }
@@ -350,18 +361,18 @@ private fun Estallido(sitio: Sitio, v: Vidrio, caido: Boolean) {
     val cayendo by remember(caida) { derivedStateOf { caida.value < 1f } }
     if (!cayendo) return
     Canvas(Modifier.fillMaxSize().testTag("esquirlas${sitio.jugador + 1}")) {
-        enPanel(sitio) {
-            v.esquirlas.forEachIndexed { k, trozo ->
-                val t = SALE.transform(((caida.value * total - ENTRE_ESQUIRLAS_MS * k) / ESQUIRLA_MS).coerceIn(0f, 1f))
-                val alfa = ((1 - t) / 0.3f).coerceAtMost(1f)
-                val par = k % 2 == 0
-                translate((if (par) -30f else 26f) * t, 260f * t) {
-                    rotate((if (par) -55f else 70f) * t, trozo.camino.getBounds().center) {
-                        drawPath(trozo.camino, Color(trozo.color), alfa)
-                        drawPath(trozo.camino, Color(PLOMO), alfa, Stroke(2f))
-                    }
-                }
-            }
+        enPanel(sitio) { enVidrio(sitio) { esquirlas(v, caida.value * total) } }
+    }
+}
+
+private fun DrawScope.esquirlas(v: Vidrio, ms: Float) = v.esquirlas.forEachIndexed { k, trozo ->
+    val t = SALE.transform(((ms - ENTRE_ESQUIRLAS_MS * k) / ESQUIRLA_MS).coerceIn(0f, 1f))
+    val alfa = ((1 - t) / 0.3f).coerceAtMost(1f)
+    val par = k % 2 == 0
+    translate((if (par) -30f else 26f) * t, 260f * t) {
+        rotate((if (par) -55f else 70f) * t, trozo.camino.getBounds().center) {
+            drawPath(trozo.camino, Color(trozo.color), alfa)
+            drawPath(trozo.camino, Color(PLOMO), alfa, Stroke(2f))
         }
     }
 }
@@ -369,6 +380,14 @@ private fun Estallido(sitio: Sitio, v: Vidrio, caido: Boolean) {
 /** Con el origen arriba, en el centro del número, como los trazados de la maqueta. */
 private fun DrawScope.enPanel(sitio: Sitio, que: DrawScope.() -> Unit) =
     enUnidades { translate(sitio.medio, 0f, que) }
+
+/** Los trazados del cristal son para uno de 212 de alto: en las mesas de dos se agrandan, apoyados en la repisa. */
+private fun DrawScope.enVidrio(sitio: Sitio, que: DrawScope.() -> Unit) {
+    if (!sitio.medidas.grande) return que()
+    val cristal = sitio.medidas.cristal
+    val escala = minOf(cristal / ALTO_VIDRIO, sitio.ancho / ANCHO_VIDRIO)
+    translate(0f, cristal - ALTO_VIDRIO * escala) { scale(escala, Offset.Zero, que) }
+}
 
 private val BRILLO = Color.White.copy(alpha = 0.28f)
 
@@ -387,8 +406,8 @@ private fun DrawScope.facetas(v: Vidrio) {
     translate(0f, 4f) { drawPath(v.forma.camino, BRILLO, style = Stroke(1.5f)) }
 }
 
-private fun DrawScope.repisa(v: Vidrio) {
-    drawRect(Color(v.repisa), Offset(-900f, ALTO_CRISTAL), Size(1800f, 170f))
-    drawRect(Color(PLOMO), Offset(-900f, ALTO_CRISTAL), Size(1800f, 170f), style = Stroke(5f))
-    drawLine(BRILLO, Offset(-900f, 216.5f), Offset(900f, 216.5f), 1.5f)
+private fun DrawScope.repisa(m: Medidas, v: Vidrio) {
+    drawRect(Color(v.repisa), Offset(-900f, m.cristal), Size(1800f, 170f))
+    drawRect(Color(PLOMO), Offset(-900f, m.cristal), Size(1800f, 170f), style = Stroke(5f))
+    drawLine(BRILLO, Offset(-900f, m.cristal + 4.5f), Offset(900f, m.cristal + 4.5f), 1.5f)
 }

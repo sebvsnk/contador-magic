@@ -37,8 +37,8 @@ class FichasTest {
 
     @Test fun veneno() {
         app.mesa(partida())
-        app.pulsar("Veneno de Jugador 1: 0")
-        app.pulsar("Añadir uno")
+        noEsta("Veneno de Jugador 1: 0")
+        app.elegir("Veneno", "Jugador 1")
         app.pulsar("Añadir uno")
         pulsarTexto("Listo")
         ver("Veneno de Jugador 1: 2")
@@ -65,8 +65,11 @@ class FichasTest {
 
     @Test fun cadaFormatoEnsenaSusContadores() {
         app.mesa(partida(3, PAUPER))
-        ver("Veneno de Jugador 1: 0")
-        noEsta("Radiación de Jugador 1: 0")
+        app.tocarEn("Más contadores para Jugador 1")
+        ver("Veneno para Jugador 1")
+        noEsta("Radiación para Jugador 1")
+        texto("Cerrar").assertIsDisplayed()
+        pulsarTexto("Cerrar")
         noEsta("Impuesto de comandante de Jugador 1: 0")
         noEsta("Daño de comandante de Jugador 2 a Jugador 1: 0")
         texto("Daño de comandante").assertDoesNotExist()
@@ -103,8 +106,8 @@ class FichasTest {
 
     @Test fun cadaJugadorTieneSuTiraAbierta() {
         app.mesa(partida())
-        app.tocarEn("Veneno de Jugador 1: 0")
-        app.tocarEn("Veneno de Jugador 2: 0")
+        app.elegir("Veneno", "Jugador 1")
+        app.elegir("Veneno", "Jugador 2")
         app.onAllNodesWithContentDescription("Añadir uno").assertCountEquals(2)
     }
 
@@ -153,13 +156,10 @@ class FichasTest {
 
     @Test fun finDePartida() {
         app.mesa(partida(2).ajustar(0, VIDA, -39, 0))
-        app.pulsar("Restar 1 vida a Jugador 1")
+        app.tocarEn("Restar 1 vida a Jugador 1")
         texto("Gana Jugador 2").assertIsDisplayed()
         texto("Pasar turno").assertDoesNotExist()
-        repeat(4) {
-            app.onNodeWithContentDescription("Restar 1 vida a Jugador 2")
-                .performTouchInput { down(center); advanceEventTime(600); up() }
-        }
+        repeat(4) { app.tocarEn("Restar 1 vida a Jugador 2", mantener = true) }
         texto("Nadie queda en pie").assertIsDisplayed()
     }
 
@@ -173,7 +173,6 @@ class FichasTest {
     }
 
     @Test fun lasVidasDeTresCifrasNoTapanLosSignos() {
-
         val vm = app.mesa(partida().ajustar(1, VIDA, 60, 0))
         fun caja(tag: String): Rect = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         app.vidas(2, "100")
@@ -183,9 +182,15 @@ class FichasTest {
         for (signo in listOf("menos2", "mas2")) assertFalse("−20 y $signo", caja("vida2").overlaps(caja(signo)))
     }
 
-    @Test fun lasCifrasDeLosContadoresCabenEnSuFicha() {
+    @Test fun elNumeroQuedaEntreLosSignosEnTodosLosPaneles() {
         app.mesa(partida())
-        val ficha = app.onNodeWithContentDescription("Veneno de Jugador 1: 0", useUnmergedTree = true)
+        fun centro(tag: String) = app.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
+        for (i in 1..6) assertEquals("Jugador $i", (centro("menos$i") + centro("mas$i")) / 2, centro("vida$i"), 25f)
+    }
+
+    @Test fun lasCifrasDeLosContadoresCabenEnSuFicha() {
+        app.mesa(partida().ajustar(0, VENENO, 4, 0))
+        val ficha = app.onNodeWithContentDescription("Veneno de Jugador 1: 4", useUnmergedTree = true)
             .fetchSemanticsNode()
         val cifra = ficha.children.single { it.config.contains(SemanticsProperties.Text) }
         val medidas = mutableListOf<TextLayoutResult>()
