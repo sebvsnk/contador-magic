@@ -159,6 +159,20 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 - **Cada tirada queda en el historial y no se puede deshacer**, tampoco las repetidas: así nadie tira a escondidas hasta que le salga bien. «Deshacer» se la salta y anula el último cambio de verdad.
 - Tirar no empieza la partida: si solo hay tiradas, «Nueva partida» no pide confirmación ni guarda esa como la anterior.
 
+### Monarca, iniciativa, a cada rival y día y noche
+
+Las cuatro cosas salen de los tres puntos y no aparecen en la mesa hasta que alguien las usa.
+
+- **Monarca e iniciativa.** Al elegirla en el menú, la toma ese jugador. Desde entonces, junto al nombre de cada uno hay una corona o una antorcha: encendida la de quien la tiene, y apagada, con el borde a trazos, la de los demás. Tocar una apagada se la pasa a ese jugador.
+- Una vez que alguien la tiene, siempre la tiene alguien (reglas 726.3 y 727.3), así que no hay forma de quitarla salvo deshacer.
+- Si queda eliminado quien la tenía, pasa sola a quien tiene el turno o, si es quien ha caído, al siguiente que siga en juego (reglas 726.4 y 727.4). Si vuelve a contar, por una corrección o con «Sigue en juego», la recupera: es como si nunca hubiera salido.
+- La app no roba la carta, ni entra en la mazmorra, ni sabe si hubo daño de combate: pasar la corona se hace a mano.
+- **A cada rival.** Sirve para «cada oponente pierde 3 vidas». Se elige cuánto pierde cada uno, de 1 a 99, y cuánto gana quien lo hace: nada, lo que pierde uno o la suma de todos. Mantener pulsado suma o resta 10. Se abre con lo último que aplicó ese jugador.
+- No toca a los eliminados, cuenta como **un solo cambio** al deshacer y enseña el «−3» en cada panel, como los toques.
+- **Día y noche.** La primera vez se hace de día. Un sol o una luna en la barra lo cambia con un toque. No cambia solo, porque depende de los hechizos lanzados en cada turno (regla 732.2) y la app no los cuenta. Tampoco se puede quitar: la partida ya siempre tiene uno de los dos.
+- En vertical, con el sol o la luna a la vista, «Deshacer» se queda en su flecha. De izquierda a derecha, la barra dice solo la ronda.
+- Con tres jugadores o más, el menú no cabe entero. La primera hoja lleva lo más usado y «Más», que abre la segunda.
+
 ### Radiación
 
 La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación muele esa cantidad de cartas. Por cada una que no sea tierra pierde 1 vida y quita 1 de radiación.
@@ -353,9 +367,8 @@ Por orden de utilidad para vuestro grupo:
 1. **Dos comandantes por jugador**, con su daño por separado.
 2. **Mazos guardados** por jugador: el árbitro reconocería mejor las cartas. Ya tienes el de Y'shtola en texto.
 3. **Foto de la carta** en lugar de decir su nombre.
-4. **Monarca e iniciativa.**
-5. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
-6. **Reloj por turno**, opcional.
+4. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
+5. **Reloj por turno**, opcional.
 
 ## 12. Decisiones que he tomado yo
 
@@ -376,6 +389,8 @@ No están en la maqueta o no las hemos hablado. Dime si cambiarías alguna:
 Sobre las ilustraciones, aprobado el 22 de diciembre de 2026: cómo se elige la carta, el encuadre igual para todas, el permiso de internet y el ajuste para quitarlas. No se puede elegir entre las distintas versiones de una carta.
 
 Sobre la mesa vertical y los tres puntos, aprobado el 22 de diciembre de 2026: la lista de contadores, que cada jugador elija los suyos, que el maná y la tormenta se vacíen al pasar turno y que «Nueva partida» siga en horizontal. Ese mismo día la persona pidió las vidas en el centro y, con la tablet en horizontal, los dos jugadores de izquierda a derecha en vez de frente a frente. Sin haberlo hablado: que se cambie de una mesa a otra con un botón, que radiación y experiencia no salgan en los formatos donde esas cartas no se juegan y que, sin ilustración, el cristal sea el de siempre más grande.
+
+Sobre el monarca, la iniciativa, «A cada rival» y el día y la noche, aprobado el 23 de diciembre de 2026 con la maqueta. Sin haberlo hablado: que quien vuelve a contar recupere la corona, que mantener pulsado sume 10 en «A cada rival», su límite de 99 y que todo esto salga en todos los formatos.
 
 ## 13. Lo que no está comprobado
 
