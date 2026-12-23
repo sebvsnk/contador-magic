@@ -36,8 +36,8 @@
 - `Modifier.vidrio(fondo, caja: Caja, radio, tinte: Tinte, velo: () -> Float, girado: Boolean)`.
 - `vidrio(jugador, caido, grieta)` con facetas en los 360 grados y sin repisa.
 
-- [ ] Pruebas que fallan: con un fondo mitad negro y mitad blanco, dentro de la placa se ve el tinte, en el borde se ve lo de más adentro y fuera solo la sombra; al cambiar el fondo cambia la placa.
-- [ ] Construirlo, pasar las pruebas y commit.
+- [x] Pruebas que fallan: con un fondo mitad negro y mitad blanco, dentro de la placa se ve el tinte, en el borde se ve lo de más adentro y fuera solo la sombra; al cambiar el fondo cambia la placa.
+- [x] Construirlo, pasar las pruebas y commit.
 
 ## Tarea 2: El reparto
 
@@ -50,31 +50,31 @@
 - `class Reparto(sitio, elegidos: Int, marcas: Int, comandante: Boolean, impuesto: Boolean)` con `muelle`, `nombre`, `enMuelle`, `enNombre`, `enCinta`, los anchos de cada ficha y `hoja(alto, maximo)`.
 - `fun numero(sitio, vida, tapa, ...)`: centro y tamaño de las vidas.
 
-- [ ] Pruebas que fallan, con los valores que salen de ejecutar la maqueta para 2 a 6 jugadores con 0, 5 y 9 contadores.
-- [ ] Construirlo, pasar las pruebas y commit.
+- [x] Pruebas que fallan, con los valores que salen de ejecutar la maqueta para 2 a 6 jugadores con 0, 5 y 9 contadores.
+- [x] Construirlo, pasar las pruebas y commit.
 
 ## Tarea 3: Paneles, contadores y hojas
 
 **Archivos:** `mesa/Panel.kt`, `mesa/Fichas.kt`, `mesa/Extras.kt`, `mesa/ACadaRival.kt`, `mesa/Botones.kt`; pruebas de `androidTest/mesa`.
 
-- [ ] La situación de cada jugador va en la segunda línea de su nombre: «Su turno», «Muele 3 por radiación», «Eliminado sin vidas», «Sigue en juego», «Gana la partida» o, si no hay nada que decir, su comandante. Tocarla hace lo que hacía el aviso.
-- [ ] El menú de los tres puntos enseña las trece opciones en una sola hoja.
-- [ ] Quien cae vuelve al cristal roto, como hasta ahora. La maqueta le ponía la ilustración en gris, pero Scryfall pide no quitarles el color.
-- [ ] El nombre del artista va en pequeño arriba a la izquierda: la maqueta lo había perdido.
-- [ ] Adaptar las pruebas que miran posiciones y pasarlas.
-- [ ] Commit.
+- [x] La situación de cada jugador va en la segunda línea de su nombre: «Su turno», «Muele 3 por radiación», «Eliminado sin vidas», «Sigue en juego», «Gana la partida» o, si no hay nada que decir, su comandante. Tocarla hace lo que hacía el aviso.
+- [x] El menú de los tres puntos enseña las trece opciones en una sola hoja.
+- [x] Quien cae vuelve al cristal roto, como hasta ahora. La maqueta le ponía la ilustración en gris, pero Scryfall pide no quitarles el color.
+- [x] El nombre del artista va en pequeño arriba a la izquierda: la maqueta lo había perdido.
+- [x] Adaptar las pruebas que miran posiciones y pasarlas.
+- [x] Commit.
 
 ## Tarea 4: La isla
 
 **Archivos:** `mesa/Mesa.kt`, `mesa/Isla.kt` (nuevo), `mesa/Tirar.kt`; pruebas de `androidTest/mesa`.
 
-- [ ] Ronda, «Deshacer», «Historial», sol o luna, micrófono, dados, «Pasar turno» y los tres puntos con «Nueva partida» y «Girar la mesa».
-- [ ] Los avisos de la barra ocupan el sitio de la ronda, y el del árbitro, el de los botones de la derecha.
-- [ ] Commit.
+- [x] Ronda, «Deshacer», «Historial», sol o luna, micrófono, dados, «Pasar turno» y los tres puntos con «Nueva partida» y «Girar la mesa».
+- [x] Los avisos de la barra ocupan el sitio de la ronda, y el del árbitro, el de los botones de la derecha.
+- [x] Commit.
 
 ## Tarea 5: Repaso final
 
-- [ ] Todas las pruebas, con y sin emulador, y capturas de 2, 4 y 6 jugadores comparadas con la maqueta.
-- [ ] Medir los fotogramas al pasar el turno, antes y después, en el emulador. En la tablet solo lo puede comprobar la persona.
-- [ ] `README.md`, la especificación y `docs/prueba-en-la-tablet.md` al día.
-- [ ] Revisar la rama entera y generar el APK. No se une a `main` ni se sube sin que la persona lo pida.
+- [x] Todas las pruebas, con y sin emulador, y capturas de 2, 4 y 6 jugadores comparadas con la maqueta.
+- [x] Medir los fotogramas al pasar el turno, antes y después, en el emulador. En la tablet solo lo puede comprobar la persona.
+- [x] `README.md`, la especificación y `docs/prueba-en-la-tablet.md` al día.
+- [x] Revisar la rama entera y generar el APK. No se une a `main` ni se sube sin que la persona lo pida.
