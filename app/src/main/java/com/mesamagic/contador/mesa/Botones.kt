@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
@@ -183,3 +184,53 @@ fun Modifier.tocarOMantener(descripcion: String, alTocar: () -> Unit, alMantener
         }
     }
 }
+
+/** Lo que va encima del vidrio: oscuro para lo que se lee, claro para lo que solo se toca. */
+val HUMO = Color(0x8F090B0E)
+val HUMO_DENSO = Color(0xC2090B0E)
+val VAHO = Color(0x21FFFFFF)
+val VAHO_ENCENDIDO = Color(0x57FFFFFF)
+
+/** Una casilla encima del vidrio, con su filo de luz. */
+fun Modifier.casilla(fondo: Color, radio: Float, filo: Float = 0.2f) = RoundedCornerShape(radio.dp).let { forma ->
+    clip(forma)
+        .background(fondo)
+        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = filo), Color.White.copy(alpha = filo * 0.4f))), forma)
+}
+
+/** Botón de texto encima del vidrio. Claro si es lo que se espera que toquen. */
+@Composable
+fun BotonClaro(texto: String, alPulsar: () -> Unit, modifier: Modifier, radio: Float, tamano: Int = 18, fondo: Color = Color(CREMA)) =
+    BotonDeVidrio(texto, alPulsar, modifier, radio, tamano, fondo, PLOMO)
+
+@Composable
+fun BotonDeVidrio(
+    texto: String,
+    alPulsar: () -> Unit,
+    modifier: Modifier,
+    radio: Float,
+    tamano: Int = 18,
+    fondo: Color = HUMO,
+    tinta: Long = CREMA,
+) = Box(
+    modifier.casilla(fondo, radio).clickable(role = Role.Button, onClick = alPulsar).padding(horizontal = 4.dp),
+    Alignment.Center,
+) { Linea(texto, letra(tamano, FontWeight.ExtraBold, tinta)) }
+
+/** «−» o «+» encima del vidrio. Con [alMantener], mantenerlo pulsado hace otra cosa. */
+@Composable
+fun SignoDeVidrio(
+    signo: String,
+    descripcion: String,
+    alPulsar: () -> Unit,
+    modifier: Modifier,
+    radio: Float,
+    fondo: Color = HUMO,
+    alMantener: (() -> Unit)? = null,
+) = Box(
+    modifier.casilla(fondo, radio).then(
+        if (alMantener != null) Modifier.tocarOMantener(descripcion, alPulsar, alMantener)
+        else Modifier.clickable(role = Role.Button, onClick = alPulsar).semantics { contentDescription = descripcion },
+    ),
+    Alignment.Center,
+) { Linea(signo, letra(30, FontWeight.ExtraBold)) }

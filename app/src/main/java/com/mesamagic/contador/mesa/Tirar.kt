@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
@@ -35,17 +37,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mesamagic.contador.dibujo.BORDE
 import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.CREMA
+import com.mesamagic.contador.dibujo.Caja
 import com.mesamagic.contador.dibujo.Dibujo
 import com.mesamagic.contador.dibujo.Disposicion
 import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.dibujo
+import com.mesamagic.contador.dibujo.isla
 import com.mesamagic.contador.dibujo.petalos
 import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Config
@@ -81,37 +85,38 @@ fun salida(partida: Partida, estado: Estado): Salida? {
     return Salida(ultima.que, valor, girando)
 }
 
-/** La barra y el centro de la mesa mientras se tira. No tapa ningún panel. */
+/** La isla y el centro de la mesa mientras se tira. */
 @Composable
 fun Tirar(
     config: Config,
     estado: Estado,
     salida: Salida?,
     disposicion: Disposicion,
+    cristal: Cristal,
+    zona: Caja,
     alTirar: (Azar) -> Unit,
     cerrar: () -> Unit,
 ) {
-    val vertical = disposicion == Disposicion.VERTICAL
     // Hasta que se para no se puede repetir: un doble toque no debe apuntar dos tiradas.
     val tirar: (Azar) -> Unit = { if (salida?.girando != true) alTirar(it) }
-    val alto = if (vertical) 80 else 48
-    val otros: @Composable () -> Unit = {
-        Boton("Cerrar", cerrar, fondo = CREMA, alto = alto)
-        Lanzar(Azar.MONEDA, "Moneda", salida, tirar, alto = alto)
-        if (estado.posibles(Azar.RIVAL).size > 1) Lanzar(Azar.RIVAL, "Rival al azar", salida, tirar, alto = alto)
-    }
-    if (vertical) {
-        Row(Modifier.offset(14.dp, 600.dp), Arrangement.spacedBy(6.dp)) { otros() }
-        Column(Modifier.offset(518.dp, 597.dp).size(268.dp, 86.dp), Arrangement.spacedBy(6.dp)) {
-            for (fila in DADOS.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (dado in fila) Dado(dado, salida, tirar, Modifier.weight(1f), alto = 40)
-            }
+    val hueco = Arrangement.spacedBy(5.dp)
+    Flotante(cristal, zona, isla(disposicion, dados = true)) {
+        Row(Modifier.weight(1f), hueco) {
+            val boton = Modifier.fillMaxHeight()
+            BotonClaro("Cerrar", cerrar, boton.width(84.dp), RADIO_BOTON)
+            Lanzar(Azar.MONEDA, "Moneda", salida, tirar, boton.weight(1f))
+            if (estado.posibles(Azar.RIVAL).size > 1) Lanzar(Azar.RIVAL, "Rival al azar", salida, tirar, boton.weight(1.35f))
         }
-    } else {
-        val y = disposicion.yBarra + 8
-        Row(Modifier.offset(14.dp, y.dp), Arrangement.spacedBy(8.dp)) { otros() }
-        Row(Modifier.offset(758.dp, y.dp).size(508.dp, 48.dp), Arrangement.spacedBy(8.dp)) {
-            for (dado in DADOS) Dado(dado, salida, tirar, Modifier.weight(1f), alto = 48)
+        Box(Modifier.width(VACIO_CENTRAL.dp))
+        val columnas = if (disposicion == Disposicion.VERTICAL) 3 else DADOS.size
+        Column(Modifier.weight(1f), hueco) {
+            for (fila in DADOS.chunked(columnas)) Row(Modifier.weight(1f), hueco) {
+                for (dado in fila) Lanzar(
+                    dado, dado.name, salida, tirar,
+                    Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Lanzar un dado de ${dado.caras}" },
+                    icono = 26,
+                )
+            }
         }
     }
     val (x, y) = when (disposicion) {
@@ -124,27 +129,20 @@ fun Tirar(
     }
 }
 
-@Composable
-private fun Lanzar(
-    que: Azar,
-    texto: String,
-    salida: Salida?,
-    tirar: (Azar) -> Unit,
-    modifier: Modifier = Modifier,
-    alto: Int,
-    margen: Int = 16,
-    icono: Int = 30,
-) = Boton(
-    texto, { tirar(que) }, modifier,
-    fondo = if (salida?.que == que) BORDE else GRIS_BOTON, tinta = CREMA, alto = alto, margen = margen, tamano = 19,
-) { Icono(dibujo(que), icono.dp) }
+/** Lo que ocupa el resultado en medio de la isla. */
+private const val VACIO_CENTRAL = 236
 
 @Composable
-private fun Dado(que: Azar, salida: Salida?, tirar: (Azar) -> Unit, modifier: Modifier, alto: Int) = Lanzar(
-    que, que.name, salida, tirar,
-    modifier.semantics { contentDescription = "Lanzar un dado de ${que.caras}" },
-    alto, margen = 0, icono = 26,
-)
+private fun Lanzar(que: Azar, texto: String, salida: Salida?, tirar: (Azar) -> Unit, modifier: Modifier, icono: Int = 30) = Row(
+    modifier
+        .casilla(if (salida?.que == que) VAHO_ENCENDIDO else VAHO, RADIO_BOTON)
+        .clickable(role = Role.Button) { tirar(que) },
+    Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+    Alignment.CenterVertically,
+) {
+    Icono(dibujo(que), icono.dp)
+    Linea(texto, letra(18, FontWeight.ExtraBold))
+}
 
 /**
  * El resultado, en grande donde está el micrófono y rodeado del mismo rosetón. Se escribe hacia los dos lados de la

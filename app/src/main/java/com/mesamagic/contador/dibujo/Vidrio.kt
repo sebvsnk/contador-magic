@@ -19,7 +19,6 @@ class Vidrio(
     val facetas: List<Pieza>,
     val forma: Pieza,
     val luna: Pieza?,
-    val repisa: Long,
     val grieta: String,
     val astilla: String,
     val esquirlas: List<Pieza>,
@@ -36,7 +35,7 @@ private val FORMA = listOf(
 )
 private const val LUNA = "M-122 144A130 130 0 1 1 138 144A130 130 0 1 1-122 144Z"
 
-/** Ángulos en grados donde se corta el cristal de cada jugador. */
+/** Ángulos en grados donde se corta la mitad de arriba del cristal de cada jugador. */
 private val CORTE = listOf(
     listOf(172, 197, 214, 238, 262, 291, 318, 342, 368),
     listOf(172, 192, 219, 236, 259, 281, 303, 327, 349, 368),
@@ -45,6 +44,9 @@ private val CORTE = listOf(
     listOf(172, 202, 225, 247, 270, 293, 315, 338, 368),
     listOf(172, 194, 228, 250, 276, 297, 331, 352, 368),
 )
+
+/** Los de debajo, iguales para todos: cierran la vuelta. */
+private val CORTE_DE_ABAJO = listOf(393, 419, 446, 471, 499, 532)
 private val TONO = listOf(0.12, -0.08, 0.05, -0.16, 0.09, -0.04, 0.15, -0.12)
 
 /** Cada nivel de grieta se añade al anterior. */
@@ -76,7 +78,7 @@ private const val LEJOS = 1600
 fun vidrio(jugador: Int, caido: Boolean, grieta: Int): Vidrio {
     val base = if (caido) CAIDO else COLORES[jugador].first
     val claro = !caido && jugador in 2..4
-    val cortes = CORTE[jugador]
+    val cortes = CORTE[jugador] + CORTE_DE_ABAJO
     fun punto(grados: Double, radio: Int): String {
         val a = grados * PI / 180
         return "${Math.round(radio * cos(a))} ${Math.round(150 + radio * sin(a))}"
@@ -103,7 +105,6 @@ fun vidrio(jugador: Int, caido: Boolean, grieta: Int): Vidrio {
         facetas = facetas,
         forma = Pieza(FORMA[jugador], tono(base, if (claro) 0.16 else if (conLuna) 0.3 else -0.2)),
         luna = if (conLuna) Pieza(LUNA, tono(base, -0.3)) else null,
-        repisa = tono(base, if (claro) 0.22 else -0.38),
         grieta = GRIETA.take(grieta + 1).joinToString(""),
         astilla = ASTILLA.take(grieta + 1).joinToString(""),
         esquirlas = ESQUIRLA.mapIndexed { k, d -> Pieza(d, tono(COLORES[jugador].first, TONO[k])) },
