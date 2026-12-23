@@ -148,6 +148,12 @@ class DictadoFalso(var oido: Oido = Oido.LISTO, override var permitido: Boolean 
     override fun soltar() { oyente = null }
 }
 
+/** Un Claude que solo apunta lo que se le pasa. */
+class ClaudeFalso(var salida: Salida = Salida.APP) : Claude {
+    var pasado: String? = null
+    override fun preguntar(texto: String) = salida.also { pasado = texto }
+}
+
 class LecturaFalsa : Lectura {
     var leido: String? = null
     var alAcabar: () -> Unit = {}

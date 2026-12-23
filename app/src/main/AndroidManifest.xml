@@ -12,6 +12,8 @@
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <!-- Para pasarle a Claude lo que el árbitro no sabe. -->
+        <package android:name="com.anthropic.claude" />
     </queries>
 
     <application

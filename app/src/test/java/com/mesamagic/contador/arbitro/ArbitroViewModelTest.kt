@@ -28,6 +28,7 @@ class ArbitroViewModelTest {
     private val red = DescargasFalsas()
     private val dictado = DictadoFalso()
     private val lectura = LecturaFalsa()
+    private val claude = ClaudeFalso()
     private var wifi = true
     private var hora = 1_000_000_000_000L
 
@@ -36,7 +37,7 @@ class ArbitroViewModelTest {
 
     private fun carpeta() = File(temporal.root, "arbitro")
     private fun biblioteca() = Biblioteca(carpeta(), red, { hora }, minReglas = 5, minCartas = 5)
-    private fun vm() = ArbitroViewModel({ Arbitro(::recurso) }, biblioteca(), dictado, lectura, carpeta(), { wifi }, hilo, hilo)
+    private fun vm() = ArbitroViewModel({ Arbitro(::recurso) }, biblioteca(), dictado, lectura, claude, carpeta(), { wifi }, hilo, hilo)
     private fun prueba(que: suspend TestScope.() -> Unit) = runTest(hilo) { que() }
 
     /** Con todo ya descargado y el árbitro abierto. */
@@ -52,6 +53,28 @@ class ArbitroViewModelTest {
         advanceUntilIdle()
         assertEquals(Paso.RESPUESTA, vm.ui.value.paso)
         return vm.ui.value.respuesta!!
+    }
+
+    @Test
+    fun loQueNoSabeSeLePasaAClaudeConElTextoDeLasCartas() = prueba {
+        val vm = abierto()
+        vm.preguntarAClaude()
+        assertNull("sin respuesta no hay nada que pasar", claude.pasado)
+        val r = pregunta(vm, "tengo lluvia azul y parapentismo, quién gana las vidas")
+        assertEquals(Nivel.NADA, r.nivel)
+        vm.preguntarAClaude()
+        val pasado = claude.pasado!!
+        assertTrue(pasado, "«tengo lluvia azul y parapentismo, quién gana las vidas»" in pasado)
+        for (texto in listOf("Blue Rain (Lluvia azul) {U}{U}\nInstant", "Counter target creature spell.", "Creatures you control have flying.")) {
+            assertTrue(pasado, texto in pasado)
+        }
+        assertEquals("la hoja sigue ahí", Paso.RESPUESTA to r, vm.ui.value.run { paso to respuesta })
+        assertEquals("Se ha abierto Claude. Si no sale la pregunta, pégala: está copiada.", vm.ui.value.aviso)
+        claude.salida = Salida.NADA
+        vm.preguntarAClaude()
+        assertEquals("No se ha podido abrir Claude. La pregunta está copiada.", vm.ui.value.aviso)
+        vm.preguntar()
+        assertNull(vm.ui.value.aviso)
     }
 
     @Test

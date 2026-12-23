@@ -9,6 +9,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] La app ocupa toda la pantalla, sin barras de Android ni franjas.
 - [ ] En «Nueva partida», al escribir un nombre de los de abajo con el teclado de Samsung, el campo se ve entero.
 - [ ] En «Nueva partida», al escribir un comandante con el teclado de Samsung, se ven al menos tres cartas de la lista.
+- [ ] En «Nueva partida», al tocar «Comandante» salen los jugados hace poco, y uno se pone con un toque.
 
 ## En la mesa
 
@@ -37,6 +38,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Con ruido de mesa**, prueba cinco cartas vuestras por su nombre en español y cinco en inglés, y anota cuáles entiende.
 - [ ] **Una pausa a mitad de la pregunta** no corta lo que ya se había dicho.
 - [ ] **«Leer en voz alta»** se oye y se entiende desde los seis sitios, también en modo avión. La voz es la de Android y puede que la tablet tenga que descargarla.
+- [ ] **«Preguntar a Claude»** sale cuando el árbitro no sabe algo. Tócalo con la app de Claude instalada y con la sesión iniciada: mira si la pregunta aparece escrita o si hay que pegarla, y si abre un chat nuevo.
 - [ ] Si una respuesta os parece mal, haced una captura: salen la pregunta, lo que se ha entendido y las reglas.
 
 ## Al acabar

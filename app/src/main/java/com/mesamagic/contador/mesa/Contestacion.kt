@@ -41,8 +41,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -81,12 +83,13 @@ private const val AMBAR = 0xFFF0A028
 @Composable
 fun Contestacion(ui: UiArbitro, r: Respuesta, vm: ArbitroViewModel, vertical: Boolean) {
     val nada = r.nivel == Nivel.NADA
-    val botones = listOf<@Composable (Modifier) -> Unit>(
+    val botones = listOfNotNull<@Composable (Modifier) -> Unit>(
         { BotonClaro(if (nada) "Decirlo de otra forma" else "Otra pregunta", vm::preguntar, it, 28f, 19) },
         {
             if (nada) BotonDeVidrio("Buscar en el reglamento", vm::irABuscar, it, 28f, 19, VAHO)
             else BotonDeVidrio(if (ui.leyendo) "Dejar de leer" else "Leer en voz alta", vm::leer, it, 28f, 19, VAHO)
         },
+        if (nada) { { BotonDeVidrio("Preguntar a Claude", vm::preguntarAClaude, it, 28f, 19, VAHO) } } else null,
         { BotonDeVidrio("Girar al otro lado", vm::girar, it, 28f, 19, VAHO) },
         { BotonDeVidrio("Volver a la mesa", vm::cerrar, it, 28f, 19, VAHO) },
     )
@@ -157,6 +160,9 @@ private fun Hoja(ui: UiArbitro, r: Respuesta, vm: ArbitroViewModel, modifier: Mo
         Arrangement.spacedBy(15.dp),
     ) {
         Sello(ui, r, papel)
+        ui.aviso?.let { aviso ->
+            BasicText(aviso, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, letra(20, FontWeight.ExtraBold, papel.tinta, 26))
+        }
         Column(Modifier.weight(1f).verticalScroll(remember(r) { ScrollState(0) }), Arrangement.spacedBy(15.dp)) { Cuerpo(r, papel, vm) }
         Reglas(ui, r, papel, vm)
     }

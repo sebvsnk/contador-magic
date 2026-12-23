@@ -86,6 +86,9 @@ class ArbitroTest {
         preguntar(a, "tengo lluvia azul y parapentismo, quién gana las vidas")
         ver("Sin respuesta segura")
         ver("No tengo una respuesta preparada para esto.")
+        tocar("Preguntar a Claude")
+        ver("Se ha abierto Claude. Si no sale la pregunta, pégala: está copiada.")
+        assertTrue(a.claude.pasado!!, "Counter target creature spell." in a.claude.pasado!!)
         tocar("Buscar en el reglamento")
         app.onNodeWithContentDescription("Qué buscar").performTextInput("703.4")
         tocar("703.4c Table Things")
@@ -220,6 +223,11 @@ class ArbitroTest {
             preguntar(a, "lanzo dragón de cartón y lo contrarrestan con lluvia azul")
             ver("Por revisar")
             enSuSitio("Otra pregunta", "Leer en voz alta", "Girar al otro lado", "Volver a la mesa", "701.6a Contrarrestar")
+            app.onNodeWithText("Preguntar a Claude").assertDoesNotExist()
+            tocar("Otra pregunta")
+            preguntar(a, "tengo lluvia azul y parapentismo, quién gana las vidas")
+            tocar("Preguntar a Claude")
+            enSuSitio("Decirlo de otra forma", "Buscar en el reglamento", "Preguntar a Claude", "Girar al otro lado", "Volver a la mesa")
             tocar("Volver a la mesa")
             if (vertical) {
                 app.runOnUiThread { vm.girarMesa() }

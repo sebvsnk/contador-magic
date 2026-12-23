@@ -81,6 +81,7 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mí
 - Cada panel tiene su campo de nombre, opcional, de hasta 16 letras. Sin nombre es «Jugador 1», «Jugador 2»…
 - En Commander y Brawl hay un segundo campo, también opcional, para el comandante. Va debajo del nombre, dentro del mismo panel.
 - Al escribir el comandante, la columna izquierda enseña los candidatos de Scryfall con su miniatura. Se toca el propio y su nombre pasa al campo. No se elige ninguno por su cuenta, tampoco si solo hay uno.
+- Al tocar el campo, antes de escribir, salen los 12 últimos comandantes jugados, dos por fila y con su ilustración. Uno se pone con un toque, también si ya había otro. Se apuntan al empezar cada partida, y la primera vez salen de las dos partidas guardadas.
 - Sin elegir carta vale lo escrito, sin ilustración. Si después se cambia el nombre, la ilustración se quita.
 - Bajo «Vidas iniciales», **«Ilustraciones: Sí / No»** las quita o las devuelve. Cambia la mesa al momento, también con una partida en curso, y se recuerda.
 - Aquí está también el botón **«Ajustes»**, junto a «Volver».
@@ -374,6 +375,8 @@ Sobre el vidrio líquido, aprobado el 23 de diciembre de 2026 con la maqueta y c
 Sobre el monarca, la iniciativa, «A cada rival» y el día y la noche, aprobado el 23 de diciembre de 2026 con la maqueta. Sin haberlo hablado: que quien vuelve a contar recupere la corona, que mantener pulsado sume 10 en «A cada rival», su límite de 99 y que todo esto salga en todos los formatos.
 
 Sobre el árbitro sin IA, aprobado el 23 de diciembre de 2026 con la maqueta (pantallas 19 a 23). La persona eligió no depender de una IA: es gratis, no hay clave y funciona sin conexión, a cambio de que muchas combinaciones raras se queden sin respuesta. Sin haberlo hablado: que las cartas se renueven solas cada 30 días con wifi, que se propongan cartas por cómo suena lo que no se entiende y que en la mesa vertical la hoja se ponga en horizontal para escribir.
+
+Sobre «Preguntar a Claude» y los comandantes recientes, pedidos el 23 de diciembre de 2026 después de probar la app. Anthropic no permite que otra app use la sesión o la suscripción de una persona, así que el botón le pasa la pregunta a la app oficial y la respuesta se lee allí. Sale solo cuando el árbitro no tiene respuesta segura. No hay una forma documentada de abrir un chat con la pregunta puesta: se comparte como texto y además se copia, por si hay que pegarla.
 
 Sobre los dados en 3D, aprobado el 23 de diciembre de 2026 con [su maqueta](https://claude.ai/artifact/4M88oZ2vH8wAxRHJ1jLrYE): de las dos caídas, la persona eligió «Rueda por la mesa».
 

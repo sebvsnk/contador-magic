@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mesamagic.contador.arbitro.Arbitro
 import com.mesamagic.contador.arbitro.ArbitroViewModel
 import com.mesamagic.contador.arbitro.Biblioteca
+import com.mesamagic.contador.arbitro.ClaudeAndroid
 import com.mesamagic.contador.arbitro.DictadoAndroid
 import com.mesamagic.contador.arbitro.LecturaAndroid
 import com.mesamagic.contador.cartas.Ilustraciones
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
                     Biblioteca(carpeta, Internet, System::currentTimeMillis),
                     DictadoAndroid(app),
                     LecturaAndroid(app),
+                    ClaudeAndroid(app),
                     carpeta,
                     { app.getSystemService(ConnectivityManager::class.java).run { activeNetwork != null && !isActiveNetworkMetered } },
                     fondo,

@@ -81,6 +81,7 @@ class ArbitroViewModel(
     private val biblioteca: Biblioteca,
     private val dictado: Dictado,
     private val lectura: Lectura,
+    private val claude: Claude,
     carpeta: File,
     private val conWifi: () -> Boolean,
     private val fondo: CoroutineDispatcher,
@@ -299,7 +300,7 @@ class ArbitroViewModel(
         lectura.callar()
         viewModelScope.launch {
             val nueva = withContext(calculo) { arbitro.elegir(respuesta, cual) }
-            _ui.update { it.copy(respuesta = nueva, regla = null, corrigiendo = null, leyendo = false) }
+            _ui.update { it.copy(respuesta = nueva, regla = null, corrigiendo = null, leyendo = false, aviso = null) }
         }
     }
 
@@ -333,6 +334,17 @@ class ArbitroViewModel(
         lectura.leer(paraLeer((listOf(r.titular) + r.pasos + listOfNotNull(r.nota)).joinToString("\n"))) {
             _ui.update { it.copy(leyendo = false) }
         }
+    }
+
+    /** La hoja se queda como está, para cuando se vuelva. */
+    fun preguntarAClaude() {
+        val respuesta = _ui.value.respuesta ?: return
+        val aviso = when (claude.preguntar(paraClaude(respuesta))) {
+            Salida.APP -> "Se ha abierto Claude. Si no sale la pregunta, pégala: está copiada."
+            Salida.WEB -> "No está la app de Claude: se ha abierto su web. Pega allí la pregunta, que está copiada."
+            Salida.NADA -> "No se ha podido abrir Claude. La pregunta está copiada."
+        }
+        _ui.update { it.copy(aviso = aviso) }
     }
 
     fun girar() = _ui.update { it.copy(girado = !it.girado) }

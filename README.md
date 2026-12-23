@@ -28,7 +28,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
 - **Moneda, dados y rival al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
-- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Sin conexión, el contador funciona igual.
+- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, o tocándolo entre los jugados hace poco, y se puede quitar. Sin conexión, el contador funciona igual.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
 
@@ -49,7 +49,7 @@ Contesta de tres formas, y siempre dice cuál es:
 
 - **Respuesta revisada:** unas 220 dudas de reglas frecuentes y 16 combinaciones de cartas conocidas, escritas de antemano en español.
 - **Según las cartas:** compara el texto oficial de las cartas que se nombran. Por ejemplo, si una puede contrarrestar, destruir o bloquear a otra, o si cabe en un mazo.
-- **Sin respuesta segura:** enseña las cartas y las reglas que pueden ayudar, y no se inventa nada.
+- **Sin respuesta segura:** enseña las cartas y las reglas que pueden ayudar, y no se inventa nada. «Preguntar a Claude» le pasa la pregunta y el texto de las cartas a la app oficial de Claude, si está instalada, con la cuenta que tenga la tablet. No hay ninguna clave ni cuenta en esta app.
 
 La primera vez descarga unos 54 MB: el reglamento oficial y el texto de todas las cartas. Los renueva solo, con wifi, y avisa si ha cambiado una regla de la que dependía una respuesta.
 

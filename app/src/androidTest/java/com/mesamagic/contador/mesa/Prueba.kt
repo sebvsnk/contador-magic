@@ -25,6 +25,7 @@ import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.arbitro.Arbitro
 import com.mesamagic.contador.arbitro.ArbitroViewModel
 import com.mesamagic.contador.arbitro.Biblioteca
+import com.mesamagic.contador.arbitro.ClaudeFalso
 import com.mesamagic.contador.arbitro.DescargasFalsas
 import com.mesamagic.contador.arbitro.DictadoFalso
 import com.mesamagic.contador.arbitro.LecturaFalsa
@@ -78,6 +79,7 @@ class ArbitroDePrueba(descargado: Boolean = true) {
     val red = DescargasFalsas()
     val dictado = DictadoFalso()
     val lectura = LecturaFalsa()
+    val claude = ClaudeFalso()
     val vm: ArbitroViewModel
 
     init {
@@ -86,7 +88,7 @@ class ArbitroDePrueba(descargado: Boolean = true) {
         if (descargado) biblioteca().actualizar(todo = true) {}.fichero!!.close()
         vm = ArbitroViewModel(
             { Arbitro { Arbitro::class.java.getResource("/arbitro/$it")!!.readText() } },
-            biblioteca(), dictado, lectura, carpeta, { true }, Dispatchers.IO.limitedParallelism(1), Dispatchers.Default.limitedParallelism(1),
+            biblioteca(), dictado, lectura, claude, carpeta, { true }, Dispatchers.IO.limitedParallelism(1), Dispatchers.Default.limitedParallelism(1),
         )
     }
 }
