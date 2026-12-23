@@ -201,6 +201,10 @@ private fun Letrero(texto: String, salida: Salida, x: Float, y: Float, modifier:
     ) {
         // Las cifras de esta letra quedan bajas en su línea.
         if (moneda) Linea(texto, cifra(38, 42)) else Linea(texto, cifra(56, 48), Modifier.offset(y = (-4).dp))
+        // Lleva la misma raya que en el dado, porque desde el otro lado un 6 parece un 9.
+        if (salida.que.caras > 8 && (salida.valor == 6 || salida.valor == 9)) {
+            Box(Modifier.align(Alignment.BottomCenter).offset(y = (-3).dp).size(24.dp, 3.dp).background(Color(CREMA)))
+        }
     }
 }
 

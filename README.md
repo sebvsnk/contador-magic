@@ -26,7 +26,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Día y noche**, con un sol o una luna en el centro desde que hace falta.
 - **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
 - **Turnos y rondas**, con aviso de cuántas cartas muele la radiación al empezar el turno.
-- **Moneda, dados y rival al azar:** dados de 4 a 20 caras, con el resultado en grande y legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
+- **Moneda, dados y rival al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial por turnos**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre y se puede quitar. Sin conexión, el contador funciona igual.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
@@ -85,7 +85,7 @@ Kotlin y Jetpack Compose, en un solo módulo:
 | [`cartas`](app/src/main/java/com/mesamagic/contador/cartas) | Buscar comandantes en Scryfall y guardar sus ilustraciones |
 | [`arbitro`](app/src/main/java/com/mesamagic/contador/arbitro) | Entender la pregunta, reglamento, cartas, dictado y descargas. Sus respuestas están en [`resources/arbitro`](app/src/main/resources/arbitro) |
 | [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida, historial y hoja del árbitro |
-| [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, iconos y colores |
+| [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, dados, iconos y colores |
 
 - `./gradlew testDebugUnitTest` ejecuta las pruebas que no necesitan tablet. Las que usan el reglamento y las cartas de verdad se saltan si no están en `datos/`, como `reglas.txt` y `cartas.json.gz` (el `AtomicCards.json.gz` de MTGJSON).
 - Las de pantalla están en [`app/src/androidTest`](app/src/androidTest/java/com/mesamagic/contador). Lánzalas en un emulador, porque **borran la partida guardada** en el aparato donde se ejecutan.

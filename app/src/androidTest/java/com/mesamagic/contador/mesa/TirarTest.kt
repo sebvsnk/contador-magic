@@ -1,7 +1,6 @@
 package com.mesamagic.contador.mesa
 
 import android.graphics.Color
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -11,6 +10,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,6 +24,7 @@ import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.LIBRE
 import com.mesamagic.contador.juego.Tirada
 import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.pasarTurno
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -196,34 +197,86 @@ class TirarTest {
         entero(nombres[vm.tiradas.single().resultado]).assertCountEquals(3) // En su panel y hacia los dos lados.
     }
 
-    /** El resultado va dentro de un círculo: lo que llegue a su borde se corta. */
-    @Test fun elResultadoNoTocaElBordeDelCirculo() {
-        val vm = app.mesa(partida(2))
+    @Test fun elDadoRuedaAntesDeEnsenarElResultado() {
+        val vm = app.mesa(partida(4))
         abrir()
-        fun dentro(texto: String) {
-            val centro = caja(app.onNode(hasContentDescription("$texto. Lanzar otra vez")).fetchSemanticsNode().boundsInRoot).center
-            for (nodo in app.onAllNodesWithText(texto, useUnmergedTree = true).fetchSemanticsNodes()) {
-                val letras = caja(nodo.boundsInRoot)
-                // La mesa está en vertical: lo ancho de la letra va de arriba abajo. De alto ocupa menos que su línea.
-                val alto = letras.width * 0.32f
-                for (x in listOf(letras.center.x - alto, letras.center.x + alto)) for (y in listOf(letras.top, letras.bottom)) {
-                    val lejos = (Offset(x, y) - centro).getDistance()
-                    assertTrue("$texto llega a $lejos y el círculo a 88", lejos < 87)
-                }
+        app.waitForIdle()
+        val d20 = app.onNodeWithContentDescription(dado(20))
+        app.mainClock.autoAdvance = false
+        app.tocarEn(d20)
+        app.mainClock.advanceTimeBy(1000)
+        val sale = "${vm.tiradas.single().resultado}"
+        app.onNodeWithContentDescription("Girando").assertIsDisplayed()
+        app.onAllNodesWithText(sale, useUnmergedTree = true).assertCountEquals(0)
+        app.mainClock.advanceTimeBy(700)
+        resultado(sale).assertIsDisplayed()
+        app.onAllNodesWithText(sale, useUnmergedTree = true).assertCountEquals(2)
+    }
+
+    @Test fun mientrasRuedaSeSigueContando() {
+        val vm = app.mesa(partida(4))
+        abrir()
+        app.waitForIdle()
+        val d12 = app.onNodeWithContentDescription(dado(12))
+        app.mainClock.autoAdvance = false
+        app.tocarEn(d12)
+        app.mainClock.advanceTimeBy(400)
+        app.toque(1240, 636)
+        app.mainClock.advanceTimeBy(100)
+        app.onNodeWithContentDescription("Girando").assertIsDisplayed()
+        assertEquals(listOf(41, 40, 40, 40), vm.ui.value.partida!!.estado().jugadores.map { it.vida })
+        // Cerrar con el dado en el aire.
+        app.tocarEn(texto("Cerrar"))
+        app.mainClock.advanceTimeBy(1500)
+        texto("Pasar turno").assertIsDisplayed()
+        app.onAllNodesWithTag("letrero").assertCountEquals(0)
+    }
+
+    /** A un lado del número se ve el vidrio de quien tiene el turno. */
+    @Test fun elDadoEsDelColorDeQuienTira() {
+        app.mesa(partida(4))
+        fun color(): Int {
+            abrir()
+            app.tocarEn(dado(6))
+            app.waitForIdle()
+            val foto = app.onNodeWithTag("lienzo").captureToImage().asAndroidBitmap()
+            app.tocarEn(texto("Cerrar"))
+            return foto.getPixel(608 * foto.width / 1280, 380 * foto.height / 800)
+        }
+        color().let { assertTrue(Integer.toHexString(it), Color.blue(it) > Color.red(it) + 60) }
+        app.tocarEn(texto("Pasar turno"))
+        color().let { assertTrue(Integer.toHexString(it), Color.red(it) > Color.blue(it) + 60) }
+    }
+
+    @Test fun losLetrerosNoTapanLasVidas() {
+        fun letreros() = app.onAllNodesWithTag("letrero").fetchSemanticsNodes().map { it.boundsInRoot }
+        fun comprobar(jugadores: List<Int>, letreros: Int, vidas: (Int) -> Rect) {
+            abrir()
+            for (que in listOf(app.onNodeWithContentDescription(dado(20)), texto("Moneda"))) {
+                app.tocarEn(que)
+                app.waitForIdle()
+                assertEquals(letreros, letreros().size)
+                for (l in letreros()) for (j in jugadores) assertFalse("$l y las vidas de $j, ${vidas(j)}", l.overlaps(vidas(j)))
+                assertTrue(letreros().all { caja(it).top >= 0 })
             }
+            app.tocarEn(texto("Cerrar"))
         }
-        val vistas = mutableSetOf<Int>()
-        while (vistas.size < 2) {
-            app.tocarEn(texto("Moneda"))
-            app.waitForIdle()
-            dentro(moneda(vm.tiradas.last()))
-            vistas += vm.tiradas.last().resultado
+        app.mesa(partida(2).ajustar(0, VIDA, 88, 0))
+        // En vertical la mesa se dibuja tumbada: lo alto de las cifras va de izquierda a derecha.
+        comprobar(listOf(1), 2) {
+            val nodo = app.onNodeWithTag("vida$it", useUnmergedTree = true).fetchSemanticsNode()
+            val r = nodo.boundsInRoot
+            val cuerpo = nodo.medidas().layoutInput.run { with(density) { style.fontSize.toPx() } }
+            Rect(r.center.x - 0.395f * cuerpo, r.top, r.center.x + 0.265f * cuerpo, r.bottom)
         }
-        do {
-            app.tocarEn(dado(20))
-            app.waitForIdle()
-            dentro("${vm.tiradas.last().resultado}")
-        } while (vm.tiradas.last().resultado < 10)
+        app.girarLaMesa()
+        comprobar(listOf(1, 2), 1) { app.tinta("vida$it") }
+        app.irANuevaPartida()
+        app.tocarEn("6 jugadores")
+        app.tocarEn(texto("Empezar con 6 jugadores"))
+        app.tocarEn(texto("Empezar otra"))
+        app.onNodeWithTag("vida2").assertIsDisplayed()
+        comprobar(listOf(1, 2, 3), 2) { app.tinta("vida$it") }
     }
 
     @Test fun losTextosDeLaMesaCaben() {

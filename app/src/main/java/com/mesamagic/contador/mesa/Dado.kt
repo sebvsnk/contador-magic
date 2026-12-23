@@ -3,10 +3,11 @@ package com.mesamagic.contador.mesa
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -18,8 +19,11 @@ import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.dp
 import com.mesamagic.contador.R
 import com.mesamagic.contador.dibujo.COLORES
 import com.mesamagic.contador.dibujo.Caja
@@ -71,20 +75,34 @@ private fun lanzar(tirada: Tirada, sitio: Sitio, mesa: Caja, centro: Pair<Float,
     return Lanzado(tirada.que, vidrio, tinta, rueda(x to y, centro, parado, azar))
 }
 
-/** Lo lanzado, por encima de toda la mesa. No recibe toques: mientras rueda se puede seguir contando. */
+/** Del centro al borde del recuadro en que se dibuja, con sitio para la sombra cuando está en lo más alto. */
+private val Azar.margen get() = if (this == Azar.MONEDA) 320 else 260
+
+/**
+ * Lo lanzado, por encima de la mesa. No recibe toques: mientras rueda se puede seguir contando. El recuadro viaja con
+ * él y recorta, para que en cada fotograma solo se repinte ese trozo y no la mesa entera.
+ */
 @Composable
 fun Rodando(salida: Salida, sitios: List<Sitio>, turno: Int, mesa: Caja, centro: Pair<Float, Float>) {
     // El color y el sitio son los de cuando se tiró.
     val lanzado = remember(salida.tirada.id) { lanzar(salida.tirada, sitios.first { it.jugador == turno }, mesa, centro) }
     val numeros = numeros()
     val pincel = remember { Path() }
-    Canvas(Modifier.enZona(mesa).clipToBounds()) {
-        scale(size.width / mesa.ancho, Offset.Zero) {
+    val margen = lanzado.que.margen
+    Canvas(
+        Modifier.offset((-margen).dp, (-margen).dp).size((2 * margen).dp).graphicsLayer {
+            val pose = lanzado.vuelo(salida.vuelo())
+            translationX = pose.x.dp.toPx()
+            translationY = pose.y.dp.toPx()
+            clip = true
+        },
+    ) {
+        scale(density, Offset.Zero) { translate(margen.toFloat(), margen.toFloat()) {
             val pose = lanzado.vuelo(salida.vuelo())
             sombra(pose, lanzado.vidrio)
             val vista = Vista(pose, pincel)
             if (lanzado.que == Azar.MONEDA) moneda(vista) else dado(vista, cuerpo(lanzado.que), lanzado.vidrio, lanzado.tinta, numeros)
-        }
+        } }
     }
 }
 
@@ -93,7 +111,7 @@ private const val LETRA_NUMEROS = 100f
 /** Los números del 1 al 20 como trazos, centrados: tumbados sobre una cara se ven nítidos a cualquier tamaño. */
 @Composable
 private fun numeros(): List<Path> {
-    val recursos = LocalContext.current.resources
+    val recursos = LocalResources.current
     return remember(recursos) {
         val letra = Paint().apply {
             typeface = recursos.getFont(R.font.grenze_700)
@@ -111,16 +129,16 @@ private fun numeros(): List<Path> {
     }
 }
 
-/** Pasa del cuerpo a la mesa. [camino] se reutiliza en cada trazo. */
+/** Pasa del cuerpo al recuadro, con el centro del dado en 0, 0. [camino] se reutiliza en cada trazo. */
 private class Vista(val pose: Pose, val camino: Path, talla: Float = 1f) {
     val radio = RADIO_DADO * (1 + pose.alto * 0.42f) * talla
-    private val y = pose.y - pose.alto * 26
+    private val y = -pose.alto * 26
 
     fun con(talla: Float) = Vista(pose, camino, talla)
 
     fun plano(v: Vec): Offset {
         val k = radio * OJO / (OJO - v.z)
-        return Offset(pose.x + v.x * k, y - v.y * k)
+        return Offset(v.x * k, y - v.y * k)
     }
 
     /** Si una cara que mira hacia [normal] y pasa por [punto] se ve desde arriba. */
@@ -252,7 +270,7 @@ private fun DrawScope.sombra(pose: Pose, vidrio: Long) {
     val h = pose.alto
     val ancho = 1 + h * 0.9f
     fun mancha(dx: Float, dy: Float, radio: Float, color: Color) {
-        val centro = Offset(pose.x + RADIO_DADO * dx, pose.y + RADIO_DADO * dy)
+        val centro = Offset(RADIO_DADO * dx, RADIO_DADO * dy)
         drawCircle(Brush.radialGradient(0.35f to color, 1f to color.copy(alpha = 0f), center = centro, radius = radio), radio, centro)
     }
     mancha(0.14f + h * 0.8f, 0.2f + h * 1.1f, RADIO_DADO * 1.12f * ancho, Color.Black.copy(alpha = 0.62f / ancho))

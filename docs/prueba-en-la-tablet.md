@@ -22,7 +22,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Se ve de quién es el turno** desde los seis sitios, por el borde ancho y el nombre en crema.
 - [ ] **Los contadores se leen sobre el vidrio**, también los que están a 0, que se ven atenuados.
 - [ ] **Maná flotante:** da tiempo a apuntarlo mientras se juega, y los botones de cada color se aciertan con el dedo.
-- [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Nadie lo abre sin querer al ir a «Pasar turno».
+- [ ] **Moneda y dados:** el botón del dado se encuentra a la primera y el resultado se lee desde los seis sitios. Los dados ruedan sin tirones y no se hacen largos. Nadie lo abre sin querer al ir a «Pasar turno».
 - [ ] **Monarca e iniciativa:** se ve de un vistazo quién las tiene, también en los paneles oscuros, y nadie se las lleva sin querer al tocar su nombre.
 - [ ] **A cada rival:** se entiende sin explicarlo, y da tiempo a ver cuánto ha perdido cada uno.
 - [ ] **Día y noche:** el sol y la luna se distinguen desde los seis sitios.

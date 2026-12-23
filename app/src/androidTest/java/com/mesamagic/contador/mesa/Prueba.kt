@@ -106,11 +106,13 @@ fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()
     return vm
 }
 
+/** Cómo ha quedado puesto el texto de este nodo. */
+fun SemanticsNode.medidas(): TextLayoutResult =
+    mutableListOf<TextLayoutResult>().also { config[SemanticsActions.GetTextLayoutResult].action!!(it) }.single()
+
 /** Falla si el texto de este nodo no se lee entero. */
 fun SemanticsNode.seLeeEntero() {
-    val medidas = mutableListOf<TextLayoutResult>()
-    config[SemanticsActions.GetTextLayoutResult].action!!(medidas)
-    val m = medidas.single()
+    val m = medidas()
     val ultima = m.lineCount - 1
     // Lo que mide la línea, no dónde acaba: un texto centrado se coloca en el ancho máximo, no en el suyo.
     val ancho = m.getLineRight(ultima) - m.getLineLeft(ultima)
@@ -120,9 +122,7 @@ fun SemanticsNode.seLeeEntero() {
 /** Lo que ocupan las cifras de verdad en un panel que no esté girado: la caja del texto es más alta que ellas. */
 fun ComposeContentTestRule.tinta(tag: String): Rect {
     val nodo = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
-    val medidas = mutableListOf<TextLayoutResult>()
-    nodo.config[SemanticsActions.GetTextLayoutResult].action!!(medidas)
-    val cuerpo = medidas.single().layoutInput.run { with(density) { style.fontSize.toPx() } }
+    val cuerpo = nodo.medidas().layoutInput.run { with(density) { style.fontSize.toPx() } }
     val (x, y) = nodo.positionInRoot
     val centro = y + nodo.size.height / 2
     return Rect(x, centro - 0.265f * cuerpo, x + nodo.size.width, centro + 0.395f * cuerpo)

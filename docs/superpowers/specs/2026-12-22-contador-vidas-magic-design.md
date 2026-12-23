@@ -162,10 +162,12 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 ### Moneda y dados
 
 - Un botón con un dado, a la izquierda de «Pasar turno», cambia la isla por: «Cerrar», «Moneda», «Rival al azar» y los dados de 4, 6, 8, 10, 12 y 20 caras. Ningún panel se tapa.
-- El resultado sale en grande donde está el micrófono. Con la mesa frente a frente se escribe dos veces, una hacia cada lado.
-- Gira algo más de medio segundo. Mientras gira no se puede volver a tirar, para que un doble toque no cuente dos veces. Con las animaciones quitadas sale directamente.
+- **Los dados son cuerpos de vidrio en 3D**, del color de quien tiene el turno. Entran por su borde de la mesa, ruedan por encima de los paneles botando y se paran donde está el micrófono, con el número hacia esa persona. La moneda salta en el centro y da vueltas en el aire. Los dibuja la app, sin vídeos ni descargas.
+- El número se sortea y se apunta al tocar; el dado solo acaba en él. Las caras opuestas suman siempre lo mismo, como en un dado de verdad. El de 4 se lee en la punta de arriba, y el 6 y el 9 llevan una raya debajo.
+- Al pararse, el resultado sale además en una placa. Con la mesa frente a frente son dos, una hacia cada lado, y ninguna tapa las vidas.
+- Rueda algo más de un segundo, y la moneda, uno. Mientras tanto se puede seguir contando, pero no volver a tirar, para que un doble toque no cuente dos veces. Con las animaciones quitadas sale directamente.
 - Tocar el resultado repite la misma tirada. «Cerrar» devuelve la isla y el micrófono.
-- **Rival al azar** elige entre quienes siguen en juego sin contar a quien tiene el turno. Se ilumina su panel y los demás se oscurecen. Solo sale si hay dos rivales o más.
+- **Rival al azar** elige entre quienes siguen en juego sin contar a quien tiene el turno. Se ilumina su panel y los demás se oscurecen. El sorteo dura algo más de medio segundo. Solo sale si hay dos rivales o más.
 - **Cada tirada queda en el historial y no se puede deshacer**, tampoco las repetidas: así nadie tira a escondidas hasta que le salga bien. «Deshacer» se la salta y anula el último cambio de verdad.
 - Tirar no empieza la partida: si solo hay tiradas, «Nueva partida» no pide confirmación ni guarda esa como la anterior.
 
@@ -290,6 +292,9 @@ La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vid
 | Veredicto | Aparece paso a paso | 0,22 s por paso |
 | Nueva partida | Los cristales se encienden uno a uno | 0,48 s por panel |
 | Llega una ilustración | Aparece sobre el cristal | 0,5 s |
+| Lanzar un dado | Rueda desde el borde hasta el centro, con tres botes | 1,3 s |
+| Lanzar la moneda | Salta y da cuatro vueltas | 1 s |
+| Para el dado o la moneda | Aparecen las placas del resultado | 0,22 s |
 
 Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desactivadas, no se reproducen.
 
@@ -370,11 +375,13 @@ Sobre el monarca, la iniciativa, «A cada rival» y el día y la noche, aprobado
 
 Sobre el árbitro sin IA, aprobado el 23 de diciembre de 2026 con la maqueta (pantallas 19 a 23). La persona eligió no depender de una IA: es gratis, no hay clave y funciona sin conexión, a cambio de que muchas combinaciones raras se queden sin respuesta. Sin haberlo hablado: que las cartas se renueven solas cada 30 días con wifi, que se propongan cartas por cómo suena lo que no se entiende y que en la mesa vertical la hoja se ponga en horizontal para escribir.
 
+Sobre los dados en 3D, aprobado el 23 de diciembre de 2026 con [su maqueta](https://claude.ai/artifact/4M88oZ2vH8wAxRHJ1jLrYE): de las dos caídas, la persona eligió «Rueda por la mesa».
+
 ## 13. Lo que no está comprobado
 
 - Dictado en español sin conexión en vuestra tablet, con voces de verdad y ruido de mesa. En el emulador se ha probado solo con una voz sintética.
 - Que las respuestas revisadas las dé por buenas alguien con título de juez. Cada una se escribió leyendo sus reglas, pero no las ha revisado nadie más.
-- Fluidez de las animaciones y del vidrio en la tablet, también con seis ilustraciones. En el emulador, pasar turno cuesta lo mismo que antes del vidrio.
+- Fluidez de las animaciones, los dados y el vidrio en la tablet, también con seis ilustraciones. En el emulador, pasar turno cuesta lo mismo que antes del vidrio.
 - Que los números se lean sobre las ilustraciones, y los contadores sobre el vidrio, desde los seis sitios.
 - Versión de Android que tiene instalada.
 
