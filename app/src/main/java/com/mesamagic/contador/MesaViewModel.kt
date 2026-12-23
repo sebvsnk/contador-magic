@@ -16,9 +16,11 @@ import com.mesamagic.contador.juego.Gana
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Reciente
 import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.cambiarMomento
+import com.mesamagic.contador.juego.con
 import com.mesamagic.contador.juego.deshacer
 import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.estado
@@ -63,7 +65,8 @@ data class Borrador(
     val empieza: Int? = null,
 )
 
-enum class Fase { BUSCANDO, HECHA, SIN_RED }
+/** Con [RECIENTES] no se busca: se enseñan los jugados hace poco. */
+enum class Fase { RECIENTES, BUSCANDO, HECHA, SIN_RED }
 
 /** Los comandantes que casan con lo que ha escrito [jugador]. Mientras busca, siguen los de antes. */
 data class Busqueda(
@@ -83,6 +86,7 @@ data class Ui(
     val ilustraciones: Boolean = true,
     val vertical: Boolean = true,
     val busqueda: Busqueda? = null,
+    val recientes: List<Reciente> = emptyList(),
 )
 
 /** [disco] debe ejecutar de una en una: el orden entre guardar y archivar importa. */
@@ -116,6 +120,7 @@ class MesaViewModel(
                 hayAnterior = almacen.hayAnterior(),
                 ilustraciones = ajustes.ilustraciones,
                 vertical = ajustes.vertical,
+                recientes = almacen.leerRecientes(),
             ),
         )
         ui = _ui.asStateFlow()
@@ -173,13 +178,14 @@ class MesaViewModel(
         buscarComandante(jugador)
     }
 
-    /** Busca lo que hay escrito en su campo, si aún no ha elegido carta. */
+    /** Busca lo que hay escrito en su campo. Si ya ha elegido carta o casi no ha escrito, enseña los jugados hace poco. */
     fun buscarComandante(jugador: Int) {
         buscando?.cancel()
         val suyo = _ui.value.borrador.jugadores[jugador]
         val texto = suyo.comandante
-        if (!_ui.value.ilustraciones || suyo.arte != null || palabras(texto).length < MIN_LETRAS) {
-            _ui.update { it.copy(busqueda = null) }
+        val poco = suyo.arte != null || palabras(texto).length < MIN_LETRAS
+        if (poco || !_ui.value.ilustraciones) {
+            _ui.update { it.copy(busqueda = if (poco && it.recientes.isNotEmpty()) Busqueda(jugador, texto, Fase.RECIENTES) else null) }
             return
         }
         _ui.update {
@@ -202,8 +208,10 @@ class MesaViewModel(
         }
     }
 
-    fun elegir(jugador: Int, candidato: Candidato) {
-        poner(jugador, _ui.value.borrador.jugadores[jugador].copy(comandante = candidato.nombre, arte = candidato.arte))
+    fun elegir(jugador: Int, candidato: Candidato) = elegir(jugador, Reciente(candidato.nombre, candidato.arte))
+
+    fun elegir(jugador: Int, reciente: Reciente) {
+        poner(jugador, _ui.value.borrador.jugadores[jugador].copy(comandante = reciente.comandante, arte = reciente.arte))
         dejarDeBuscar()
     }
 
@@ -249,14 +257,18 @@ class MesaViewModel(
             archivarPendiente()
         }
         _ui.update {
+            val partida = Partida(it.borrador.config())
             it.copy(
-                partida = Partida(it.borrador.config()),
+                partida = partida,
+                recientes = it.recientes.con(partida.config),
                 pantalla = Pantalla.MESA,
                 borrador = it.borrador.copy(empieza = null),
                 hayAnterior = it.hayAnterior || vieja != null,
                 confirmar = false,
             )
         }
+        val recientes = _ui.value.recientes
+        enDisco { almacen.guardarRecientes(recientes) }
         guardar()
     }
 

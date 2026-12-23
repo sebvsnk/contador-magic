@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -100,6 +101,8 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
     var marco by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var contenido by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var pieEnfocado by remember { mutableStateOf<Float?>(null) }
+    // Lo último que ha elegido cada uno en la lista, que hay que copiar en su campo.
+    val puestos = remember { mutableStateMapOf<Int, Puesto>() }
     val teclado = WindowInsets.ime
     val foco = LocalFocusManager.current
 
@@ -151,7 +154,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
                         vm.editar(b.copy(empieza = s.jugador.takeIf { it != b.empieza }))
                     }
                     for (s in lugares) key(s.jugador) {
-                        Campos(s, b, vm) { campo -> pieEnfocado = campo?.let { contenido?.localBoundingBoxOf(it)?.bottom } }
+                        Campos(s, b, vm, puestos) { campo -> pieEnfocado = campo?.let { contenido?.localBoundingBoxOf(it)?.bottom } }
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -172,9 +175,15 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
         ui.busqueda?.let { busqueda ->
             Candidatos(
                 busqueda,
+                ui.recientes,
+                ui.ilustraciones,
                 b.jugadores[busqueda.jugador].nombre.trim().ifEmpty { "Jugador ${busqueda.jugador + 1}" },
                 galeria,
-                { vm.elegir(busqueda.jugador, it); foco.clearFocus() },
+                {
+                    vm.elegir(busqueda.jugador, it)
+                    puestos[busqueda.jugador] = Puesto(it.comandante)
+                    foco.clearFocus()
+                },
                 // Sin soltar el campo, volver a tocarlo no enseñaría otra vez la lista.
                 { vm.dejarDeBuscar(); foco.clearFocus() },
                 // No sube con el resto: ocupa lo que deja libre el teclado.
@@ -189,6 +198,9 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
         if (ui.confirmar) Confirmar(ui.hayAnterior, vm)
     }
 }
+
+/** Un nombre elegido en la lista. Elegir dos veces el mismo son dos distintos. */
+private class Puesto(val nombre: String)
 
 @Composable
 private fun Opcion(formato: Formato, vidas: Int, elegido: Boolean, alElegir: () -> Unit) {
@@ -282,7 +294,7 @@ private fun Asiento(s: Sitio, empieza: Boolean, alTocar: () -> Unit) = Box(
 
 /** Los campos no se giran aunque el sitio sea de los de arriba: se rellenan todos desde el mismo lado. */
 @Composable
-private fun Campos(s: Sitio, b: Borrador, vm: MesaViewModel, alEnfocar: (LayoutCoordinates?) -> Unit) {
+private fun Campos(s: Sitio, b: Borrador, vm: MesaViewModel, puestos: MutableMap<Int, Puesto>, alEnfocar: (LayoutCoordinates?) -> Unit) {
     val i = s.jugador
     val media = (s.arribaIzq + s.arribaDer + s.abajoDer + s.abajoIzq) / 4
     val centro = s.x + if (s.abajo) media else s.ancho - media
@@ -307,13 +319,16 @@ private fun Campos(s: Sitio, b: Borrador, vm: MesaViewModel, alEnfocar: (LayoutC
         }
         if (b.formato.tieneComandante) {
             Spacer(Modifier.height(8.dp))
-            val suyo = b.jugadores[i]
             Campo(
-                "Comandante de $quien", "Comandante", suyo.comandante, MAX_COMANDANTE,
+                "Comandante de $quien", "Comandante", b.jugadores[i].comandante, MAX_COMANDANTE,
                 { vm.buscarComandante(i); alEnfocar(it) },
-                elegido = suyo.comandante.takeIf { suyo.arte != null },
+                elegido = puestos[i],
                 accion = ImeAction.Done,
-            ) { vm.escribirComandante(i, it) }
+            ) {
+                // En cuanto escribe otra cosa, manda lo escrito.
+                if (it != puestos[i]?.nombre) puestos.remove(i)
+                vm.escribirComandante(i, it)
+            }
         }
     }
 }
@@ -325,17 +340,13 @@ private fun Campo(
     inicial: String,
     maximo: Int,
     alEnfocar: (LayoutCoordinates?) -> Unit,
-    elegido: String? = null,
+    elegido: Puesto? = null,
     accion: ImeAction = ImeAction.Next,
     alCambiar: (String) -> Unit,
 ) {
     val campo = rememberTextFieldState(inicial)
-    // Solo al elegir una carta. Copiar siempre lo que hay fuera borraría letras al escribir deprisa.
-    LaunchedEffect(elegido) {
-        if (elegido != null && !campo.text.trim().contentEquals(elegido.trim(), ignoreCase = true)) {
-            campo.setTextAndPlaceCursorAtEnd(elegido)
-        }
-    }
+    // Solo al elegir en la lista. Copiar siempre lo que hay fuera borraría letras al escribir deprisa.
+    LaunchedEffect(elegido) { if (elegido != null) campo.setTextAndPlaceCursorAtEnd(elegido.nombre) }
     var sitio by remember { mutableStateOf<LayoutCoordinates?>(null) }
     LaunchedEffect(campo) { snapshotFlow { campo.text.toString() }.collect { alCambiar(it) } }
     BasicTextField(

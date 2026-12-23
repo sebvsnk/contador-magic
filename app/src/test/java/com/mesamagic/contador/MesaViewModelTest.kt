@@ -15,6 +15,7 @@ import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.BRAWL
 import com.mesamagic.contador.juego.Formato.MODERN
 import com.mesamagic.contador.juego.Jugador
+import com.mesamagic.contador.juego.Reciente
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.mesa
@@ -298,6 +299,44 @@ class MesaViewModelTest {
         vm.buscarComandante(0)
         advanceUntilIdle()
         assertNull("Ya está elegida", vm.ui.value.busqueda)
+    }
+
+    @Test fun alTocarElCampoSalenLosJugadosHacePoco() = runTest {
+        val vm = vm()
+        vm.elegir(0, Candidato("Ondra", arte(1)))
+        vm.escribirComandante(1, "Vito")
+        vm.empezar()
+        advanceUntilIdle()
+        val jugados = listOf(Reciente("Ondra", arte(1)), Reciente("Vito"))
+        assertEquals(jugados, vm.ui.value.recientes)
+        val otra = vm()
+        assertEquals("También tras cerrar la app", jugados, otra.ui.value.recientes)
+        otra.buscarComandante(0)
+        assertEquals("Aunque ya haya una carta puesta", Fase.RECIENTES, otra.ui.value.busqueda!!.fase)
+        otra.elegir(0, jugados[1])
+        assertNull(otra.ui.value.busqueda)
+        assertEquals(Jugador("", "Vito"), otra.jugador(0))
+        otra.elegir(1, jugados[0])
+        assertEquals(Jugador("", "Ondra", arte(1)), otra.jugador(1))
+        red.pedidas.clear()
+        otra.escribirComandante(2, "on")
+        assertEquals("Con pocas letras siguen", Fase.RECIENTES, otra.ui.value.busqueda!!.fase)
+        otra.escribirComandante(2, "ond")
+        assertEquals("Con más, se busca", Fase.BUSCANDO, otra.ui.value.busqueda!!.fase)
+        advanceUntilIdle()
+        assertEquals(1, red.pedidas.size)
+    }
+
+    @Test fun losRecientesSalenTambienSinIlustraciones() = runTest {
+        almacen.guardarRecientes(listOf(Reciente("Ondra", arte(1))))
+        val vm = vm()
+        vm.ponerIlustraciones(false)
+        vm.buscarComandante(0)
+        assertEquals(Fase.RECIENTES, vm.ui.value.busqueda!!.fase)
+        vm.escribirComandante(0, "ondra")
+        advanceUntilIdle()
+        assertNull(vm.ui.value.busqueda)
+        assertEquals(emptyList<String>(), red.pedidas)
     }
 
     @Test fun sinConexionSeAvisaYSePuedeEmpezar() = runTest {

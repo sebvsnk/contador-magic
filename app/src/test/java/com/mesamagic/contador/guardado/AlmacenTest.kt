@@ -11,6 +11,7 @@ import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Gana
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
+import com.mesamagic.contador.juego.Reciente
 import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.cambiarMomento
@@ -82,6 +83,22 @@ class AlmacenTest {
         assertEquals("Los de la versión anterior", Ajustes(ilustraciones = false, vertical = true), almacen.leerAjustes())
         archivo("ajustes.json").writeText("{")
         assertEquals("Dañado: los de fábrica", Ajustes(ilustraciones = true), almacen.leerAjustes())
+    }
+
+    /** Quien ya jugaba antes de que existieran los tiene desde el primer día. */
+    @Test fun losRecientesSalenDeLasPartidasGuardadasHastaQueHayaArchivo() {
+        assertEquals(emptyList<Reciente>(), almacen.leerRecientes())
+        fun con(nombre: String) = mesa(2).run { copy(config = config.copy(jugadores = listOf(Jugador("Ana", nombre), Jugador()))) }
+        almacen.guardar(con("Vito"))
+        almacen.archivar()
+        almacen.guardar(con("Ondra"))
+        assertEquals(listOf("Ondra", "Vito"), almacen.leerRecientes().map { it.comandante })
+        assertEquals("No se toca ninguna", con("Ondra") to true, almacen.leer() to almacen.hayAnterior())
+        val otros = listOf(Reciente("Atraxa", Arte("id", "https://imagenes.invalid/1.jpg", "Alguien")))
+        almacen.guardarRecientes(otros)
+        assertEquals(otros, Almacen(carpeta.root).leerRecientes())
+        archivo("recientes.json").writeText("[{")
+        assertEquals("Dañado: ninguno", emptyList<Reciente>(), almacen.leerRecientes())
     }
 
     @Test fun sinArchivoDevuelveNull() {

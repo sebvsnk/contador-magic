@@ -158,12 +158,60 @@ class CandidatosTest {
         app.onNodeWithContentDescription("Con ilustraciones").assertDoesNotExist()
     }
 
+    @Test fun losJugadosHacePocoSeEligenSinEscribir() {
+        val vm = app.mesa(partida(2).conCartas(0, 1), red)
+        app.irANuevaPartida()
+        campo(1).assertTextEquals("Carta 1")
+        campo(1).performTouchInput { click() }
+        app.onNodeWithText("Jugados hace poco. Toca el tuyo o escribe otro.").assertIsDisplayed()
+        app.onNodeWithText("Artista 2").assertIsDisplayed()
+        app.pulsar("Elegir Carta 2")
+        campo(1).assertTextEquals("Carta 2")
+        app.onNodeWithTag("candidatos").assertDoesNotExist()
+        assertEquals(arte(2), vm.ui.value.borrador.jugadores[0].arte)
+        campo(1).performTouchInput { click() }
+        app.onNodeWithText("Cerrar").performTouchInput { click() }
+        app.onNodeWithTag("candidatos").assertDoesNotExist()
+        campo(1).assertTextEquals("Carta 2")
+    }
+
+    /** Los que se escribieron sin elegir carta también valen, y después se puede seguir escribiendo. */
+    @Test fun unoSinIlustracionTambienSeEligeYSePuedeCambiar() {
+        val vm = app.mesa(null, red)
+        app.pulsar("Sin ilustraciones")
+        campo(1).performTextInput("Atraxa")
+        app.onNodeWithText("Empezar con 4 jugadores").performTouchInput { click() }
+        app.irANuevaPartida()
+        campo(2).performTouchInput { click() }
+        app.pulsar("Elegir Atraxa")
+        campo(2).assertTextEquals("Atraxa")
+        campo(2).performTextInput("s")
+        campo(2).performTextInput("x")
+        campo(2).assertTextEquals("Atraxasx")
+        app.waitForIdle()
+        assertEquals("Atraxasx", vm.ui.value.borrador.jugadores[1].comandante)
+        assertEquals(emptyList<String>(), red.pedidas)
+    }
+
+    private fun teclado() =
+        ViewCompat.getRootWindowInsets(app.activity.window.decorView)!!.getInsets(WindowInsetsCompat.Type.ime()).bottom
+
+    @Test fun conElTecladoAbiertoSeVenSeisRecientes() {
+        val seis = partida(6).conCartas(0, 1, 2, 3, 4, 5)
+        app.mesa(seis, red)
+        app.irANuevaPartida()
+        campo(2).performTouchInput { click() }
+        app.waitUntil("No sale el teclado", 8000) { teclado() > 200 }
+        for (i in 1..6) {
+            val r = app.onNodeWithContentDescription("Elegir Carta $i").fetchSemanticsNode().boundsInRoot
+            val libre = app.activity.window.decorView.height - teclado()
+            assertTrue("La $i acaba en $r y el teclado empieza en $libre", r.bottom <= libre && r.height > 140)
+        }
+    }
+
     @Test fun conElTecladoAbiertoSeVenTresCandidatos() {
         app.mesa(null, red)
         campo(2).performTouchInput { click() }
-        val teclado = {
-            ViewCompat.getRootWindowInsets(app.activity.window.decorView)!!.getInsets(WindowInsetsCompat.Type.ime()).bottom
-        }
         app.waitUntil("No sale el teclado", 8000) { teclado() > 200 }
         campo(2).performTextInput("ondra")
         esperar("Elegir Ondra the Third")

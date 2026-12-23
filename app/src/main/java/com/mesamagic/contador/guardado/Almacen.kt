@@ -1,6 +1,8 @@
 package com.mesamagic.contador.guardado
 
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Reciente
+import com.mesamagic.contador.juego.con
 import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.historial
 import kotlinx.serialization.Serializable
@@ -26,6 +28,7 @@ class Almacen(private val carpeta: File) {
     private val actual = File(carpeta, "partida.json")
     private val anterior = File(carpeta, "anterior.json")
     private val ajustes = File(carpeta, "ajustes.json")
+    private val recientes = File(carpeta, "recientes.json")
 
     /** Solo existe a mitad de un intercambio: la partida que va a pasar a ser la anterior. */
     private val cambio = File(carpeta, "cambio.json")
@@ -53,6 +56,18 @@ class Almacen(private val carpeta: File) {
     }
 
     fun guardarAjustes(a: Ajustes) = escribir(ajustes, Json.encodeToString(a))
+
+    /** Los comandantes jugados hace poco. Mientras no haya archivo, los de las dos partidas; si no se entiende, ninguno. */
+    fun leerRecientes(): List<Reciente> = try {
+        if (recientes.exists()) Json.decodeFromString(recientes.readText())
+        else listOfNotNull(leer(anterior), leer(actual)).fold(emptyList()) { r, p -> r.con(p.config) }
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: IllegalArgumentException) {
+        emptyList()
+    }
+
+    fun guardarRecientes(r: List<Reciente>) = escribir(recientes, Json.encodeToString(r))
 
     fun hayAnterior(): Boolean = anterior.exists()
 
