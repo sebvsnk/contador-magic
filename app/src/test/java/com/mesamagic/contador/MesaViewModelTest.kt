@@ -9,6 +9,7 @@ import com.mesamagic.contador.cartas.arte
 import com.mesamagic.contador.cartas.carta
 import com.mesamagic.contador.cartas.pagina
 import com.mesamagic.contador.guardado.Almacen
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Contador.RADIACION
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.BRAWL
@@ -66,6 +67,19 @@ class MesaViewModelTest {
         advanceUntilIdle()
         assertEquals(List(6) { -60 }, vm.partida.estado().jugadores.map { it.vida })
         assertEquals(vm.partida, almacen.leer())
+    }
+
+    @Test fun soloTirarNoEmpiezaLaPartida() = runTest {
+        almacen.guardar(mesa(3))
+        val vm = vm()
+        vm.tirar(Azar.D20)
+        advanceUntilIdle()
+        assertEquals(1, almacen.leer()!!.cambios.size)
+        vm.empezar()
+        advanceUntilIdle()
+        assertFalse("No hay partida que perder", vm.ui.value.confirmar)
+        assertFalse("Ni que guardar como anterior", vm.ui.value.hayAnterior)
+        assertEquals(0, vm.partida.cambios.size)
     }
 
     @Test fun cambiarFormatoOJugadoresPoneSusVidas() = runTest {

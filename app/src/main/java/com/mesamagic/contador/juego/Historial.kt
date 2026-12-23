@@ -14,7 +14,7 @@ private class Tramo(val desde: Cuenta) {
 /** Lo más nuevo primero, tanto los turnos como sus líneas. */
 fun Partida.historial(): List<GrupoTurno> {
     val anulados = anulados()
-    // Deshacer anula siempre lo último, así que basta con volver a la cuenta anterior.
+    // Deshacer anula siempre lo último que no sea una tirada, así que basta con volver a la cuenta anterior.
     val cuentas = ArrayDeque(listOf(Cuenta(config)))
     val tramos = mutableListOf(Tramo(cuentas.last()))
     for (cambio in cambios) {
@@ -24,7 +24,7 @@ fun Partida.historial(): List<GrupoTurno> {
         }
         val antes = cuentas.last()
         val despues = antes.con(cambio)
-        cuentas.addLast(despues)
+        if (cambio !is Tirada) cuentas.addLast(despues)
         if (tramos.last().desde.turnoId != despues.turnoId) tramos += Tramo(despues)
         if (cambio !is Turno) tramos.last().lineas += linea(cambio, antes, despues, cambio.id in anulados)
     }
@@ -72,6 +72,7 @@ private fun linea(cambio: Cambio, antes: Cuenta, despues: Cuenta, anulada: Boole
             }
         }
         is Vaciado -> con("${config.nombre(cambio.jugador)} vacía su maná", valor(Contador.MANA), cambio.jugador)
+        is Tirada -> Linea(cambio, texto(cambio, config), null, null, anulada)
         is Turno, is Deshacer -> error("No tienen línea propia")
     }
 }
@@ -98,6 +99,12 @@ private fun texto(a: Ajuste, config: Config): String {
         Contador.TORMENTA -> "$quien ${if (sube) "sube" else "baja"} $n la tormenta"
         Contador.MANA -> "$quien ${if (sube) "añade" else "gasta"} $n de maná ${Mana.entries[a.origen!!].name.lowercase()}"
     }
+}
+
+private fun texto(t: Tirada, config: Config): String = when (t.que) {
+    Azar.MONEDA -> "Moneda: ${if (t.resultado == 1) "cara" else "sello"}"
+    Azar.RIVAL -> "Rival al azar: ${config.nombre(t.resultado)}"
+    else -> "Dado de ${t.que.caras}: ${t.resultado}"
 }
 
 private fun Contador.contado(n: Int) = when (this) {

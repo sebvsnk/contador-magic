@@ -8,6 +8,7 @@ import com.mesamagic.contador.cartas.Scryfall
 import com.mesamagic.contador.cartas.palabras
 import com.mesamagic.contador.guardado.Ajustes
 import com.mesamagic.contador.guardado.Almacen
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Formato
@@ -23,6 +24,7 @@ import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.quitar
 import com.mesamagic.contador.juego.tieneComandante
+import com.mesamagic.contador.juego.tirar
 import com.mesamagic.contador.juego.vaciarMana
 import com.mesamagic.contador.juego.vidasIniciales
 import com.mesamagic.contador.juego.vigentes
@@ -130,6 +132,8 @@ class MesaViewModel(
     fun moler(noTierras: Int) = cambiar { it.moler(noTierras.coerceAtMost(it.estado().muele), reloj()) }
 
     fun marcar(jugador: Int, marca: Marca?) = cambiar { it.marcar(jugador, marca, reloj()) }
+
+    fun tirar(que: Azar) = cambiar { it.tirar(que, azar, reloj()) }
 
     fun deshacer() = cambiar { it.deshacer(reloj()) }
 

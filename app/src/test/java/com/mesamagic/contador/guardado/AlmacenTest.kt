@@ -7,6 +7,7 @@ import com.mesamagic.contador.juego.Contador.TESOROS
 import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Arte
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Jugador
 import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.ajustar
@@ -18,6 +19,7 @@ import com.mesamagic.contador.juego.mesa
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.pasarTurno
 import com.mesamagic.contador.juego.quitar
+import com.mesamagic.contador.juego.tirar
 import com.mesamagic.contador.juego.vaciarMana
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,6 +29,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import kotlin.random.Random
 
 class AlmacenTest {
     @get:Rule val carpeta = TemporaryFolder()
@@ -37,6 +40,7 @@ class AlmacenTest {
         val p = mesa().ajustar(1, RADIACION, 3, 10).ajustar(0, COMANDANTE, 4, 20, origen = 2).pasarTurno(30)
             .moler(2, 40).marcar(3, Marca.SALE, 50).marcar(3, null, 60).deshacer(70)
             .elegir(1, TESOROS, 80).ajustar(1, MANA, 2, 90, origen = 1).vaciarMana(1, 100).quitar(1, MANA, 110)
+            .tirar(Azar.D20, Random(1), 120).tirar(Azar.RIVAL, Random(1), 130)
         almacen.guardar(p)
         assertEquals(p, almacen.leer())
     }

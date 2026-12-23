@@ -44,6 +44,9 @@ data class Estado(val jugadores: List<EstadoJugador>, val turno: Int, val ronda:
 
     /** Nulo mientras se juega, y también si han caído todos. */
     val ganador: Int? get() = enPie.singleOrNull()
+
+    /** Lo que puede salir al tirar. Un rival es quien sigue en juego sin tener el turno. */
+    fun posibles(que: Azar): List<Int> = if (que == Azar.RIVAL) enPie - turno else (1..que.caras).toList()
 }
 
 fun Partida.estado(): Estado = vigentes().fold(Cuenta(config)) { c, cambio -> c.con(cambio) }.estado()
@@ -91,7 +94,7 @@ internal data class Cuenta(
         is Marcado -> cambiar(cambio.jugador) { it.copy(marca = cambio.marca) }
         is Elegido -> cambiar(cambio.jugador) { it.con(cambio) }
         is Vaciado -> cambiar(cambio.jugador) { it.copy(mana = SIN_MANA) }
-        is Deshacer -> this
+        is Tirada, is Deshacer -> this
     }
 
     private fun pasaPorQuienEmpezo(hasta: Int): Boolean {

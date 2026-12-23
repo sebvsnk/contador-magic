@@ -78,6 +78,14 @@ data class Elegido(
 @SerialName("vaciado")
 data class Vaciado(override val id: Int, override val hora: Long, val jugador: Int) : Cambio
 
+/** Lo que se puede tirar. [caras] son sus resultados posibles; los de RIVAL dependen de quién siga en juego. */
+enum class Azar(val caras: Int) { MONEDA(2), RIVAL(0), D4(4), D6(6), D8(8), D10(10), D12(12), D20(20) }
+
+/** [resultado] va de 1 a las caras; en la moneda, 1 es cara y 2 es sello. En RIVAL es el jugador que ha salido. */
+@Serializable
+@SerialName("tirada")
+data class Tirada(override val id: Int, override val hora: Long, val que: Azar, val resultado: Int) : Cambio
+
 /** Anula otro cambio, que sigue en la lista para que se vea tachado. */
 @Serializable
 @SerialName("deshacer")

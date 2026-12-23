@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Mana
 import java.util.Locale
@@ -231,6 +232,130 @@ enum class Dibujo(val capas: List<Capa>) {
         ),
     ),
     MANA(tarta(emptyList())),
+    CARA(
+        listOf(
+            Capa(
+                "M2 16a14 14 0 1 0 28 0a14 14 0 1 0-28 0Z",
+                0xFFD79A35, 1.6f,
+            ),
+            Capa(
+                "M5.500 16a10.500 10.500 0 1 0 21 0a10.500 10.500 0 1 0-21 0Z",
+                0xFFF7D34A, 1.0f,
+            ),
+            Capa(
+                "M12.200 13a3.800 3.800 0 1 0 7.600 0a3.800 3.800 0 1 0-7.600 0ZM9.500 23.500c0-3.800 3-5.300 6.500-5.300s6.500 1.500 6.500 5.300a10 10 0 0 1-13 0Z",
+                0xFF9A6430, 1.0f,
+            ),
+        ),
+    ),
+    SELLO(
+        listOf(
+            Capa(
+                "M2 16a14 14 0 1 0 28 0a14 14 0 1 0-28 0Z",
+                0xFFD79A35, 1.6f,
+            ),
+            Capa(
+                "M5.500 16a10.500 10.500 0 1 0 21 0a10.500 10.500 0 1 0-21 0Z",
+                0xFFF7D34A, 1.0f,
+            ),
+            Capa(
+                "M11 10.500h10v5.500c0 4-2.500 6-5 7.500-2.500-1.500-5-3.500-5-7.500Z",
+                0xFF9A6430, 1.0f,
+            ),
+        ),
+    ),
+    RIVAL(
+        listOf(
+            Capa(
+                "M16 16L16 2A14 14 0 0 1 28.120 23Z",
+                0xFF1D5C91, 1.6f,
+            ),
+            Capa(
+                "M16 16L28.120 23A14 14 0 0 1 3.880 23Z",
+                0xFFB53A27, 1.6f,
+            ),
+            Capa(
+                "M16 16L3.880 23A14 14 0 0 1 16 2Z",
+                0xFF4F9E64, 1.6f,
+            ),
+        ),
+    ),
+    D4(
+        listOf(
+            Capa(
+                "M16 4L29 27H3Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+            Capa(
+                "M16 4L29 27H20Z",
+                0xFFA9A394, 1.6f,
+            ),
+        ),
+    ),
+    D6(
+        listOf(
+            Capa(
+                "M16 3L28 9.500V22.500L16 29L4 22.500V9.500Z",
+                0xFFA9A394, 1.6f,
+            ),
+            Capa(
+                "M16 3L28 9.500L16 16L4 9.500Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+            Capa(
+                "M16 16L28 9.500V22.500L16 29Z",
+                0xFF7E796D, 1.6f,
+            ),
+        ),
+    ),
+    D8(
+        listOf(
+            Capa(
+                "M16 2.500L28 16L16 29.500L4 16Z",
+                0xFFA9A394, 1.6f,
+            ),
+            Capa(
+                "M16 2.500L23.500 19H8.500Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
+    D10(
+        listOf(
+            Capa(
+                "M16 3L29 14V18L16 29L3 18V14Z",
+                0xFFA9A394, 1.6f,
+            ),
+            Capa(
+                "M16 3L22.500 17L16 21L9.500 17Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
+    D12(
+        listOf(
+            Capa(
+                "M16 2.500L24 5L29 12V20L24 27L16 29.500L8 27L3 20V12L8 5Z",
+                0xFFA9A394, 1.6f,
+            ),
+            Capa(
+                "M16 8.500L23 13.600L20.300 21.800H11.700L9 13.600Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
+    D20(
+        listOf(
+            Capa(
+                "M16 2.500L28 9.300V22.700L16 29.500L4 22.700V9.300Z",
+                0xFFA9A394, 1.6f,
+            ),
+            Capa(
+                "M16 8.500L23.500 21.500H8.500Z",
+                0xFFF0EBDF, 1.6f,
+            ),
+        ),
+    ),
 }
 
 fun dibujo(contador: Contador): Dibujo = when (contador) {
@@ -246,6 +371,18 @@ fun dibujo(contador: Contador): Dibujo = when (contador) {
     Contador.PISTAS -> Dibujo.PISTAS
     Contador.COMIDA -> Dibujo.COMIDA
     Contador.TORMENTA -> Dibujo.TORMENTA
+}
+
+/** La moneda enseña el lado que ha salido; sin [resultado], la cara. */
+fun dibujo(que: Azar, resultado: Int = 1): Dibujo = when (que) {
+    Azar.MONEDA -> if (resultado == 1) Dibujo.CARA else Dibujo.SELLO
+    Azar.RIVAL -> Dibujo.RIVAL
+    Azar.D4 -> Dibujo.D4
+    Azar.D6 -> Dibujo.D6
+    Azar.D8 -> Dibujo.D8
+    Azar.D10 -> Dibujo.D10
+    Azar.D12 -> Dibujo.D12
+    Azar.D20 -> Dibujo.D20
 }
 
 @Composable

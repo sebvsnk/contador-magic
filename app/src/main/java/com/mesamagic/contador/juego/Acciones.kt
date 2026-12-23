@@ -1,5 +1,7 @@
 package com.mesamagic.contador.juego
 
+import kotlin.random.Random
+
 /** Los toques seguidos en el mismo contador se guardan como un solo cambio. */
 const val AGRUPAR_MS = 2500L
 
@@ -25,9 +27,9 @@ fun Partida.ajustar(jugador: Int, contador: Contador, cantidad: Int, hora: Long,
     )
 }
 
-/** Ajustes a los que todavía se puede sumar un toque: los posteriores a cualquier otro tipo de cambio. */
+/** Ajustes a los que todavía se puede sumar un toque: los posteriores a cualquier otro cambio que no sea una tirada. */
 internal fun Partida.ajustesAbiertos(): List<Ajuste> =
-    cambios.takeLastWhile { it is Ajuste }.filterIsInstance<Ajuste>()
+    cambios.takeLastWhile { it is Ajuste || it is Tirada }.filterIsInstance<Ajuste>()
 
 fun Partida.pasarTurno(hora: Long): Partida {
     val e = estado()
@@ -65,6 +67,12 @@ fun Partida.vaciarMana(jugador: Int, hora: Long): Partida =
     if (estado().jugadores[jugador].valor(Contador.MANA) == 0) this
     else copy(cambios = cambios + Vaciado(siguienteId(), hora, jugador))
 
+/** Queda en el historial y no se puede deshacer: así nadie repite a escondidas hasta que le salga bien. */
+fun Partida.tirar(que: Azar, azar: Random, hora: Long): Partida {
+    val resultado = estado().posibles(que).randomOrNull(azar) ?: return this
+    return copy(cambios = cambios + Tirada(siguienteId(), hora, que, resultado))
+}
+
 fun Partida.deshacer(hora: Long): Partida {
     val ultimo = vigentes().lastOrNull() ?: return this
     return copy(cambios = cambios + Deshacer(siguienteId(), hora, ultimo.id))
@@ -72,8 +80,8 @@ fun Partida.deshacer(hora: Long): Partida {
 
 fun Partida.anulados(): Set<Int> = cambios.filterIsInstance<Deshacer>().mapTo(HashSet()) { it.anula }
 
-/** Los cambios que cuentan: ni los anulados ni las propias anulaciones. */
+/** Los cambios que cuentan: ni los anulados, ni las propias anulaciones, ni las tiradas, que no cambian nada. */
 internal fun Partida.vigentes(): List<Cambio> {
     val anulados = anulados()
-    return cambios.filter { it !is Deshacer && it.id !in anulados }
+    return cambios.filter { it !is Deshacer && it !is Tirada && it.id !in anulados }
 }

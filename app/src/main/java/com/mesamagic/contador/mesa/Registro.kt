@@ -47,6 +47,7 @@ import com.mesamagic.contador.dibujo.Dibujo
 import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.dibujo
 import com.mesamagic.contador.juego.Ajuste
+import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Cambio
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Deshacer
@@ -57,6 +58,7 @@ import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Marcado
 import com.mesamagic.contador.juego.Molida
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.Tirada
 import com.mesamagic.contador.juego.Turno
 import com.mesamagic.contador.juego.Vaciado
 import com.mesamagic.contador.juego.estado
@@ -154,7 +156,7 @@ private fun Renglon(linea: Linea) {
         Arrangement.spacedBy(16.dp),
         Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(14.dp).fillMaxHeight().background(Color(COLORES[jugador(linea.cambio)].first)))
+        Box(Modifier.width(14.dp).fillMaxHeight().background(Color(jugador(linea.cambio)?.let { COLORES[it].first } ?: APAGADO)))
         Icono(icono(linea.cambio), 30.dp)
         BasicText(
             linea.texto,
@@ -166,12 +168,14 @@ private fun Renglon(linea: Linea) {
     }
 }
 
-private fun jugador(cambio: Cambio): Int = when (cambio) {
+/** Nulo en la moneda y los dados, que no son de nadie. */
+private fun jugador(cambio: Cambio): Int? = when (cambio) {
     is Ajuste -> cambio.jugador
     is Molida -> cambio.jugador
     is Marcado -> cambio.jugador
     is Elegido -> cambio.jugador
     is Vaciado -> cambio.jugador
+    is Tirada -> cambio.resultado.takeIf { cambio.que == Azar.RIVAL }
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 
@@ -181,6 +185,7 @@ private fun icono(cambio: Cambio): Dibujo = when (cambio) {
     is Marcado -> if (cambio.marca == Marca.SALE) Dibujo.ROTO else Dibujo.VIDA
     is Elegido -> dibujo(cambio.contador)
     is Vaciado -> Dibujo.MANA
+    is Tirada -> dibujo(cambio.que, cambio.resultado)
     is Turno, is Deshacer -> error("No tienen línea propia")
 }
 
