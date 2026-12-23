@@ -121,3 +121,37 @@ class DescargasFalsas : Descargas {
         return Descarga(cuerpo.inputStream(), cuerpo.size.toLong())
     }
 }
+
+/** Un dictado que oye lo que se le diga con [decir]. */
+class DictadoFalso(var oido: Oido = Oido.LISTO, override var permitido: Boolean = true) : Dictado {
+    var oyente: Oyente? = null
+    var conInternet: Boolean? = null
+    var bajadas = 0
+
+    /** Lo que da al terminar; si es nulo, no contesta nunca. */
+    var alTerminar: String? = ""
+
+    override fun mirar(alSaber: (Oido) -> Unit) = alSaber(oido)
+    override fun bajar() { bajadas++ }
+    override fun escuchar(conInternet: Boolean, pistas: List<String>, oyente: Oyente) {
+        this.conInternet = conInternet
+        this.oyente = oyente
+    }
+
+    fun decir(texto: String) {
+        alTerminar = texto
+        oyente!!.oye(texto)
+    }
+
+    override fun terminar() { alTerminar?.let { acabar(it) } }
+    fun acabar(texto: String, fallo: Fallo? = null) { oyente?.acaba(texto, fallo ?: if (texto.isEmpty()) Fallo.NADA else null) }
+    override fun soltar() { oyente = null }
+}
+
+class LecturaFalsa : Lectura {
+    var leido: String? = null
+    var alAcabar: () -> Unit = {}
+    override fun leer(texto: String, alAcabar: () -> Unit) { leido = texto; this.alAcabar = alAcabar }
+    override fun callar() { leido = null }
+    override fun soltar() = Unit
+}

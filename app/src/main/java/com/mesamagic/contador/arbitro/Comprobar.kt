@@ -14,6 +14,13 @@ fun comprobar(leido: Leido, nombradas: List<Nombrada>): Conclusion? {
     val ideas = leido.conceptos.mapTo(HashSet()) { it.id }
     val cartas = nombradas.map { it.carta }.distinct()
     val sola = cartas.singleOrNull()
+    val cuenta = when {
+        "contrarrestar" in ideas || "no-contrarrestar" in ideas -> CUENTAN_CONTRA
+        ideas.any { it in DEL_MAZO } -> DEL_MAZO
+        else -> CUENTAN
+    }
+    // Algo que cambia la respuesta y que aquí no se tiene en cuenta: «con antimaleficio», si la carta no lo lleva.
+    if (leido.conceptos.any { c -> c.fuerte && c.id !in cuenta && cartas.none { it.cara.tiene(c.ingles.substringBefore(' ')) } }) return null
     return when {
         sola != null && "ser-comandante" in ideas -> mandar(sola)
         "legal" in ideas && sola != null -> legalidad(sola)
@@ -21,9 +28,11 @@ fun comprobar(leido: Leido, nombradas: List<Nombrada>): Conclusion? {
         sola != null && "identidad" in ideas -> identidad(sola)
         sola != null && "valor-mana" in ideas -> valorDeMana(sola)
         "contrarrestar" in ideas || "no-contrarrestar" in ideas ->
-            if (ideas.any { it in DE_HABILIDAD }) contrarrestarHabilidad(cartas) else contrarrestar(nombradas, cartas)
+            if (ideas.any { it in DE_HABILIDAD } || pagaUnaHabilidad(leido, nombradas)) contrarrestarHabilidad(cartas)
+            else if ("pagar-vida" in ideas) null
+            else contrarrestar(nombradas, cartas)
         cartas.size == 2 && "bloquear" in ideas -> bloquear(nombradas)
-        cartas.size == 2 && ideas.any { it in QUITAN } -> quitar(nombradas, ideas)
+        cartas.size == 2 && ideas.any { it in QUITAN } -> quitar(nombradas, ideas, conCifras = leido.sueltas.any { it.all(Char::isDigit) })
         sola != null && ("mareo" in ideas || "enseguida" in ideas) && ("atacar" in ideas || ideas.size == 1) -> atacarYa(sola)
         sola != null && "lanzar" in ideas && ideas.any { it in A_DESTIEMPO } -> lanzarAhora(sola)
         sola != null && ideas == setOf("objetivo") -> haceObjetivo(sola)
@@ -31,6 +40,15 @@ fun comprobar(leido: Leido, nombradas: List<Nombrada>): Conclusion? {
     }
 }
 
+private val DEL_MAZO = setOf("legal", "ser-comandante", "comandante", "mazo", "identidad", "valor-mana")
+private val CUENTAN_CONTRA = setOf(
+    "contrarrestar", "no-contrarrestar", "responder", "pila", "resolver", "objetivo", "instantaneo", "conjuro", "comandante", "planeswalker",
+    "disparar", "activada", "pagar-vida",
+)
+private val CUENTAN = setOf(
+    "destruir", "morir", "exiliar", "objetivo", "rebotar", "responder", "pila", "resolver", "instantaneo", "conjuro", "comandante",
+    "turno-ajeno", "combate", "mareo", "planeswalker",
+)
 private val DE_HABILIDAD = setOf("habilidad", "activar", "disparar", "activada")
 private val QUITAN = setOf("destruir", "matar", "morir", "exiliar", "objetivo", "rebotar")
 private val A_DESTIEMPO = setOf("turno-ajeno", "responder", "combate", "instantaneo")
@@ -149,6 +167,15 @@ private fun contrarrestar(nombradas: List<Nombrada>, cartas: List<Carta>): Concl
     }
 }
 
+/** «Pago 50 vidas con X»: si el coste está en una habilidad activada de X, lo que se quiere contrarrestar es esa habilidad. */
+private fun pagaUnaHabilidad(leido: Leido, nombradas: List<Nombrada>): Boolean {
+    if (leido.conceptos.none { it.id == "pagar-vida" }) return false
+    val dichas = nombradas.flatMap { it.antes }
+    return nombradas.any { n -> PAGA_VIDAS.findAll(n.carta.cara.sinParentesis).any { it.groupValues[1] in dichas } }
+}
+
+private val PAGA_VIDAS = Regex("(?i)pay (\\d+) life[^.\\n]*:")
+
 private fun contrarrestarHabilidad(cartas: List<Carta>): Conclusion? {
     val quien = cartas.singleOrNull { CONTRARRESTA.containsMatchIn(it.cara.sinParentesis + "\n") } ?: return null
     val frases = CONTRARRESTA.findAll(quien.cara.sinParentesis + "\n").map { it.groupValues[1] }.toList()
@@ -200,7 +227,7 @@ private val DANA_A_TODAS = Regex("deals (\\d+) damage to each creature(?: and ea
 private val ARRASA = Regex("[Dd]estroy all ([^.\\n]+?)(?:\\.|\\n)")
 
 /** Si una carta destruye, exilia, devuelve o mata a otra. */
-private fun quitar(nombradas: List<Nombrada>, ideas: Set<String>): Conclusion? {
+private fun quitar(nombradas: List<Nombrada>, ideas: Set<String>, conCifras: Boolean): Conclusion? {
     val (quien, cual) = papeles(nombradas, VERBOS_QUITAR) { c -> listOf(DESTRUYE, EXILIA, DEVUELVE, DANA, ARRASA, DANA_A_TODAS).any { it.containsMatchIn(c.cara.sinParentesis + "\n") } } ?: return null
     val cara = cual.cara
     val q = quien.nombre
@@ -231,6 +258,8 @@ private fun quitar(nombradas: List<Nombrada>, ideas: Set<String>): Conclusion? {
     }
 
     val dano = DANA.find(texto).takeIf { matar }
+    // Puede que digan cuánta resistencia tiene ahora.
+    if (conCifras && (dano != null || DANA_A_TODAS.containsMatchIn(texto))) return null
     val patron = when {
         "exiliar" in ideas -> EXILIA
         "rebotar" in ideas -> DEVUELVE

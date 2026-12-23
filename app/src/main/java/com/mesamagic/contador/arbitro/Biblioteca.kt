@@ -63,6 +63,9 @@ class Biblioteca(
         return Contenido(leerReglas(), leerFichero())
     }
 
+    /** Si aún no se ha descargado nunca. Es rápido, y no mira si lo que hay está bien. */
+    fun falta() = guardado.carpetaCartas == null || guardado.enlaceReglas == null
+
     fun tocaMirar() = reloj() - guardado.mirado !in 0 until MIRAR_CADA
 
     /**

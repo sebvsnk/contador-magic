@@ -22,6 +22,9 @@ class Lexico(archivo: String) {
         }
         .associateBy { it.id }
 
+    /** La habilidad que en las cartas inglesas se llama [habilidad]. */
+    fun deIngles(habilidad: String): Concepto? = conceptos.values.firstOrNull { it.fuerte && (habilidad == it.ingles || it.ingles.startsWith("$habilidad ")) }
+
     private val formas = conceptos.values.flatMap { c -> c.formas.map { it to c } }.groupBy { it.first.first().take(2) }
 
     /** [palabras] viene de [trocear]. */

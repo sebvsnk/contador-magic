@@ -19,10 +19,17 @@ CARTAS | Esto es lo que dice Anillo solar | ¿qué hace anillo solar?
 REVISADA | Es un bucle | tengo sangre exquisita y vito, ¿qué pasa si gano una vida?
 REVISADA | Si te quedas sin biblioteca | oráculo de tassa con consulta demoníaca
 REVISADA | Sus rivales solo pueden | hay un magistrado de drannith, ¿puedo lanzar a mi comandante?
-REVISADA | El daño que le sobra | ataco con craterhoof behemoth con arrollar y me bloquean, ¿pasa daño al jugador?
+REVISADA | En general, el daño que le sobra | ataco con craterhoof behemoth con arrollar y me bloquean, ¿pasa daño al jugador?
 NADA | No tengo una respuesta | tengo rémora mística y obediencia ciega, si un rival lanza un artefacto, ¿qué va primero?
 NADA | No tengo una respuesta | ¿puedo proliferar anillo solar con vito para robar?
 CARTAS | No. Relámpago hace 3 de daño y Ángel matademonios tiene resistencia 5 | ¿un relámpago mata a baneslayer angel?
 CARTAS | Sí. Anillo solar cabe en un mazo de Vito | ¿puedo llevar anillo solar en el mazo de vito?
 CARTAS | No. Elfos de Llanowar no puede bloquear a Ángel matademonios | ¿elfos de llanowar puede bloquear a baneslayer angel?
 CARTAS | Sí. Ángel matademonios puede bloquear a Elfos de Llanowar | ataco con elfos de llanowar y me bloquean con baneslayer angel, ¿puede?
+CARTAS | No. Fuerza de voluntad solo contrarresta hechizos | Pago cincuenta vidas con Depósito de flujo de éter. ¿Me lo pueden parar con Fuerza de voluntad?
+CARTAS | Sí. Fuerza de voluntad contrarresta Depósito | lanzo Depósito de flujo de éter y me lo contrarrestan con Fuerza de voluntad
+NADA | No tengo una respuesta | ¿espadas en guadañas exilia a elfos de llanowar si le doy antimaleficio?
+NADA | No tengo una respuesta | ¿el relámpago mata a elfos de llanowar con dos contadores más uno más uno?
+NADA | No tengo una respuesta | Lanzo Espadas en guadañas a Lotho, oficial corrupto. ¿Quién gana las vidas?
+NADA | No reconozco ninguna carta | ¿me pasas las patatas?
+REVISADA | En general, sí, si algo te deja sacrificarla | ¿Puedo sacrificar una criatura en respuesta a Espadas en guadañas?

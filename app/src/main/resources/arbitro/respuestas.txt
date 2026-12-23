@@ -1931,6 +1931,17 @@ t sacrificar
 - Si robaste una criatura, puedes sacrificarla. Va al cementerio de su dueño.
 r 701.21a Sacrificar | 601.2h Pagar costes
 
+sacrificar-respuesta
+t sacrificar responder
+? ¿Puedo sacrificar una criatura en respuesta a un hechizo que la hace objetivo?
+? ¿Puedo sacrificar mi criatura antes de que me la exilien?
+? Me van a quitar una criatura, ¿la puedo sacrificar en respuesta?
+? Quieren robarme una criatura, ¿puedo sacrificarla en respuesta?
+= Sí, si algo te deja sacrificarla en ese momento.
+- Hace falta una habilidad o un instantáneo que lo pida. No se puede sacrificar porque sí.
+- Si era el único objetivo, el hechizo no se resuelve y no hace nada, tampoco lo demás que diga.
+r 608.2b Sin objetivo legal | 701.21a Sacrificar
+
 sacrificar-antimaleficio
 t sacrificar antimaleficio/velo/indestructible/rebatir/proteccion
 ? ¿Antimaleficio protege de sacrificar?

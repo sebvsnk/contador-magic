@@ -20,6 +20,8 @@ private const val PARECIDO_UNA = 0.86
 private const val LARGO_UNA = 7
 private const val DEMASIADO_VISTA = 400
 private const val MAX_ALTERNATIVAS = 5
+private const val MAX_CON = 12
+private const val MAX_DUDOSAS = 3
 
 /** Encuentra nombres de cartas en lo que se ha dicho, aunque el dictado los haya escrito mal o a medias. */
 class Reconocedor(private val fichero: Fichero, private val lexico: Lexico) {
@@ -130,6 +132,12 @@ class Reconocedor(private val fichero: Fichero, private val lexico: Lexico) {
         }
         return vistas.sortedBy { it.desde }
     }
+
+    /** Para una palabra que no se ha entendido, las cartas que la llevan en su nombre, si son pocas. */
+    fun con(palabra: String): List<Int> =
+        if (palabra.length < 4 || palabra in VACIAS || palabra in RELLENO || esDelJuego(listOf(palabra))) emptyList()
+        else porPalabra[sonido(palabra)].orEmpty().map { it.first.carta }.distinct().takeIf { it.size <= MAX_CON }.orEmpty()
+            .sortedBy { fichero.entradas[it].rango }.take(MAX_DUDOSAS)
 
     private fun gana(a: Apodo, b: Apodo) = fichero.entradas[a.carta].rango < fichero.entradas[b.carta].rango
 

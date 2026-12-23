@@ -68,6 +68,11 @@ class Respuestas(archivo: String, lexico: Lexico) {
         return Hallazgo(segura, parecidas)
     }
 
+    /** La regla principal de cada idea, según la respuesta que trata solo de ella. */
+    fun reglasDe(ideas: List<Concepto>): List<Cita> = ideas.mapNotNull { idea ->
+        fichas.map { it.preparada }.filter { p -> p.temas.all { idea.id in it } }.minByOrNull { p -> p.temas.sumOf { it.size } }?.citas?.first()
+    }.distinctBy { it.numero }
+
     private class Puntos(val cual: Encontrada, val vale: Boolean, val cumple: Boolean, val valor: Double)
 
     private fun rasgos(lexico: Lexico, frases: List<String>) = frases.map { rasgos(lexico.leer(trocear(it))) }

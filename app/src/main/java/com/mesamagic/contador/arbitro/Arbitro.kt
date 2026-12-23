@@ -11,8 +11,14 @@ enum class Nivel {
     NADA,
 }
 
-/** Una carta reconocida. [otras] son las que también podrían ser. */
-class Mencion(val carta: Carta, val otras: List<Int>)
+/** Una carta que se puede elegir. [cual] es su sitio en el fichero. */
+class Opcion(val cual: Int, val nombre: String)
+
+/** Una carta reconocida en la palabra [donde] de la pregunta. [otras] son las que también podrían ser. */
+class Mencion(val carta: Carta, val donde: Int, val otras: List<Opcion>)
+
+/** Una palabra de la pregunta que quizá sea de una carta. */
+class Duda(val donde: Int, val palabra: String, val cartas: List<Opcion>)
 
 class Respuesta(
     val pregunta: String,
@@ -30,6 +36,7 @@ class Respuesta(
     val aclaraciones: List<String> = emptyList(),
     val citas: List<Cita> = emptyList(),
     val parecidas: List<Encontrada> = emptyList(),
+    val dudas: List<Duda> = emptyList(),
 ) {
     /** Alguna regla de las que cita ha cambiado desde que se revisó. */
     val porRevisar get() = citas.any { it.ahora == null }
@@ -55,16 +62,19 @@ class Arbitro(archivo: (String) -> String) {
     private class Combinacion(val cartas: List<Set<String>>, val preparada: Preparada)
 
     /**
-     * [cerca] son los nombres de las cartas que ya están en la mesa. [cambios] corrige lo que se entendió mal: a qué
-     * carta corresponde cada una de las nombradas, por orden, o nulo si no era una carta.
+     * [cerca] son los nombres de las cartas que ya están en la mesa. [cambios] corrige lo que se entendió mal: qué carta
+     * hay en cada palabra de la pregunta, o nulo si no hay ninguna.
      */
     fun responder(pregunta: String, cerca: Set<String> = emptySet(), cambios: Map<Int, Int?> = emptyMap()): Respuesta {
         val palabras = trocear(pregunta)
         val baraja = baraja
-        val vistas = baraja?.reconocedor?.buscar(palabras, cerca).orEmpty().mapIndexedNotNull { i, v ->
-            if (i in cambios) cambios[i]?.let { nueva -> Vista(listOf(nueva) + (v.cartas - nueva), v.desde, v.hasta) } else v
-        }
-        val menciones = vistas.map { v -> Mencion(baraja!!.fichero.carta(v.cartas.first()), v.cartas.drop(1)) }
+        val encontradas = baraja?.reconocedor?.buscar(palabras, cerca).orEmpty()
+        val vistas = (
+            encontradas.mapNotNull { v ->
+                if (v.desde in cambios) cambios[v.desde]?.let { nueva -> Vista(listOf(nueva) + (v.cartas - nueva), v.desde, v.hasta) } else v
+            } + cambios.filter { (donde, cual) -> cual != null && encontradas.none { it.desde == donde } }.map { (donde, cual) -> Vista(listOf(cual!!), donde, donde) }
+            ).sortedBy { it.desde }
+        val menciones = vistas.map { v -> Mencion(baraja!!.fichero.carta(v.cartas.first()), v.desde, opciones(v.cartas.drop(1))) }
         val sinCartas = palabras.filterIndexed { i, _ -> vistas.none { i in it.desde..it.hasta } }
         val leido = lexico.leer(sinCartas)
         val ideas = leido.conceptos.map { it.nombre }.distinct()
@@ -79,6 +89,7 @@ class Arbitro(archivo: (String) -> String) {
                 return Respuesta(
                     pregunta, Nivel.CARTAS, c.titular, ideas, menciones, pasos = c.pasos, aclaraciones = aclaraciones(cartas, leido),
                     citas = c.citas.map(::alDia), parecidas = listOfNotNull(hallazgo.segura) + hallazgo.parecidas,
+                    dudas = dudas(palabras, vistas, cambios),
                 )
             }
         }
@@ -92,17 +103,44 @@ class Arbitro(archivo: (String) -> String) {
         return Respuesta(
             pregunta,
             if (solaCarta) Nivel.CARTAS else Nivel.NADA,
-            if (solaCarta) "Esto es lo que dice" + (if (cartas.size == 1) " ${cartas[0].nombre}." else "n las cartas.") else NO_LO_SE,
+            when {
+                solaCarta -> "Esto es lo que dice" + if (cartas.size == 1) " ${cartas[0].nombre}." else "n las cartas."
+                cartas.isEmpty() && leido.conceptos.isEmpty() -> NO_ENTIENDO
+                else -> NO_LO_SE
+            },
             ideas, menciones,
             aclaraciones = aclaraciones(cartas, leido),
             citas = if (solaCarta) emptyList() else cercanas(leido, cartas),
             parecidas = if (solaCarta) emptyList() else parecidas,
+            dudas = dudas(palabras, vistas, cambios),
         )
     }
 
+    /** Lo que se va entendiendo mientras se habla: las cartas y las ideas. */
+    fun entender(texto: String, cerca: Set<String>): List<String> {
+        val palabras = trocear(texto)
+        val vistas = baraja?.reconocedor?.buscar(palabras, cerca).orEmpty()
+        return vistas.map { nombre(it.cartas.first()) } +
+            lexico.leer(palabras.filterIndexed { i, _ -> vistas.none { i in it.desde..it.hasta } }).conceptos.filter { it.id !in DE_SIEMPRE }.map { it.nombre }.distinct()
+    }
+
+    /** Palabras que conviene que el dictado espere oír. */
+    fun pistas(): List<String> =
+        lexico.conceptos.values.filter { it.fuerte }.map { it.nombre } +
+            baraja?.fichero?.entradas?.withIndex()?.sortedBy { it.value.rango }?.take(MAX_PISTAS)?.map { nombre(it.index) }.orEmpty()
+
+    private fun nombre(cual: Int): String = baraja!!.fichero.entradas[cual].nombres.let { it.getOrNull(1) ?: it.first() }.texto
+
+    private fun opciones(cuales: List<Int>) = cuales.map { Opcion(it, nombre(it)) }
+
+    private fun dudas(palabras: List<String>, vistas: List<Vista>, cambios: Map<Int, Int?>): List<Duda> = palabras.indices
+        .filter { i -> i !in cambios && vistas.none { i in it.desde..it.hasta } }
+        .mapNotNull { i -> baraja?.reconocedor?.con(palabras[i])?.takeIf { it.isNotEmpty() }?.let { Duda(i, palabras[i], opciones(it)) } }
+        .take(1)
+
     /** La respuesta que se ha elegido entre las parecidas. */
     fun elegir(anterior: Respuesta, cual: Encontrada): Respuesta =
-        revisada(anterior.pregunta, cual.preparada, anterior.ideas, anterior.cartas, cual.pregunta, nota = if (anterior.cartas.isEmpty()) null else GENERAL)
+        revisada(anterior.pregunta, cual.preparada, anterior.ideas, anterior.cartas, cual.pregunta, anterior.parecidas - cual, nota = if (anterior.cartas.isEmpty()) null else GENERAL)
 
     /** El texto oficial de una regla, en inglés. */
     fun regla(cita: Cita): String? = cita.ahora?.let { reglas?.texto(it) }
@@ -129,7 +167,7 @@ class Arbitro(archivo: (String) -> String) {
         pregunta: String, r: Preparada, ideas: List<String>, cartas: List<Mencion>, contesta: String?,
         parecidas: List<Encontrada> = emptyList(), nota: String? = null,
     ) = Respuesta(
-        pregunta, Nivel.REVISADA, r.titular, ideas, cartas, contesta, r.pasos, listOfNotNull(r.nota, nota).joinToString("\n").ifEmpty { null },
+        pregunta, Nivel.REVISADA, if (nota == GENERAL) "En general, ${r.titular.replaceFirstChar { it.lowercase() }}" else r.titular, ideas, cartas, contesta, r.pasos, listOfNotNull(r.nota, nota).joinToString("\n").ifEmpty { null },
         r.ejemplo, citas = r.citas.map(::alDia), parecidas = parecidas,
     )
 
@@ -140,9 +178,11 @@ class Arbitro(archivo: (String) -> String) {
         return cita.copy(ahora = reglas.conHuella(huella, cita.numero))
     }
 
+    /** Las reglas de lo que se pregunta y de las habilidades que llevan las cartas. */
     private fun cercanas(leido: Leido, cartas: List<Carta>): List<Cita> {
-        val consulta = leido.conceptos.sortedByDescending { it.fuerte }.map { it.ingles }.ifEmpty { cartas.flatMap { it.cara.propias } }
-        return reglas?.buscar(consulta.joinToString(" "), 6).orEmpty().mapNotNull { t -> t.numero?.let { Cita(it, t.titulo) } }.distinctBy { it.titulo }.take(3)
+        val deCartas = cartas.flatMap { it.cara.propias }.mapNotNull { lexico.deIngles(it.substringBefore(" {").trim()) }
+        return respuestas.reglasDe(leido.conceptos.filter { it.fuerte } + deCartas + leido.conceptos.filter { !it.fuerte && it.id !in DE_SIEMPRE })
+            .take(MAX_CERCANAS).map(::alDia)
     }
 
     /** Las que nombran a otra de las cartas o hablan de lo que se pregunta. */
@@ -151,14 +191,17 @@ class Arbitro(archivo: (String) -> String) {
         return cartas.flatMap { carta ->
             val otras = cartas.filter { it !== carta }.map { it.cara.nombre }
             carta.aclaraciones.map { a -> a to Reglas.palabras(a).toSet().let { p -> (p intersect buscadas).size + if (otras.any { it in a }) 10 else 0 } }
-        }.filter { it.second >= 2 }.sortedByDescending { it.second }.take(2).map { it.first }
+        }.filter { it.second >= 3 }.sortedByDescending { it.second }.take(2).map { it.first }
     }
 
     private companion object {
         const val NO_LO_SE = "No tengo una respuesta preparada para esto."
+        const val NO_ENTIENDO = "No reconozco ninguna carta ni regla en la pregunta."
+        const val MAX_CERCANAS = 4
         const val GENERAL = "Es la regla general. Si la carta dice otra cosa, manda la carta."
         const val MAX_BUSCADAS = 20
+        const val MAX_PISTAS = 200
         val NUMERO = Regex("\\d{3}(\\.\\d*[a-z]?)?")
-        val DE_SIEMPRE = setOf("criatura", "hechizo", "lanzar", "campo", "turno", "permanente")
+        val DE_SIEMPRE = setOf("criatura", "hechizo", "lanzar", "campo", "turno", "permanente", "rival", "comandante")
     }
 }
