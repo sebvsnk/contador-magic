@@ -149,6 +149,16 @@ En la mesa solo están siempre el daño de comandante y el impuesto. Lo demás s
 - Poner, quitar y vaciar son cambios como los demás: salen en el historial y se deshacen.
 - Las partidas guardadas antes de esto enseñan el veneno y la radiación que ya se habían tocado.
 
+### Moneda y dados
+
+- Un botón con un dado, a la izquierda de «Pasar turno», cambia la barra por: «Cerrar», «Moneda», «Rival al azar» y los dados de 4, 6, 8, 10, 12 y 20 caras. Ningún panel se tapa.
+- El resultado sale en grande donde está el micrófono. Con la mesa frente a frente se escribe dos veces, una hacia cada lado.
+- Gira algo más de medio segundo. Mientras gira no se puede volver a tirar, para que un doble toque no cuente dos veces. Con las animaciones quitadas sale directamente.
+- Tocar el resultado repite la misma tirada. «Cerrar» devuelve la barra y el micrófono.
+- **Rival al azar** elige entre quienes siguen en juego sin contar a quien tiene el turno. Se ilumina su panel y los demás se oscurecen. Solo sale si hay dos rivales o más.
+- **Cada tirada queda en el historial y no se puede deshacer**, tampoco las repetidas: así nadie tira a escondidas hasta que le salga bien. «Deshacer» se la salta y anula el último cambio de verdad.
+- Tirar no empieza la partida: si solo hay tiradas, «Nueva partida» no pide confirmación ni guarda esa como la anterior.
+
 ### Radiación
 
 La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación muele esa cantidad de cartas. Por cada una que no sea tierra pierde 1 vida y quita 1 de radiación.
@@ -170,7 +180,7 @@ La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación mu
 
 - Cada cambio guarda jugador, contador, valor anterior, valor nuevo, ronda, turno y hora.
 - La lista va por turnos, con lo más nuevo arriba.
-- **Deshacer** anula el último cambio de la mesa, sea de quien sea, también un paso de turno. Se puede repetir hasta el principio de la partida.
+- **Deshacer** anula el último cambio de la mesa, sea de quien sea, también un paso de turno. Las tiradas no se deshacen. Se puede repetir hasta el principio de la partida.
 - **Deshacer no borra**: el cambio queda tachado en el historial. Así nadie puede deshacer algo a escondidas.
 - Los veredictos del árbitro también quedan en el historial y se pueden volver a abrir.
 - La partida se guarda tras cada cambio. Si la app se cierra o la tablet se queda sin batería, se retoma donde estaba.
