@@ -90,8 +90,6 @@ class TocarTest {
         ver("Ronda 2. Turno de Jugador 1")
         app.tocarEn("Deshacer")
         ver("Ronda 1. Turno de Jugador 2")
-        app.tocarEn("Preguntar al árbitro")
-        app.onNodeWithText("El árbitro llegará en la próxima versión").assertIsDisplayed()
     }
 
     /** La isla flota sobre los paneles: fallar un botón por poco no debe cambiarle las vidas a nadie. */

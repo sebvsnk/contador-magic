@@ -230,7 +230,5 @@ class TirarTest {
         app.mesa(partida(4, LIBRE, listOf("", "Guadalupe Marina")).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
         entero("Guadalupe Marina").assertCountEquals(1)
         entero("Muele 13 por radiación").assertCountEquals(1)
-        app.tocarEn("Preguntar al árbitro")
-        entero("El árbitro llegará en la próxima versión").assertCountEquals(1)
     }
 }

@@ -22,6 +22,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.mesamagic.contador.ANCHO
 import com.mesamagic.contador.App
 import com.mesamagic.contador.MesaViewModel
+import com.mesamagic.contador.arbitro.Arbitro
+import com.mesamagic.contador.arbitro.ArbitroViewModel
+import com.mesamagic.contador.arbitro.Biblioteca
+import com.mesamagic.contador.arbitro.DescargasFalsas
+import com.mesamagic.contador.arbitro.DictadoFalso
+import com.mesamagic.contador.arbitro.LecturaFalsa
 import com.mesamagic.contador.cartas.Ilustraciones
 import com.mesamagic.contador.cartas.RedFalsa
 import com.mesamagic.contador.cartas.Respuesta
@@ -67,8 +73,26 @@ fun redDePrueba() = RedFalsa { url ->
     else Respuesta(200, jpeg(MAGENTA))
 }
 
+/** Un árbitro con el reglamento y las cartas inventados, ya descargados si [descargado], y un dictado al que se le dice qué oír. */
+class ArbitroDePrueba(descargado: Boolean = true) {
+    val red = DescargasFalsas()
+    val dictado = DictadoFalso()
+    val lectura = LecturaFalsa()
+    val vm: ArbitroViewModel
+
+    init {
+        val carpeta = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "arbitro-${System.nanoTime()}")
+        val biblioteca = { Biblioteca(carpeta, red, System::currentTimeMillis, minReglas = 5, minCartas = 5) }
+        if (descargado) biblioteca().actualizar(todo = true) {}.fichero!!.close()
+        vm = ArbitroViewModel(
+            { Arbitro { Arbitro::class.java.getResource("/arbitro/$it")!!.readText() } },
+            biblioteca(), dictado, lectura, carpeta, { true }, Dispatchers.IO.limitedParallelism(1), Dispatchers.Default.limitedParallelism(1),
+        )
+    }
+}
+
 /** Abre la app con [partida] ya guardada, o sin ninguna. Nunca sale a internet. */
-fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()): MesaViewModel {
+fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba(), arbitro: ArbitroDePrueba = ArbitroDePrueba()): MesaViewModel {
     val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
     val carpeta = File(cache, "prueba-${System.nanoTime()}").apply { mkdirs() }
     val almacen = Almacen(carpeta)
@@ -78,7 +102,7 @@ fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()
         Scryfall(red, Dispatchers.IO, SystemClock::elapsedRealtime),
         Ilustraciones(File(carpeta, "elegidas"), File(carpeta, "vistas"), red, Dispatchers.IO),
     )
-    setContent { App(vm) }
+    setContent { App(vm, arbitro.vm) }
     return vm
 }
 

@@ -87,4 +87,7 @@ class DatosRealesTest {
         }
         assertTrue("$contestadas", contestadas > 1000)
     }
+
+    @Test
+    fun seRevisaronConElReglamentoDeAhora() = assertEquals(EDICION_REVISADA, Reglas(dato("reglas.txt").readText()).edicion)
 }

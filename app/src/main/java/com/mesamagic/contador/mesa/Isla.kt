@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +38,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.Pantalla
@@ -62,9 +59,6 @@ import com.mesamagic.contador.juego.Mana
 import com.mesamagic.contador.juego.Momento
 import com.mesamagic.contador.juego.Partida
 import com.mesamagic.contador.juego.nombre
-import kotlinx.coroutines.delay
-
-private const val MENSAJE_MS = 3000L
 
 /** Los botones de la isla miden 48, y dejan 6 a cada lado. */
 const val RADIO_ISLA = 30f
@@ -113,15 +107,9 @@ fun Isla(
     cristal: Cristal,
     zona: Caja,
     abrirDados: () -> Unit,
+    abrirArbitro: () -> Unit,
 ) {
-    var arbitro by remember { mutableStateOf(false) }
     var mas by remember { mutableStateOf(false) }
-    if (arbitro) {
-        LaunchedEffect(Unit) {
-            delay(MENSAJE_MS)
-            arbitro = false
-        }
-    }
     val boton = Modifier.fillMaxHeight()
     val momento = estado.momento
     Flotante(cristal, zona, isla(disposicion, dados = false)) {
@@ -138,11 +126,6 @@ fun Isla(
         Box(Modifier.width(VACIO_CENTRAL.dp))
         Row(Modifier.weight(1f), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
             when {
-                arbitro -> BasicText(
-                    "El árbitro llegará en la próxima versión",
-                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    letra(18, linea = 21, alinear = TextAlign.Center),
-                )
                 mas -> {
                     if (disposicion != Disposicion.FILAS) {
                         BotonDeVidrio("Girar la mesa", { mas = false; vm.girarMesa() }, boton.weight(1.6f), RADIO_BOTON, 19, VAHO)
@@ -158,7 +141,7 @@ fun Isla(
             }
         }
     }
-    Microfono(estado, cristal, zona, microfono(disposicion), girado = disposicion == Disposicion.LADO) { arbitro = true }
+    Microfono(estado, cristal, zona, microfono(disposicion), girado = disposicion == Disposicion.LADO, abrirArbitro)
 }
 
 /** La ronda, o lo que haya que saber en su lugar: que ya ha acabado o que no se está guardando. */

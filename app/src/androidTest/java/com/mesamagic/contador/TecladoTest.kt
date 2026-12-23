@@ -1,9 +1,12 @@
 package com.mesamagic.contador
 
+import android.Manifest
 import android.app.Instrumentation
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -30,6 +33,22 @@ class TecladoTest {
 
     private fun teclado(): Int = ViewCompat.getRootWindowInsets(app.activity.window.decorView)!!
         .getInsets(WindowInsetsCompat.Type.ime()).bottom
+
+    @Test fun elArbitroSeEscribeConElTecladoAbierto() {
+        sistema.uiAutomation.grantRuntimePermission(sistema.targetContext.packageName, Manifest.permission.RECORD_AUDIO)
+        app.onNodeWithText("Empezar").performTouchInput { click() }
+        app.onNodeWithContentDescription("Preguntar al árbitro").performTouchInput { click() }
+        app.onNodeWithText("Ahora no").performTouchInput { click() }
+        // Según lo que tenga el emulador, escucha o pregunta cómo dictar.
+        app.waitUntil("No se puede escribir", 8000) { app.onAllNodesWithText("Escribir").fetchSemanticsNodes().size == 1 }
+        app.onNodeWithText("Escribir").performTouchInput { click() }
+        app.waitUntil("No sale el teclado", 8000) { teclado() > 200 }
+        for (que in listOf(app.onNodeWithContentDescription("Pregunta para el árbitro"), app.onNodeWithText("Preguntar"))) {
+            val pie = que.fetchSemanticsNode().boundsInRoot.bottom
+            val libre = app.activity.window.decorView.height - teclado()
+            assertTrue("acaba en $pie y el teclado empieza en $libre", pie <= libre)
+        }
+    }
 
     @Test fun elCampoDeAbajoSeVeConElTeclado() {
         for (que in listOf("Nombre de Jugador 1", "Comandante de Jugador 2")) {

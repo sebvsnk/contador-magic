@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Solo para las ilustraciones de los comandantes. Contar vidas no la usa. -->
+    <!-- Para las ilustraciones de los comandantes y para descargar el reglamento y las cartas. Contar vidas no la usa. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Para actualizar las cartas solo con wifi. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Para preguntar al árbitro hablando. Se pide la primera vez que se usa. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
 
     <application
         android:allowBackup="false"

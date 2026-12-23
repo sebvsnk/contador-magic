@@ -1,11 +1,16 @@
 package com.mesamagic.contador
 
+import android.Manifest
+import android.net.ConnectivityManager
 import android.os.Bundle
+import android.os.Process
 import android.os.SystemClock
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -29,20 +35,31 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.mesamagic.contador.arbitro.Arbitro
+import com.mesamagic.contador.arbitro.ArbitroViewModel
+import com.mesamagic.contador.arbitro.Biblioteca
+import com.mesamagic.contador.arbitro.DictadoAndroid
+import com.mesamagic.contador.arbitro.LecturaAndroid
 import com.mesamagic.contador.cartas.Ilustraciones
 import com.mesamagic.contador.cartas.Internet
 import com.mesamagic.contador.cartas.Scryfall
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
+import com.mesamagic.contador.mesa.FONDO_LISO
 import com.mesamagic.contador.mesa.Galeria
 import com.mesamagic.contador.mesa.Mesa
 import com.mesamagic.contador.mesa.Nueva
+import com.mesamagic.contador.mesa.PlacaArbitro
 import com.mesamagic.contador.mesa.Registro
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import java.io.File
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 const val ANCHO = 1280
@@ -69,11 +86,34 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val arbitro by viewModels<ArbitroViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = applicationContext
+                val carpeta = File(app.filesDir, "arbitro")
+                // Preparar las cartas cuesta un rato: con poca prioridad, la mesa no va a tirones.
+                val fondo = Executors.newSingleThreadExecutor { tarea ->
+                    Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); tarea.run() }, "biblioteca")
+                }.asCoroutineDispatcher()
+                ArbitroViewModel(
+                    { Arbitro { nombre -> Arbitro::class.java.getResource("/arbitro/$nombre")!!.readText() } },
+                    Biblioteca(carpeta, Internet, System::currentTimeMillis),
+                    DictadoAndroid(app),
+                    LecturaAndroid(app),
+                    carpeta,
+                    { app.getSystemService(ConnectivityManager::class.java).run { activeNetwork != null && !isActiveNetworkMetered } },
+                    fondo,
+                    Dispatchers.Default.limitedParallelism(1),
+                )
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(FLAG_KEEP_SCREEN_ON)
-        setContent { App(vm) }
+        setContent { App(vm, arbitro) }
     }
 
     // Las barras vuelven tras el teclado o al cambiar de app: se ocultan cada vez que se recupera el foco.
@@ -90,22 +130,33 @@ class MainActivity : ComponentActivity() {
 private class Vista(var config: Config?)
 
 @Composable
-fun App(vm: MesaViewModel) {
+fun App(vm: MesaViewModel, arbitro: ArbitroViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val uiArbitro by arbitro.ui.collectAsStateWithLifecycle()
     BackHandler(ui.partida != null && ui.pantalla != Pantalla.MESA) {
         if (ui.confirmar) vm.cancelarEmpezar() else vm.ir(Pantalla.MESA)
     }
+    BackHandler(uiArbitro.abierto) { if (!arbitro.volver()) arbitro.cerrar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { arbitro.parar() }
+    val pedirMicrofono = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), arbitro::permiso)
+    LaunchedEffect(uiArbitro.pidePermiso) { if (uiArbitro.pidePermiso) pedirMicrofono.launch(Manifest.permission.RECORD_AUDIO) }
     val vista = remember { Vista(ui.partida?.config) }
     val galeria = remember(vm) { Galeria(vm.ilustraciones) }
     val dos = ui.partida?.config?.jugadores?.size == 2
-    Lienzo(vertical = dos && ui.vertical && ui.pantalla == Pantalla.MESA) {
+    val vertical = dos && ui.vertical && ui.pantalla == Pantalla.MESA
+    // El teclado sale siempre en horizontal, así que para escribir la hoja también se pone así, sin la mesa detrás.
+    if (vertical && uiArbitro.escribe) {
+        Lienzo { PlacaArbitro(uiArbitro, arbitro, FONDO_LISO, vertical = false, jugadores = 2) }
+        return
+    }
+    Lienzo(vertical) {
         val partida = ui.partida
         when {
             partida == null || ui.pantalla == Pantalla.NUEVA -> Nueva(ui, vm, galeria)
             ui.pantalla == Pantalla.HISTORIAL -> Registro(partida, vm)
             else -> {
                 // Solo se enciende una partida recién puesta, no la que ya había al abrir la app ni al volver a la mesa.
-                Mesa(partida, ui, vm, galeria, enciende = remember(partida.config) { vista.config !== partida.config })
+                Mesa(partida, ui, vm, galeria, enciende = remember(partida.config) { vista.config !== partida.config }, uiArbitro, arbitro)
                 SideEffect { vista.config = partida.config }
             }
         }

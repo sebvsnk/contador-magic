@@ -44,6 +44,7 @@ data class UiArbitro(
     val abierto: Boolean = false,
     val paso: Paso = Paso.OIR,
     val escuchando: Boolean = false,
+    val conInternet: Boolean = false,
     /** Lo oído o escrito hasta ahora. */
     val texto: String = "",
     val entendido: List<String> = emptyList(),
@@ -166,7 +167,7 @@ class ArbitroViewModel(
     }
 
     private fun oir(conInternet: Boolean) {
-        _ui.update { it.copy(paso = Paso.OIR, escuchando = true, aviso = null) }
+        _ui.update { it.copy(paso = Paso.OIR, escuchando = true, conInternet = conInternet, aviso = null) }
         dictado.escuchar(conInternet, cerca.toList() + pistas, object : Oyente {
             override fun oye(texto: String) {
                 if (!_ui.value.escuchando) return
@@ -231,6 +232,13 @@ class ArbitroViewModel(
             }
         }
         oir(conInternet = true)
+    }
+
+    /** Vuelve a preguntar cómo dictar. */
+    fun dejarInternet() {
+        dejarDeOir()
+        viewModelScope.launch(fondo) { vozPorInternet.delete() }
+        _ui.update { it.copy(paso = Paso.SIN_VOZ, conInternet = false) }
     }
 
     fun escribir(aviso: String? = null) {

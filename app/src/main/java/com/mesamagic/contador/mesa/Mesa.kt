@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.Ui
+import com.mesamagic.contador.arbitro.ArbitroViewModel
+import com.mesamagic.contador.arbitro.UiArbitro
 import com.mesamagic.contador.dibujo.ALTO_MESA
 import com.mesamagic.contador.dibujo.ANCHO_MESA
 import com.mesamagic.contador.dibujo.Caja
@@ -29,6 +31,7 @@ import com.mesamagic.contador.dibujo.disposicion
 import com.mesamagic.contador.dibujo.isla
 import com.mesamagic.contador.dibujo.microfono
 import com.mesamagic.contador.dibujo.sitios
+import com.mesamagic.contador.juego.Config
 import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Estado
 import com.mesamagic.contador.juego.Mana
@@ -48,7 +51,7 @@ private const val VELO_SORTEO = 0.7f
 
 /** Con [enciende], los cristales se iluminan uno a uno al aparecer. */
 @Composable
-fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende: Boolean) {
+fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende: Boolean, uiArbitro: UiArbitro, arbitro: ArbitroViewModel) {
     val estado = remember(partida) { partida.estado() }
     val disposicion = disposicion(estado.jugadores.size, ui.vertical)
     val sitios = remember(estado.jugadores.size, disposicion) { sitios(estado.jugadores.size, disposicion) }
@@ -99,8 +102,15 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
     val fondo = remember(zona, estampas, velos) { copiarCentro(zona, estampas, velos) }
     val cristal = remember(fondo) { Cristal(fondo, girado = false) { Color.Transparent } }
     if (tirando) Tirar(partida.config, estado, salida, disposicion, cristal, zona, vm::tirar) { tirando = false }
-    else Isla(partida, estado, ui, vm, disposicion, cristal, zona) { tirando = true }
+    else Isla(partida, estado, ui, vm, disposicion, cristal, zona, { tirando = true }) { arbitro.abrir(partida.config.comandantes()) }
+    if (uiArbitro.abierto) {
+        val vertical = disposicion == Disposicion.VERTICAL
+        val detras = remember(vertical, estampas, velos) { copiarCentro(cajaArbitro(vertical), estampas, velos) }
+        PlacaArbitro(uiArbitro, arbitro, detras, vertical, estado.jugadores.size)
+    }
 }
+
+private fun Config.comandantes() = jugadores.map { it.comandante }.filterTo(HashSet()) { it.isNotBlank() }
 
 private fun todaLaMesa(disposicion: Disposicion) =
     if (disposicion == Disposicion.VERTICAL) Caja(0f, 0f, ALTO_MESA, ANCHO_MESA) else Caja(0f, 0f, ANCHO_MESA, ALTO_MESA)

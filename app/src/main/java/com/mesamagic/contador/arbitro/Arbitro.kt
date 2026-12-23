@@ -1,5 +1,8 @@
 package com.mesamagic.contador.arbitro
 
+/** La edición del reglamento con la que se revisaron las respuestas preparadas. */
+const val EDICION_REVISADA = "November 6, 2026"
+
 enum class Nivel {
     /** Escrita y revisada de antemano. */
     REVISADA,

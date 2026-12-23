@@ -133,9 +133,6 @@ class DosTest {
         app.mesa(partida(2, LIBRE).ajustar(1, RADIACION, 13, 0).pasarTurno(1))
         for (vuelta in 1..2) {
             entero("Muele 13 por radiación")
-            app.tocarEn("Preguntar al árbitro")
-            entero("El árbitro llegará en la próxima versión")
-            app.mainClock.advanceTimeBy(4000)
             val botones = listOf(
                 "Ronda 1. Turno de Jugador 2", "Deshacer", "Historial", "Moneda y dados", "Más opciones de la mesa", "Preguntar al árbitro",
             ).map(::que) + texto("Pasar turno")
