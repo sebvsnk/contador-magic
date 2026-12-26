@@ -170,7 +170,7 @@ private fun jugador(cambio: Cambio): Int? = when (cambio) {
 private fun icono(cambio: Cambio): Dibujo = when (cambio) {
     is Ajuste -> dibujo(cambio.contador)
     is Molida -> Dibujo.RADIACION
-    is Marcado -> if (cambio.marca == Marca.SALE) Dibujo.ROTO else Dibujo.VIDA
+    is Marcado -> if (cambio.marca == Marca.SALE || cambio.marca == Marca.PIERDE) Dibujo.ROTO else Dibujo.VIDA
     is Elegido -> dibujo(cambio.contador)
     is Vaciado -> Dibujo.MANA
     is Tirada -> dibujo(cambio.que, cambio.resultado)

@@ -17,7 +17,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 ## Qué hace
 
 - **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
-- **O todos mirando hacia abajo:** de tres a seis jugadores, un botón a la vista, junto al micrófono, pone todos los paneles del derecho, para quien juega del mismo lado o con la tablet de pie.
+- **O todos mirando hacia abajo:** de tres a seis jugadores, un botón a la vista, junto al micrófono, pone todos los paneles del derecho, para quien juega del mismo lado o con la tablet de pie. Con otro toque quedan **en una sola fila, de izquierda a derecha**.
 - **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con el mismo botón.
 - **Los paneles llegan hasta los bordes**, con el nombre y los contadores en placas de vidrio sobre la ilustración, y los botones de la mesa en el centro, alrededor del micrófono.
 - **A la vista, lo justo:** vidas, daño de comandante por rival e impuesto de comandante.
@@ -25,12 +25,14 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Monarca e iniciativa:** desde que alguien las toma, cada panel enseña de quién son y se pasan con un toque. Si queda eliminado quien las tenía, quedan libres hasta que alguien las toque.
 - **A cada rival:** «cada oponente pierde 3 vidas» se apunta de una vez, con lo que gana quien lo hace, y se deshace de una vez.
 - **Día y noche**, con un sol o una luna en el centro desde que hace falta.
-- **Aplica las eliminaciones:** 0 vidas, 10 de veneno o 21 de un mismo comandante. Si una carta lo impide, se marca «Sigue en juego».
+- **Pregunta antes de eliminar:** con 0 vidas o menos, 10 de veneno o 21 de un mismo comandante, el panel de esa persona pregunta si sigue en juego o ha perdido.
+- **Celebra la victoria:** al quedar una sola persona, su panel se ilumina y saltan cristales de colores por toda la mesa.
 - **Sin turnos que pasar:** nadie tiene que avisar a la app de que ha acabado. Solo sortea quién empieza.
 - **Radiación:** al abrir su contador, dice cuántas cartas se muelen, pregunta cuántas no eran tierra y hace las dos restas.
 - **Moneda, dados y jugador al azar:** dados de 4 a 20 caras en 3D, que ruedan por la mesa, con el resultado legible desde los dos lados de la mesa. Cada tirada queda en el historial y no se puede deshacer.
 - **Historial**, con la hora de cada cambio. Lo deshecho se ve tachado, no desaparece.
-- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, o tocándolo entre los jugados hace poco, y se puede quitar. Sin conexión, el contador funciona igual.
+- **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, y se puede quitar. Sin conexión, el contador funciona igual.
+- **Mazos guardados:** la estrella de un comandante guarda su mazo, y después se asigna a cualquiera con un toque, sin escribir. También salen los jugados hace poco.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
 - **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
 

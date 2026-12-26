@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +46,7 @@ import com.mesamagic.contador.dibujo.Hoja
 import com.mesamagic.contador.dibujo.Icono
 import com.mesamagic.contador.dibujo.PLOMO
 import com.mesamagic.contador.dibujo.Reparto
+import com.mesamagic.contador.dibujo.Sitio
 import com.mesamagic.contador.dibujo.camino
 import com.mesamagic.contador.dibujo.dibujo
 import com.mesamagic.contador.dibujo.mezcla
@@ -151,7 +152,7 @@ fun Fichas(
     val formato = partida.config.formato
     val nombre = partida.config.nombre(i)
     val cerrar = { abrir(null) }
-    val oferta = (abierto as? Abierto.Contar)?.takeIf { jugador.causa == null && !estado.terminada }?.let {
+    val oferta = if (jugador.duda) Oferta(PREGUNTA, cerrar) else (abierto as? Abierto.Contar)?.takeIf { jugador.causa == null && !estado.terminada }?.let {
         val valor = jugador.valor(it.contador, it.origen)
         when {
             valor == 0 -> null
@@ -175,7 +176,9 @@ fun Fichas(
         if (jugador.causa == null) Marcas(cristal, reparto, estado.titulos, nombre, sitio.medidas.grande) { vm.tomar(i, it) }
     }
     if (abierto == null) {
-        Muelle(cristal, reparto, partida, jugador, nombre, abrir)
+        if (jugador.duda) Placa(cristal, reparto.hoja(Hoja.EDITOR), tinteDeMuelle(i), radio = sitio.medidas.radio, lente = LENTE_PLACA) {
+            Box(Modifier.fillMaxSize().padding(RELLENO_HOJA.dp)) { Pregunta(nombre, reparto.apilado, sitio.medidas.radioFicha) { vm.marcar(i, it) } }
+        } else Muelle(cristal, reparto, partida, jugador, nombre, abrir)
         return
     }
     val opciones = if (abierto == Abierto.Menu) opciones(formato, estado, i) else emptyList()
@@ -186,29 +189,34 @@ fun Fichas(
             when (abierto) {
                 Abierto.Menu -> Menu(sitio, reparto, caja, opciones, estado, nombre, { elegir(it, i, vm, abrir) }, cerrar)
                 Abierto.Mana -> ManaFlotante(
-                    sitio, jugador, { color, n -> vm.tocar(i, Contador.MANA, n, color.ordinal) },
+                    sitio, jugador, reparto.apilado, { color, n -> vm.tocar(i, Contador.MANA, n, color.ordinal) },
                     vaciar = { vm.vaciarMana(i) }, quitar = { vm.quitar(i, Contador.MANA); cerrar() }, cerrar,
                 )
                 Abierto.ACadaRival -> ACadaRival(
-                    remember { partida.ultimoCadaRival(i) }, estado.rivales(i).size, radio,
+                    remember { partida.ultimoCadaRival(i) }, estado.rivales(i).size, reparto.apilado, radio,
                     { cantidad, gana -> vm.quitarACadaRival(i, cantidad, gana) }, cerrar,
                 )
                 is Abierto.Contar -> Contar(
-                    partida, jugador, abierto, radio, cerrar,
+                    partida, jugador, abierto, reparto.apilado, radio, cerrar,
                     quitar = if (abierto.contador !in formato.extras) null else ({ vm.quitar(i, abierto.contador) }),
                 ) { vm.tocar(i, abierto.contador, it, abierto.origen) }
-                Abierto.Moler -> Moler(jugador.radiacion, radio) { vm.moler(i, it); cerrar() }
+                Abierto.Moler -> Moler(jugador.radiacion, reparto.apilado, radio) { vm.moler(i, it); cerrar() }
                 Abierto.Eliminado -> {
-                    val marca = if (jugador.marca == null) Marca.SIGUE else null
-                    Elegir(if (marca == null) "Vuelve a contar" else "Sigue en juego", radio, cerrar) { vm.marcar(i, marca) }
+                    val (que, marca) = when {
+                        jugador.marca == Marca.PIERDE -> "Sigue en juego" to Marca.SIGUE
+                        jugador.marca == Marca.SIGUE && jugador.motivo != null -> "Ha perdido" to Marca.PIERDE
+                        else -> "Vuelve a contar" to null
+                    }
+                    Elegir(que, reparto.apilado, radio, cerrar) { vm.marcar(i, marca) }
                 }
-                Abierto.Nombre -> Elegir("Sale de la partida", radio, cerrar) { vm.marcar(i, Marca.SALE) }
+                Abierto.Nombre -> Elegir("Sale de la partida", reparto.apilado, radio, cerrar) { vm.marcar(i, Marca.SALE) }
             }
         }
     }
 }
 
 const val RELLENO_HOJA = 6
+private const val PREGUNTA = "¿Sigue en juego?"
 
 /** Lo que se puede hacer de un toque en la placa del nombre con el contador que alguien tiene abierto. */
 private class Oferta(val texto: String, val alPulsar: () -> Unit)
@@ -260,11 +268,11 @@ private fun Nombre(
         },
         Modifier.tocarOMantener(
             listOfNotNull("Nombre de $nombre", situacion).joinToString(". "),
-            { if (oferta != null) oferta.alPulsar() else if (causa != null || sigue) abrir(Abierto.Eliminado) },
+            { if (oferta != null && !preguntando) oferta.alPulsar() else if (causa != null || sigue) abrir(Abierto.Eliminado) },
             { abrir(Abierto.Nombre) },
         ),
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = if (grande) 24.dp else 18.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(horizontal = if (grande) 24.dp else if (reparto.apilado) 10.dp else 18.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             val alto = if (grande) 26 else 21
             Linea(nombre, letra(alto, FontWeight.ExtraBold, tinta, alto + 2), Modifier.testTag("nombre${i + 1}"))
             val segunda = situacion ?: partida.config.jugadores[i].comandante
@@ -331,30 +339,28 @@ private fun Muelle(
     val sitio = reparto.sitio
     val fijos = partida.config.formato.fijos
     Placa(cristal, reparto.muelle, tinteDeMuelle(sitio.jugador), radio = sitio.medidas.radio, lente = LENTE_PLACA) {
-        Box(Modifier.fillMaxSize().padding(reparto.relleno.dp)) {
-            val desde = reparto.contadores.x - reparto.muelle.x - reparto.relleno
-            Row(Modifier.offset(desde.dp), Arrangement.spacedBy(reparto.hueco.dp)) {
-                if (Contador.COMANDANTE in fijos) {
-                    for (rival in 0 until sitio.jugadores) if (rival != sitio.jugador) {
-                        val dano = jugador.dano[rival]
-                        val que = "Daño de comandante de ${partida.config.nombre(rival)} a $nombre: $dano"
-                        Rival(reparto, rival, dano, que) { abrir(Abierto.Contar(Contador.COMANDANTE, rival)) }
-                    }
-                    Spacer(Modifier.width(Reparto.SEPARACION.dp))
-                }
-                for (contador in fijos - Contador.COMANDANTE + jugador.elegidos.take(reparto.enMuelle)) {
-                    val que = if (contador == Contador.IMPUESTO) "Impuesto de comandante" else contador.titulo
-                    val valor = jugador.valor(contador) * if (contador == Contador.IMPUESTO) 2 else 1
-                    Ficha(
-                        reparto,
-                        iconoDe(contador, jugador),
-                        texto(contador, jugador.valor(contador)),
-                        descripcion = "$que de $nombre: $valor",
-                        apagada = valor == 0,
-                    ) { abrir(tira(contador)) }
-                }
+        fun en(c: Caja) = Modifier.offset((c.x - reparto.muelle.x).dp, (c.y - reparto.muelle.y).dp).size(c.ancho.dp, c.alto.dp)
+        Box(Modifier.fillMaxSize()) {
+            val rivales = if (Contador.COMANDANTE in fijos) (0 until sitio.jugadores) - sitio.jugador else emptyList()
+            rivales.forEachIndexed { k, rival ->
+                val dano = jugador.dano[rival]
+                val que = "Daño de comandante de ${partida.config.nombre(rival)} a $nombre: $dano"
+                val casilla = reparto.casillas[k]
+                Rival(en(casilla), casilla.ancho > ANCHO_EN_FILA, sitio, rival, dano, que) { abrir(Abierto.Contar(Contador.COMANDANTE, rival)) }
             }
-            Puntos(reparto, nombre, humo(sitio.jugador), Modifier.align(Alignment.CenterEnd)) { abrir(Abierto.Menu) }
+            (fijos - Contador.COMANDANTE + jugador.elegidos.take(reparto.enMuelle)).forEachIndexed { k, contador ->
+                val que = if (contador == Contador.IMPUESTO) "Impuesto de comandante" else contador.titulo
+                val valor = jugador.valor(contador) * if (contador == Contador.IMPUESTO) 2 else 1
+                Ficha(
+                    en(reparto.casillas[rivales.size + k]),
+                    sitio,
+                    iconoDe(contador, jugador),
+                    texto(contador, jugador.valor(contador)),
+                    descripcion = "$que de $nombre: $valor",
+                    apagada = valor == 0,
+                ) { abrir(tira(contador)) }
+            }
+            Puntos(en(reparto.puntos), nombre, humo(sitio.jugador), sitio.medidas.radioFicha) { abrir(Abierto.Menu) }
         }
     }
 }
@@ -363,43 +369,45 @@ private fun texto(contador: Contador, valor: Int) = if (contador == Contador.IMP
 
 private val ESPADAS = camino("M4 4l13 13M20 4L7 17M4 15l5 5M20 15l-5 5")
 
+/** Desde este ancho, en la casilla de un rival caben las espadas al lado del número. */
+private const val ANCHO_EN_FILA = 88
+
 @Composable
-private fun Rival(reparto: Reparto, rival: Int, dano: Int, descripcion: String, alPulsar: () -> Unit) {
+private fun Rival(modifier: Modifier, enFila: Boolean, sitio: Sitio, rival: Int, dano: Int, descripcion: String, alPulsar: () -> Unit) {
     val (color, tintaClara) = COLORES[rival]
     val fondo = if (dano > 0) Color(color) else Color(mezcla(color, PLOMO, 0.5)).copy(alpha = 0.86f)
     val tinta = if (dano > 0) tintaClara else CREMA
-    val medidas = reparto.sitio.medidas
+    val medidas = sitio.medidas
     val contenido: @Composable () -> Unit = {
-        Canvas(Modifier.size(if (medidas.grande) 30.dp else 17.dp)) {
+        Canvas(Modifier.size(if (medidas.grande) 30.dp else if (enFila) 24.dp else 17.dp)) {
             scale(size.width / 24f, Offset.Zero) {
                 drawPath(ESPADAS, Color(tinta), if (dano > 0) 0.95f else 0.6f, Stroke(2.4f, cap = StrokeCap.Round))
             }
         }
-        Linea("$dano", if (medidas.grande) cifra(48, 48, tinta) else cifra(34, 34, tinta))
+        Linea("$dano", if (medidas.grande) cifra(48, 48, tinta) else if (enFila) cifra(42, 42, tinta) else cifra(34, 34, tinta))
     }
-    val modifier = Modifier
-        .size(reparto.anchoRival.dp, (medidas.altoMuelle - 2 * reparto.relleno).dp)
+    val entera = modifier
         .casilla(fondo, medidas.radioFicha, filo = 0.5f)
         .clickable(role = Role.Button, onClick = alPulsar)
         .semantics { contentDescription = descripcion }
-    if (medidas.grande) Row(modifier, Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { contenido() }
-    else Column(modifier, Arrangement.Center, Alignment.CenterHorizontally) { contenido() }
+    if (medidas.grande || enFila) Row(entera, Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { contenido() }
+    else Column(entera, Arrangement.Center, Alignment.CenterHorizontally) { contenido() }
 }
 
 @Composable
 private fun Ficha(
-    reparto: Reparto,
+    modifier: Modifier,
+    sitio: Sitio,
     icono: List<Capa>,
     texto: String,
     descripcion: String,
     apagada: Boolean,
     alPulsar: () -> Unit,
 ) {
-    val medidas = reparto.sitio.medidas
+    val medidas = sitio.medidas
     Column(
-        Modifier
-            .size(reparto.anchoFicha.dp, (medidas.altoMuelle - 2 * reparto.relleno).dp)
-            .casilla(humo(reparto.sitio.jugador), medidas.radioFicha)
+        modifier
+            .casilla(humo(sitio.jugador), medidas.radioFicha)
             .clickable(role = Role.Button, onClick = alPulsar)
             .semantics { contentDescription = descripcion }
             .alpha(if (apagada) ALFA_A_CERO else 1f),
@@ -411,19 +419,67 @@ private fun Ficha(
     }
 }
 
-/** Una hoja de una sola fila. */
+private val ENTRE_BOTONES = Arrangement.spacedBy(6.dp)
+private val ENTRE_APILADOS = Arrangement.spacedBy(4.dp)
+
+/** Botones uno al lado de otro o, si es [apilada], uno encima de otro. A cada uno se le da su parte. */
 @Composable
-private fun Tira(contenido: @Composable RowScope.() -> Unit) =
-    Row(Modifier.fillMaxSize(), Arrangement.spacedBy(6.dp), Alignment.CenterVertically, contenido)
+private fun Botones(apilada: Boolean, uno: @Composable (Modifier) -> Unit, otro: @Composable (Modifier) -> Unit, anchoDelOtro: Int? = null) =
+    if (apilada) Column(Modifier.fillMaxSize(), ENTRE_APILADOS) {
+        val parte = Modifier.fillMaxWidth().weight(1f)
+        uno(parte)
+        otro(parte)
+    } else Row(Modifier.fillMaxSize(), ENTRE_BOTONES) {
+        val parte = Modifier.fillMaxHeight()
+        uno(parte.weight(1f))
+        otro(if (anchoDelOtro == null) parte.weight(1f) else parte.width(anchoDelOtro.dp))
+    }
+
+/** Se ha quedado sin vidas o tiene otro motivo para perder. Lo decide la mesa: hay cartas que lo impiden. */
+@Composable
+private fun Pregunta(nombre: String, apilada: Boolean, radio: Float, contestar: (Marca) -> Unit) = Botones(
+    apilada,
+    { BotonDeVidrio("Sigue en juego", { contestar(Marca.SIGUE) }, it.semantics { contentDescription = "$nombre sigue en juego" }, radio, tamano = 19) },
+    { BotonClaro("Ha perdido", { contestar(Marca.PIERDE) }, it.semantics { contentDescription = "$nombre ha perdido" }, radio, tamano = 19) },
+)
 
 @Composable
-private fun RowScope.Cuenta(icono: Dibujo, radio: Float, contenido: @Composable () -> Unit) = Row(
-    Modifier.weight(1f).fillMaxHeight().casilla(HUMO, radio),
-    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-    Alignment.CenterVertically,
+private fun Elegir(opcion: String, apilada: Boolean, radio: Float, cerrar: () -> Unit, alElegir: () -> Unit) = Botones(
+    apilada,
+    { BotonClaro(opcion, { alElegir(); cerrar() }, it, radio, tamano = 20) },
+    { BotonDeVidrio("Cerrar", cerrar, it, radio) },
+    anchoDelOtro = 96,
+)
+
+/** Algo que se cuenta, con sus signos: todo seguido o, si es [apilada], con los botones debajo. */
+@Composable
+private fun Contable(
+    apilada: Boolean,
+    radio: Float,
+    alSumar: (Int) -> Unit,
+    listo: () -> Unit,
+    quitar: (() -> Unit)? = null,
+    cuenta: @Composable () -> Unit,
 ) {
-    Icono(icono, 38.dp)
-    contenido()
+    val lado = Modifier.fillMaxHeight()
+    val signo = lado.width(if (apilada) 46.dp else 60.dp)
+    val menos: @Composable () -> Unit = { SignoDeVidrio("−", "Quitar uno", { alSumar(-1) }, signo, radio) }
+    val mas: @Composable () -> Unit = { SignoDeVidrio("+", "Añadir uno", { alSumar(1) }, signo, radio) }
+    val numero: @Composable RowScope.() -> Unit = {
+        Box(Modifier.weight(1f).fillMaxHeight().casilla(HUMO, radio), Alignment.Center) { cuenta() }
+    }
+    if (apilada) Column(Modifier.fillMaxSize(), ENTRE_APILADOS) {
+        Row(Modifier.weight(1f), ENTRE_APILADOS) { menos(); numero(); mas() }
+        Row(Modifier.weight(1f), ENTRE_APILADOS) {
+            if (quitar != null) BotonDeVidrio("Quitar", quitar, lado.weight(1f), radio)
+            BotonClaro("Listo", listo, lado.weight(1f), radio)
+        }
+    } else Row(Modifier.fillMaxSize(), ENTRE_BOTONES) {
+        if (quitar != null) BotonDeVidrio("Quitar", quitar, lado.width(72.dp), radio) else menos()
+        numero()
+        mas()
+        BotonClaro("Listo", listo, lado.width(72.dp), radio)
+    }
 }
 
 @Composable
@@ -431,38 +487,40 @@ private fun Contar(
     partida: Partida,
     jugador: EstadoJugador,
     que: Abierto.Contar,
+    apilada: Boolean,
     radio: Float,
     cerrar: () -> Unit,
     quitar: (() -> Unit)?,
     alTocar: (Int) -> Unit,
-) = Tira {
-    val lado = Modifier.fillMaxHeight()
-    if (quitar != null && jugador.valor(que.contador) == 0) BotonDeVidrio("Quitar", { quitar(); cerrar() }, lado.width(72.dp), radio)
-    else SignoDeVidrio("−", "Quitar uno", { alTocar(-1) }, lado.width(60.dp), radio)
-    Cuenta(dibujo(que.contador), radio) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val titulo = que.origen?.let { "De ${partida.config.nombre(it)}" } ?: que.contador.titulo
-            Linea(titulo, letra(15, linea = 17, alinear = TextAlign.Center))
-            Linea(texto(que.contador, jugador.valor(que.contador, que.origen)), cifra(36, 34))
+) {
+    val alQuitar = quitar?.takeIf { jugador.valor(que.contador) == 0 }?.let { { it(); cerrar() } }
+    Contable(apilada, radio, alTocar, cerrar, alQuitar) {
+        val titulo = que.origen?.let { "De ${partida.config.nombre(it)}" } ?: que.contador.titulo
+        val valor = texto(que.contador, jugador.valor(que.contador, que.origen))
+        if (apilada) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Linea(titulo, letra(14, linea = 16, alinear = TextAlign.Center))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icono(dibujo(que.contador), 26.dp)
+                Linea(valor, cifra(34, 34))
+            }
+        } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icono(dibujo(que.contador), 38.dp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Linea(titulo, letra(15, linea = 17, alinear = TextAlign.Center))
+                Linea(valor, cifra(36, 34))
+            }
         }
     }
-    SignoDeVidrio("+", "Añadir uno", { alTocar(1) }, lado.width(60.dp), radio)
-    BotonClaro("Listo", cerrar, lado.width(72.dp), radio)
 }
 
 @Composable
-private fun Moler(radiacion: Int, radio: Float, alAcabar: (Int) -> Unit) = Tira {
+private fun Moler(radiacion: Int, apilada: Boolean, radio: Float, alAcabar: (Int) -> Unit) {
     var noTierras by remember { mutableIntStateOf(0) }
     val valor = noTierras.coerceAtMost(radiacion)
-    val lado = Modifier.fillMaxHeight()
-    SignoDeVidrio("−", "Quitar uno", { noTierras = maxOf(0, valor - 1) }, lado.width(60.dp), radio)
-    Cuenta(Dibujo.RADIACION, radio) { Linea("$valor", cifra(44, 44), Modifier.testTag("molidas")) }
-    SignoDeVidrio("+", "Añadir uno", { noTierras = minOf(radiacion, valor + 1) }, lado.width(60.dp), radio)
-    BotonClaro("Listo", { alAcabar(valor) }, lado.width(72.dp), radio)
-}
-
-@Composable
-private fun Elegir(opcion: String, radio: Float, cerrar: () -> Unit, alElegir: () -> Unit) = Tira {
-    BotonClaro(opcion, { alElegir(); cerrar() }, Modifier.weight(1f).fillMaxHeight(), radio, tamano = 20)
-    BotonDeVidrio("Cerrar", cerrar, Modifier.width(96.dp).fillMaxHeight(), radio)
+    Contable(apilada, radio, { noTierras = (valor + it).coerceIn(0, radiacion) }, { alAcabar(valor) }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icono(Dibujo.RADIACION, if (apilada) 28.dp else 38.dp)
+            Linea("$valor", cifra(44, 44), Modifier.testTag("molidas"))
+        }
+    }
 }

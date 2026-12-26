@@ -39,9 +39,13 @@ import com.mesamagic.contador.cartas.carta
 import com.mesamagic.contador.cartas.pagina
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Config
+import com.mesamagic.contador.juego.Contador
 import com.mesamagic.contador.juego.Formato
 import com.mesamagic.contador.juego.Jugador
+import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Partida
+import com.mesamagic.contador.juego.ajustar
+import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.vidasIniciales
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -51,6 +55,9 @@ import org.junit.Assert.assertFalse
 
 fun partida(n: Int = 6, f: Formato = Formato.COMMANDER, nombres: List<String> = emptyList()) =
     Partida(Config(f, f.vidasIniciales(n), List(n) { Jugador(nombres.getOrElse(it) { "" }) }, empieza = 0))
+
+/** Se queda sin vidas y dice que ha perdido. */
+fun Partida.cae(jugador: Int) = ajustar(jugador, Contador.VIDA, -config.vidas, 0).marcar(jugador, Marca.PIERDE, 0)
 
 /** Con las cartas inventadas 1, 2… como comandantes de los jugadores [quienes]. */
 fun Partida.conCartas(vararg quienes: Int) = copy(
@@ -165,6 +172,9 @@ fun ComposeContentTestRule.elegir(que: String, jugador: String) {
 fun SemanticsNodeInteractionsProvider.seVeLaMesa() {
     onNodeWithContentDescription("Moneda y dados").assertIsDisplayed()
 }
+
+/** Contesta a la pregunta de quien se ha quedado sin vidas. */
+fun ComposeContentTestRule.pierde(jugador: String) = tocarEn("$jugador ha perdido")
 
 /** Está a la vista: detrás de los tres puntos no se encontraba. */
 fun ComposeContentTestRule.girarLaMesa() = tocarEn("Girar la mesa")

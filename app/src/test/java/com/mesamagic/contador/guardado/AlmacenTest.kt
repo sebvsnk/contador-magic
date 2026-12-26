@@ -107,6 +107,10 @@ class AlmacenTest {
         assertEquals(Ajustes(ilustraciones = false, vertical = false), Almacen(carpeta.root).leerAjustes())
         almacen.guardarAjustes(Ajustes(haciaAbajo = true))
         assertEquals(Ajustes(haciaAbajo = true), Almacen(carpeta.root).leerAjustes())
+        almacen.guardarAjustes(Ajustes(haciaAbajo = true, enUnaFila = true))
+        assertEquals(Ajustes(haciaAbajo = true, enUnaFila = true), Almacen(carpeta.root).leerAjustes())
+        archivo("ajustes.json").writeText("""{"ilustraciones":true,"vertical":false,"haciaAbajo":true}""")
+        assertEquals("Los de la 1.1", Ajustes(vertical = false, haciaAbajo = true, enUnaFila = false), almacen.leerAjustes())
         archivo("ajustes.json").writeText("""{"ilustraciones":false}""")
         assertEquals("Los de la versión anterior", Ajustes(ilustraciones = false, vertical = true, haciaAbajo = false), almacen.leerAjustes())
         archivo("ajustes.json").writeText("{")
@@ -127,6 +131,17 @@ class AlmacenTest {
         assertEquals(otros, Almacen(carpeta.root).leerRecientes())
         archivo("recientes.json").writeText("[{")
         assertEquals("Dañado: ninguno", emptyList<Reciente>(), almacen.leerRecientes())
+    }
+
+    @Test fun losMazosSeGuardanAparte() {
+        assertEquals(emptyList<Reciente>(), almacen.leerMazos())
+        val mazos = listOf(Reciente("Atraxa", Arte("id", "https://imagenes.invalid/1.jpg", "Alguien")), Reciente("Vito"))
+        almacen.guardarMazos(mazos)
+        almacen.guardarRecientes(emptyList())
+        assertEquals(mazos, Almacen(carpeta.root).leerMazos())
+        archivo("mazos.json").writeText("[{")
+        assertEquals("Dañado: ninguno", emptyList<Reciente>(), almacen.leerMazos())
+        assertEquals("Pero no se pierde", "[{", archivo("mazos-rota.json").readText())
     }
 
     @Test fun sinArchivoDevuelveNull() {

@@ -144,7 +144,8 @@ fun estampa(sitio: Sitio, jugador: EstadoJugador, oscuro: Float, enciende: Boole
 
 /**
  * El sitio de un jugador, girado hacia él. [pie] es lo que va sobre el vidrio: contadores y nombre. [zona] es el alto de
- * lo que suma y resta, que sin [signos] no se marca: hay una hoja abierta y no caben.
+ * lo que suma y resta, que sin [signos] no se marca: hay una hoja abierta y no caben. [victoria] es por dónde va la
+ * celebración de quien [gana].
  */
 @Composable
 fun Panel(
@@ -156,6 +157,8 @@ fun Panel(
     signos: Boolean,
     nombre: String,
     aviso: Int?,
+    gana: Boolean,
+    victoria: State<Float>,
     alTocar: (Int) -> Unit,
     pie: @Composable BoxScope.() -> Unit,
 ) {
@@ -182,6 +185,7 @@ fun Panel(
         Destello(sitio, cambioVida)
         Estallido(sitio, estampa.vidrio, caido)
         Marco(sitio)
+        if (gana) Gloria(sitio, numero.y, victoria)
         if (estampa.arte != null) Credito(sitio, estampa.arte.artista)
         // Tan alta como la letra y lo que se desplaza: mientras el número no es opaco, lo que sale de esta caja se corta.
         val caja = numero.cuerpo + 90
@@ -193,7 +197,7 @@ fun Panel(
                 .graphicsLayer {
                     val falta = 1 - llegaNumero.value
                     translationY = (if (cambioVida.ahora > cambioVida.antes) 22 else -22).dp.toPx() * falta
-                    alpha = (if (caido) 0.55f else 1f) * (1 - 0.65f * falta)
+                    alpha = (if (caido) 0.55f else 1f) * (1 - 0.65f * falta) * (if (gana && victoria.value < 1f) 1 - letrero(victoria.value) else 1f)
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -207,6 +211,7 @@ fun Panel(
                 softWrap = false,
             )
         }
+        if (gana) LetreroDeVictoria(sitio, numero.y, victoria)
         if (aviso != null && !caido) {
             val texto = if (aviso > 0) "+$aviso" else signo(aviso)
             val alto = if (medidas.grande) 34 else 26
@@ -251,7 +256,7 @@ private fun Signo(cristal: Cristal, caja: Caja, modifier: Modifier, suma: Boolea
 
 /** El contorno oscuro de un texto, para dibujar debajo de él. No se lee en voz alta: ya se lee el de encima. */
 @Composable
-private fun Borde(texto: String, estilo: TextStyle, ancho: Int) = BasicText(
+fun Borde(texto: String, estilo: TextStyle, ancho: Int) = BasicText(
     texto,
     Modifier.wrapContentSize(unbounded = true).clearAndSetSemantics {},
     estilo.copy(
@@ -264,17 +269,26 @@ private fun Borde(texto: String, estilo: TextStyle, ancho: Int) = BasicText(
 
 private val PINCEL = camino("M15 1L7 8.5L9 10.5ZM6 9.5C3.5 9.5 4 13 1 14.5C5 15.5 8.5 14.5 8 11.5Z")
 
+/** Con todos en una fila, la isla y el micrófono asoman sobre varios paneles. */
+private const val BAJO_LA_ISLA_EN_FILA = 114f
+
 /** Quién pintó la ilustración: Scryfall pide nombrarlo. */
 @Composable
 private fun Credito(sitio: Sitio, artista: String) {
-    val grande = sitio.medidas.grande
-    val alto = if (sitio.centrado) 30f else 16f
-    val y = if (grande) sitio.medidas.tope + 10 else maxOf(sitio.medidas.tope - 4, 14f)
+    val (grande, enColumna) = sitio.medidas.run { grande to enColumna }
+    // En los paneles de en medio, el micrófono está justo al lado: ahí un nombre largo va en dos líneas, entero.
+    val enDosLineas = sitio.centrado || enColumna
+    val alto = if (enDosLineas) 30f else 16f
+    val y = if (enColumna) BAJO_LA_ISLA_EN_FILA else if (grande) sitio.medidas.tope + 10 else maxOf(sitio.medidas.tope - 4, 14f)
     val margen = if (grande) 20 else 13
     val desde = sitio.izquierda(y, y + alto) + margen
     val hasta = sitio.derecha(y, y + alto) - margen
-    // En los paneles de en medio, el micrófono está justo al lado: ahí un nombre largo va en dos líneas, entero.
-    val ancho = if (sitio.centrado) 94f else 220f
+    val ancho = when {
+        // En los más anchos, las cifras son tan altas que lo que se acaba de sumar sale a su lado.
+        enColumna -> if (sitio.ancho > 300) sitio.ancho / 2 - margen - 30 else sitio.ancho - 2 * margen
+        sitio.centrado -> 94f
+        else -> 220f
+    }
     Box(
         Modifier.offset((if (sitio.creditoALaDerecha) hasta - ancho else desde).dp, y.dp).width(ancho.dp),
         if (sitio.creditoALaDerecha) Alignment.TopEnd else Alignment.TopStart,
@@ -289,7 +303,7 @@ private fun Credito(sitio: Sitio, artista: String) {
             Arrangement.spacedBy(3.dp),
         ) {
             Canvas(Modifier.padding(top = 3.5.dp).size(9.dp)) { enUnidades { scale(9 / 16f, Offset.Zero) { drawPath(PINCEL, Color(CREMA)) } } }
-            BasicText(artista, style = letra(12, linea = 15), maxLines = if (sitio.centrado) 2 else 1, overflow = TextOverflow.Ellipsis)
+            BasicText(artista, style = letra(12, linea = 15), maxLines = if (enDosLineas) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -352,7 +366,8 @@ private fun DrawScope.pared(sitio: Sitio, v: Vidrio, caido: Boolean, imagen: Ima
         }
     }
     // Donde la ilustración no llega hasta abajo, se funde con el color de su panel.
-    val hasta = if (m.altoArte < m.alto) suelo(0.48f to nada, 0.78f to base.copy(alpha = 0.9f), 0.8f to base)
+    val arte = m.altoArte / m.alto
+    val hasta = if (arte < 1) suelo(0.6f * arte to nada, 0.975f * arte to base.copy(alpha = 0.9f), arte to base)
     else suelo(0.52f to nada, 1f to base.copy(alpha = 0.7f))
     drawRect(hasta, size = todo, alpha = alfa)
 }
@@ -433,11 +448,14 @@ private fun DrawScope.esquirlas(v: Vidrio, ms: Float) = v.esquirlas.forEachIndex
     }
 }
 
+/** El ancho de un panel en el que los trazados del cristal se ven enteros. */
+private const val ANCHO_VIDRIO = 365f
+
 /** Los trazados del cristal tienen el origen arriba, en el centro del número, que está 150 por debajo. */
 private fun DrawScope.enVidrio(sitio: Sitio, que: DrawScope.() -> Unit) {
     val m = sitio.medidas
-    val escala = if (m.grande) 1.9f else 1.16f
-    translate(sitio.medio, m.yVidas - if (m.grande) 150 * escala else 145f) { scale(escala, Offset.Zero, que) }
+    val escala = if (m.enColumna) sitio.ancho / ANCHO_VIDRIO else if (m.grande) 1.9f else 1.16f
+    translate(sitio.medio, m.yVidas - if (m.grande || m.enColumna) 150 * escala else 145f) { scale(escala, Offset.Zero, que) }
 }
 
 private val BRILLO = Color.White.copy(alpha = 0.28f)

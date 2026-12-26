@@ -52,6 +52,7 @@ import com.mesamagic.contador.dibujo.camino
 import com.mesamagic.contador.dibujo.isla
 import com.mesamagic.contador.dibujo.microfono
 import com.mesamagic.contador.dibujo.petalos
+import com.mesamagic.contador.dibujo.siguiente
 import com.mesamagic.contador.juego.Estado
 import com.mesamagic.contador.juego.Mana
 import com.mesamagic.contador.juego.Momento
@@ -112,6 +113,7 @@ fun Isla(
     val hueco = Arrangement.spacedBy(5.dp)
     val momento = estado.momento
     val avisa = ui.sinGuardar || estado.terminada
+    val jugadores = estado.jugadores.size
     Flotante(cristal, zona, isla(disposicion, dados = false, corta = !mas && !avisa)) {
         Row(Modifier.weight(1f), hueco, Alignment.CenterVertically) {
             if (mas) {
@@ -120,7 +122,7 @@ fun Isla(
                 if (avisa) Aviso(partida, estado, ui.sinGuardar, Modifier.weight(1f))
                 BotonTrazo("Deshacer", DESHACER, 24, 20, alPulsar = vm::deshacer)
                 BotonTrazo("Historial", HISTORIAL, 24, 20) { vm.ir(Pantalla.HISTORIAL) }
-                BotonTrazo("Girar la mesa", alGirar(disposicion), 30, 28, alPulsar = vm::girarMesa)
+                BotonTrazo("Girar la mesa", icono(disposicion.siguiente(jugadores), jugadores), 30, 28, alPulsar = vm::girarMesa)
             }
         }
         Box(Modifier.width(VACIO_CENTRAL.dp))
@@ -136,7 +138,7 @@ fun Isla(
             }
         }
     }
-    Microfono(estado.jugadores.size, cristal, zona, microfono(disposicion), girado = disposicion == Disposicion.LADO, abrirArbitro)
+    Microfono(jugadores, cristal, zona, microfono(disposicion), girado = disposicion == Disposicion.LADO, abrirArbitro)
 }
 
 /** Lo que haya que saber: que ya ha acabado o que no se está guardando. */
@@ -176,12 +178,14 @@ private const val DOS_FILAS = "M6 2.5H22a2 2 0 0 1 2 2V23.5a2 2 0 0 1-2 2H6a2 2 
 private const val HACIA_ABAJO = "${DOS_FILAS}M10 6.3l4 4 4-4"
 private const val ENFRENTADAS = "${DOS_FILAS}M10 10.2l4-4 4 4"
 
-/** Cómo quedará la mesa al pulsar «Girar la mesa». */
-private fun alGirar(disposicion: Disposicion) = when (disposicion) {
-    Disposicion.FILAS -> HACIA_ABAJO
-    Disposicion.ABAJO -> ENFRENTADAS
-    Disposicion.VERTICAL -> DE_LADO
-    Disposicion.LADO -> DE_FRENTE
+/** Tres paneles, uno al lado de otro, y una flecha de izquierda a derecha. */
+private const val EN_FILA = "M5 11H23a2 2 0 0 1 2 2V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2ZM10.3 11V25M17.7 11V25M5 6H22M18.5 2.5 22 6l-3.5 3.5"
+
+private fun icono(disposicion: Disposicion, jugadores: Int) = when (disposicion) {
+    Disposicion.FILAS -> ENFRENTADAS
+    Disposicion.ABAJO -> HACIA_ABAJO
+    Disposicion.VERTICAL -> DE_FRENTE
+    Disposicion.LADO -> if (jugadores == 2) DE_LADO else EN_FILA
 }
 
 private const val DADO =

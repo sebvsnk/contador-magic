@@ -56,6 +56,7 @@ private fun linea(cambio: Cambio, antes: Cuenta, despues: Cuenta, anulada: Boole
         is Marcado -> con(
             config.nombre(cambio.jugador) + when (cambio.marca) {
                 Marca.SIGUE -> " sigue en juego"
+                Marca.PIERDE -> " pierde la partida"
                 Marca.SALE -> " sale de la partida"
                 null -> " vuelve a contar"
             },

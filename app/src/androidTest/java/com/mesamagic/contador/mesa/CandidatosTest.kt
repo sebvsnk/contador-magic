@@ -163,7 +163,7 @@ class CandidatosTest {
         app.irANuevaPartida()
         campo(1).assertTextEquals("Carta 1")
         campo(1).performTouchInput { click() }
-        app.onNodeWithText("Jugados hace poco. Toca el tuyo o escribe otro.").assertIsDisplayed()
+        app.onNodeWithText("Jugados hace poco. La estrella guarda el mazo.").assertIsDisplayed()
         app.onNodeWithText("Artista 2").assertIsDisplayed()
         app.pulsar("Elegir Carta 2")
         campo(1).assertTextEquals("Carta 2")
@@ -173,6 +173,64 @@ class CandidatosTest {
         app.onNodeWithText("Cerrar").performTouchInput { click() }
         app.onNodeWithTag("candidatos").assertDoesNotExist()
         campo(1).assertTextEquals("Carta 2")
+    }
+
+    @Test fun laXBorraElNombre() {
+        val vm = app.mesa(null, red)
+        app.onNodeWithContentDescription("Borrar el comandante de Jugador 1").assertDoesNotExist()
+        campo(1).performTextInput("ondra")
+        esperar("Elegir Ondra, Last Light")
+        app.pulsar("Elegir Ondra, Last Light")
+        app.pulsar("Borrar el comandante de Jugador 1")
+        campo(1).assertTextEquals("Comandante", "")
+        app.waitForIdle()
+        assertEquals("" to null, vm.ui.value.borrador.jugadores[0].run { comandante to arte })
+        app.onNodeWithTag("candidatos").assertDoesNotExist()
+        app.onNodeWithContentDescription("Borrar el comandante de Jugador 1").assertDoesNotExist()
+        campo(1).performTextInput("ondra")
+        esperar("Elegir Ondra, Tide Caller")
+        app.pulsar("Borrar el comandante de Jugador 1")
+        campo(1).performTextInput("on")
+        campo(1).assertTextEquals("on")
+    }
+
+    @Test fun losMazosSeGuardanConLaEstrellaYSeAsignanDeUnToque() {
+        val vm = app.mesa(partida(2).conCartas(0, 1), red)
+        fun arriba(que: String) = app.onNodeWithContentDescription(que).fetchSemanticsNode().boundsInRoot.top
+        app.irANuevaPartida()
+        campo(1).performTouchInput { click() }
+        app.onNodeWithText("Mazos guardados").assertDoesNotExist()
+        val antes = arriba("Elegir Carta 2")
+        app.pulsar("Guardar Carta 2 en los mazos")
+        app.onNodeWithContentDescription("Quitar Carta 2 de los mazos").assertIsDisplayed()
+        assertEquals("No se mueve de debajo del dedo", antes, arriba("Elegir Carta 2"))
+        assertEquals(listOf("Carta 2"), vm.ui.value.mazos.map { it.comandante })
+        app.onNodeWithText("Cerrar").performTouchInput { click() }
+        campo(2).performTouchInput { click() }
+        app.onNodeWithText("Mazos guardados").assertIsDisplayed()
+        assertTrue(arriba("Elegir Carta 2") < arriba("Elegir Carta 1"))
+        app.pulsar("Elegir Carta 2")
+        campo(2).assertTextEquals("Carta 2")
+        assertEquals(arte(2), vm.ui.value.borrador.jugadores[1].arte)
+        campo(2).performTouchInput { click() }
+        app.pulsar("Quitar Carta 2 de los mazos")
+        app.onNodeWithContentDescription("Elegir Carta 2").assertIsDisplayed()
+        assertEquals(emptyList<Any>(), vm.ui.value.mazos)
+    }
+
+    /** Se pueden preparar todos seguidos, sin haber jugado con ellos. */
+    @Test fun losMazosSeGuardanTambienDesdeLaBusqueda() {
+        val vm = app.mesa(null, red)
+        campo(1).performTextInput("ondra")
+        esperar("Elegir Ondra, Last Light")
+        app.pulsar("Guardar Ondra the Third en los mazos")
+        app.pulsar("Guardar Ondra, Last Light en los mazos")
+        app.onNodeWithContentDescription("Quitar Ondra, Last Light de los mazos").assertIsDisplayed()
+        app.pulsar("Borrar el comandante de Jugador 1")
+        app.onNodeWithText("Mazos guardados").assertIsDisplayed()
+        app.pulsar("Elegir Ondra the Third")
+        campo(1).assertTextEquals("Ondra the Third")
+        assertEquals(arte(3), vm.ui.value.borrador.jugadores[0].arte)
     }
 
     /** Los que se escribieron sin elegir carta también valen, y después se puede seguir escribiendo. */

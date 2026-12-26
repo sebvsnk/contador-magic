@@ -10,6 +10,8 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] En «Nueva partida», al escribir un nombre de los de abajo con el teclado de Samsung, el campo se ve entero.
 - [ ] En «Nueva partida», al escribir un comandante con el teclado de Samsung, se ven al menos tres cartas de la lista.
 - [ ] En «Nueva partida», al tocar «Comandante» salen los jugados hace poco, y uno se pone con un toque.
+- [ ] **Mazos guardados:** al tocar la estrella de un comandante, la próxima vez sale el primero, en «Mazos guardados». Guardad los vuestros: también se puede desde la lista que sale al escribir.
+- [ ] La X del campo borra el comandante sin tener que mantener pulsada la tecla de borrar, y se acierta con el dedo.
 
 ## En la mesa
 
@@ -19,6 +21,9 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Gestos de Samsung.** Con varios dedos en la pantalla no salta la captura con la palma, la pantalla dividida ni el cambio de app. Si salta alguno, se quita en Ajustes › Funciones avanzadas › Movimientos y gestos.
 - [ ] **Con dos jugadores**, la mesa sale en vertical y cada uno lee la suya desde un extremo corto. El botón de los dos paneles con una flecha, a la izquierda del micrófono, los pone de izquierda a derecha, como un marcador, y la app recuerda la última. Girar la tablet no cambia nada: tumbada en la mesa, el sensor se confunde.
 - [ ] **De tres a seis, todos hacia abajo:** el mismo botón, que entonces dibuja dos filas con flechas, pone todos los paneles del derecho y sube la isla arriba del todo. Nadie cambia de lugar en la mesa. Las vidas se ven algo más pequeñas que con las filas enfrentadas: comprobad que se leen desde donde os sentáis. La app recuerda esta vista aparte de la de dos jugadores.
+- [ ] **De tres a seis, de izquierda a derecha:** otro toque en el mismo botón los pone a todos en una sola fila. Con cinco y seis los paneles son estrechos: comprobad que los contadores se aciertan con el dedo, y también los campos de «Nueva partida», que se ponen en el mismo orden.
+- [ ] **Al llegar a 0 vidas**, el panel pregunta «¿Sigue en juego?» y nadie contesta sin querer al seguir restando.
+- [ ] **Al ganar**, la animación va sin tirones y no se hace larga.
 - [ ] **Tres puntos:** en plena partida se encuentran a la primera, los nombres del menú se leen con seis jugadores y no se abren sin querer.
 - [ ] **La isla:** «Deshacer», «Historial» y los dados se reconocen por su dibujo, y nadie los pulsa sin querer al tocar su panel.
 - [ ] **Se ve quién empieza** desde los seis sitios, por el nombre en crema y «Empieza» debajo. Se quita solo con el primer cambio.

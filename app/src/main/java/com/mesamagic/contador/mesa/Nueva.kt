@@ -1,5 +1,6 @@
 package com.mesamagic.contador.mesa
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.BasicTextField
@@ -40,8 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
@@ -149,7 +153,9 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
                     style = letra(18, linea = 23),
                 )
                 Box(Modifier.size(688.dp, 430.dp)) {
-                    val lugares = remember(b.n) { sitios(b.n, disposicion(b.n, vertical = false, haciaAbajo = false)) }
+                    // En dos filas, cada uno está en el mismo lugar mire hacia donde mire. En una, no.
+                    val enUnaFila = ui.haciaAbajo && ui.enUnaFila
+                    val lugares = remember(b.n, enUnaFila) { sitios(b.n, disposicion(b.n, vertical = false, enUnaFila, enUnaFila)) }
                     for (s in lugares) Asiento(s, b.empieza == s.jugador) {
                         vm.editar(b.copy(empieza = s.jugador.takeIf { it != b.empieza }))
                     }
@@ -175,6 +181,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
         ui.busqueda?.let { busqueda ->
             Candidatos(
                 busqueda,
+                ui.mazos,
                 ui.recientes,
                 ui.ilustraciones,
                 b.jugadores[busqueda.jugador].nombre.trim().ifEmpty { "Jugador ${busqueda.jugador + 1}" },
@@ -184,6 +191,7 @@ fun Nueva(ui: Ui, vm: MesaViewModel, galeria: Galeria) {
                     puestos[busqueda.jugador] = Puesto(it.comandante)
                     foco.clearFocus()
                 },
+                vm::guardarMazo,
                 // Sin soltar el campo, volver a tocarlo no enseñaría otra vez la lista.
                 { vm.dejarDeBuscar(); foco.clearFocus() },
                 // No sube con el resto: ocupa lo que deja libre el teclado.
@@ -299,39 +307,48 @@ private fun Campos(s: Sitio, b: Borrador, vm: MesaViewModel, puestos: MutableMap
     val media = (s.arribaIzq + s.arribaDer + s.abajoDer + s.abajoIzq) / 4
     val centro = s.x + if (s.abajo) media else s.ancho - media
     val quien = "Jugador ${i + 1}"
+    // Con cinco o seis en una fila, los campos no caben a su ancho.
+    val ancho = minOf(ANCHO_CAMPO, (s.ancho * MINI).toInt() - 10)
+    val justo = ancho < ANCHO_CAMPO
     fun cambiar(como: (Jugador) -> Jugador) {
         val actual = vm.ui.value.borrador
         vm.editar(actual.copy(jugadores = actual.jugadores.mapIndexed { k, j -> if (k == i) como(j) else j }))
     }
-    Column(Modifier.offset((centro * MINI).dp - (ANCHO_CAMPO / 2).dp, (s.y * MINI).dp + 35.dp).width(ANCHO_CAMPO.dp)) {
+    Column(Modifier.offset((centro * MINI - ancho / 2f).dp, (s.y * MINI).dp + 35.dp).width(ancho.dp)) {
         Row(Modifier.fillMaxWidth().height(26.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Linea(quien, letra(17, FontWeight.ExtraBold, COLORES[i].second, 22))
-            if (b.empieza == i) {
-                Linea(
-                    "Empieza",
-                    letra(15, FontWeight.ExtraBold, CREMA, 18),
-                    Modifier.clip(Esquina).background(Color(PLOMO)).padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
+            if (b.empieza == i && !justo) Empieza()
         }
-        Campo("Nombre de $quien", "Nombre", b.jugadores[i].nombre, MAX_NOMBRE, { vm.dejarDeBuscar(); alEnfocar(it) }) { texto ->
+        Campo("Nombre de $quien", "Nombre", b.jugadores[i].nombre, MAX_NOMBRE, justo, { vm.dejarDeBuscar(); alEnfocar(it) }) { texto ->
             cambiar { it.copy(nombre = texto) }
         }
         if (b.formato.tieneComandante) {
             Spacer(Modifier.height(8.dp))
             Campo(
-                "Comandante de $quien", "Comandante", b.jugadores[i].comandante, MAX_COMANDANTE,
+                "Comandante de $quien", "Comandante", b.jugadores[i].comandante, MAX_COMANDANTE, justo,
                 { vm.buscarComandante(i); alEnfocar(it) },
                 elegido = puestos[i],
                 accion = ImeAction.Done,
+                alBorrar = { vm.borrarComandante(i) },
             ) {
                 // En cuanto escribe otra cosa, manda lo escrito.
                 if (it != puestos[i]?.nombre) puestos.remove(i)
                 vm.escribirComandante(i, it)
             }
         }
+        if (b.empieza == i && justo) {
+            Spacer(Modifier.height(10.dp))
+            Empieza()
+        }
     }
 }
+
+@Composable
+private fun Empieza() = Linea(
+    "Empieza",
+    letra(15, FontWeight.ExtraBold, CREMA, 18),
+    Modifier.clip(Esquina).background(Color(PLOMO)).padding(horizontal = 6.dp, vertical = 2.dp),
+)
 
 @Composable
 private fun Campo(
@@ -339,15 +356,18 @@ private fun Campo(
     pista: String,
     inicial: String,
     maximo: Int,
+    justo: Boolean,
     alEnfocar: (LayoutCoordinates?) -> Unit,
     elegido: Puesto? = null,
     accion: ImeAction = ImeAction.Next,
+    alBorrar: (() -> Unit)? = null,
     alCambiar: (String) -> Unit,
 ) {
     val campo = rememberTextFieldState(inicial)
     // Solo al elegir en la lista. Copiar siempre lo que hay fuera borraría letras al escribir deprisa.
     LaunchedEffect(elegido) { if (elegido != null) campo.setTextAndPlaceCursorAtEnd(elegido.nombre) }
     var sitio by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val (cuerpo, margen) = if (justo) 15 to 8.dp else 19 to 12.dp
     LaunchedEffect(campo) { snapshotFlow { campo.text.toString() }.collect { alCambiar(it) } }
     BasicTextField(
         campo,
@@ -358,21 +378,41 @@ private fun Campo(
             .onFocusChanged { if (it.isFocused) alEnfocar(sitio) }
             .semantics { contentDescription = descripcion },
         inputTransformation = InputTransformation { if (length > maximo) replace(maximo, length, "") },
-        textStyle = letra(19, FontWeight.Bold, PLOMO),
+        textStyle = letra(cuerpo, FontWeight.Bold, PLOMO),
         keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = accion),
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(Color(PLOMO)),
         decorator = { dentro ->
-            Box(
-                Modifier.fillMaxSize().clip(Esquina).background(Color(CREMA)).border(2.dp, Color(PLOMO), Esquina)
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.CenterStart,
+            Row(
+                Modifier.fillMaxSize().clip(Esquina).background(Color(CREMA)).border(2.dp, Color(PLOMO), Esquina),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (campo.text.isEmpty()) Linea(pista, letra(19, color = 0xFF6B6A66))
-                dentro()
+                val borrable = alBorrar != null && campo.text.isNotEmpty()
+                Box(Modifier.weight(1f).padding(start = margen, end = if (borrable) 0.dp else margen), Alignment.CenterStart) {
+                    if (campo.text.isEmpty()) Linea(pista, letra(cuerpo, color = 0xFF6B6A66))
+                    dentro()
+                }
+                if (alBorrar != null && borrable) Equis(if (justo) 32 else 38, "Borrar el ${descripcion.replaceFirstChar(Char::lowercase)}") {
+                    alBorrar()
+                    campo.clearText()
+                }
             }
         },
     )
+}
+
+@Composable
+private fun Equis(ancho: Int, descripcion: String, alPulsar: () -> Unit) = Canvas(
+    Modifier
+        .size(ancho.dp, 48.dp)
+        .clickable(role = Role.Button, onClick = alPulsar)
+        .semantics { contentDescription = descripcion },
+) {
+    val brazo = 5.5.dp.toPx()
+    for (lado in listOf(-1, 1)) {
+        val punta = Offset(brazo, brazo * lado)
+        drawLine(Color(PLOMO), center - punta, center + punta, 2.6.dp.toPx(), StrokeCap.Round)
+    }
 }
 
 /** Tapa la pantalla sin abrir otra ventana, que volvería a sacar las barras del sistema. */

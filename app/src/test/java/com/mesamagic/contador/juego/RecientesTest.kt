@@ -1,6 +1,8 @@
 package com.mesamagic.contador.juego
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecientesTest {
@@ -19,6 +21,16 @@ class RecientesTest {
     @Test fun siSeEscribioAManoSigueConSuIlustracion() {
         val antes = listOf(Reciente("Ondra", arte))
         assertEquals(listOf(Reciente("ondra", arte)), antes.con(jugada(con("ondra"))))
+    }
+
+    @Test fun losMazosVanPorOrdenAlfabeticoYNoSeRepiten() {
+        val mazos = listOf(Reciente("Vito"), Reciente("ondra")).fold(emptyList<Reciente>()) { m, r -> m.conMazo(r) }
+        assertEquals(listOf("ondra", "Vito"), mazos.map { it.comandante })
+        assertEquals("Con la nueva ilustración", listOf(Reciente("Ondra", arte), Reciente("Vito")), mazos.conMazo(Reciente("Ondra", arte)))
+        assertEquals("Sin ella, conserva la que tenía", arte, mazos.conMazo(Reciente("Ondra", arte)).conMazo(Reciente("ondra")).first().arte)
+        assertTrue(mazos.tiene("VITO"))
+        assertEquals(listOf("ondra"), mazos.sinMazo("vito").map { it.comandante })
+        assertFalse(mazos.sinMazo("vito").tiene("Vito"))
     }
 
     @Test fun soloSeGuardanUnosCuantos() {

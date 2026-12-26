@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performTextInput
 import com.mesamagic.contador.juego.historial
 import com.mesamagic.contador.mesa.elegir
 import com.mesamagic.contador.mesa.mesa
+import com.mesamagic.contador.mesa.pierde
 import com.mesamagic.contador.mesa.tocarEn
 import com.mesamagic.contador.mesa.vidas
 import org.junit.Assert.assertEquals
@@ -73,15 +74,19 @@ class PartidaCompletaTest {
         app.vidas(2, "38")
 
         poner("Veneno de Leo: 2", 8)
+        app.pierde("Leo")
         app.onNodeWithContentDescription("Nombre de Leo. Eliminado por veneno").assertIsDisplayed()
         poner("Daño de comandante de Ana a Mía: 5", 16)
         app.vidas(3, "19")
+        app.pierde("Mía")
         app.onNodeWithContentDescription("Nombre de Mía. Eliminado por comandante").assertIsDisplayed()
         app.tocarEn("Nombre de Raúl", mantener = true)
         tocarTexto("Sale de la partida")
         app.onNodeWithContentDescription("Nombre de Raúl. Eliminado porque sale").assertIsDisplayed()
         repeat(4) { app.tocarEn("Restar 1 vida a Sol", mantener = true) }
+        app.pierde("Sol")
         repeat(3) { app.tocarEn("Restar 1 vida a Iván", mantener = true) }
+        app.pierde("Iván")
         app.onNodeWithContentDescription("Gana Ana").assertIsDisplayed()
 
         app.tocarEn("Historial")

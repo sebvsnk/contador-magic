@@ -199,7 +199,7 @@ class ExtrasTest {
     }
 
     @Test fun quienEstaEliminadoNoTomaNiQuitaVidas() {
-        app.mesa(partida(4).ajustar(0, VIDA, -40, 0))
+        app.mesa(partida(4).cae(0))
         app.tocarEn("Más contadores para Jugador 1")
         for (que in listOf("Día y noche", "Tormenta para Jugador 1")) nodo(que).assertIsDisplayed()
         for (que in listOf("Monarca", "Iniciativa", "A cada rival")) noEsta("$que para Jugador 1")

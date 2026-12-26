@@ -14,8 +14,8 @@ private const val RENDIJA = 6f
 const val RADIO_PANEL = 26f
 
 /**
- * Cómo se reparte la mesa: en dos filas enfrentadas o que miran las dos hacia abajo. Con dos jugadores, cada uno en un
- * extremo corto de la tablet o los dos del mismo lado, de izquierda a derecha.
+ * Cómo se reparte la mesa: en dos filas enfrentadas, en dos que miran hacia abajo o, de [LADO], todos en una sola, de
+ * izquierda a derecha. Con dos jugadores, así o cada uno en un extremo corto de la tablet.
  */
 enum class Disposicion {
     FILAS, ABAJO, VERTICAL, LADO;
@@ -24,11 +24,19 @@ enum class Disposicion {
     val unSentido get() = this == ABAJO || this == LADO
 }
 
-/** [vertical] es la elegida para dos jugadores, y [haciaAbajo], para más. */
-fun disposicion(jugadores: Int, vertical: Boolean, haciaAbajo: Boolean) = when {
-    jugadores != 2 -> if (haciaAbajo) Disposicion.ABAJO else Disposicion.FILAS
-    vertical -> Disposicion.VERTICAL
-    else -> Disposicion.LADO
+/** [vertical] es la elegida para dos jugadores; [haciaAbajo] y, si es que sí, [enUnaFila], para más. */
+fun disposicion(jugadores: Int, vertical: Boolean, haciaAbajo: Boolean, enUnaFila: Boolean = false) = when {
+    jugadores == 2 -> if (vertical) Disposicion.VERTICAL else Disposicion.LADO
+    !haciaAbajo -> Disposicion.FILAS
+    enUnaFila -> Disposicion.LADO
+    else -> Disposicion.ABAJO
+}
+
+/** A la que se pasa al girar la mesa. Pulsando unas cuantas veces se vuelve a la primera. */
+fun Disposicion.siguiente(jugadores: Int) = when (this) {
+    Disposicion.FILAS -> Disposicion.ABAJO
+    Disposicion.ABAJO, Disposicion.VERTICAL -> Disposicion.LADO
+    Disposicion.LADO -> if (jugadores == 2) Disposicion.VERTICAL else Disposicion.FILAS
 }
 
 /** Un rectángulo, en unidades de la maqueta. */
@@ -63,6 +71,8 @@ class Medidas(
     centroVidas: Float? = null,
     /** El alto está tan justo que las vidas se ajustan al hueco que les dejan los contadores, las hojas y los dados. */
     val justo: Boolean = false,
+    /** Un panel alto y estrecho, de los de tres o más en una sola fila. */
+    val enColumna: Boolean = false,
 ) {
     val yMuelle = alto - margen - altoMuelle
     val yNombre = yMuelle - hueco - altoNombre
@@ -89,6 +99,15 @@ private val BAJO_LA_ISLA = Medidas(444f, 9f, 72f, 46f, 6f, 78f, 216, 190, 12f, 4
 private val SIN_ISLA = Medidas(350f, 9f, 72f, 46f, 6f, 0f, 216, 190, 12f, 350f, 70f, grande = false, centroVidas = 101f, justo = true)
 private val EN_VERTICAL = Medidas(637f, 14f, 92f, 56f, 9f, 44f, 490, 410, 26f, 637f, 110f)
 private val DE_LADO = Medidas(ALTO_MESA, 14f, 92f, 56f, 9f, 78f, 430, 330, 16f, 640f, 130f)
+
+/**
+ * Tres o más en una sola fila. Lo que va debajo de las vidas lo coloca [Columna], según los contadores que haya. Cuanto
+ * más estrechos, menos alta es la ilustración: si no, se vería una tira de ella.
+ */
+private fun enColumna(jugadores: Int) = Medidas(
+    ALTO_MESA, 7f, 133f, 50f, 6f, 78f, 300, 300, 12f, altoArte = floatArrayOf(480f, 440f, 420f, 400f)[jugadores - 3], cara = 170f,
+    grande = false, centroVidas = 270f, justo = true, enColumna = true,
+)
 
 /**
  * Dónde va el panel de un jugador y cómo son sus bordes, visto desde su sitio: los de arriba se dibujan
@@ -123,7 +142,7 @@ data class Sitio(
     val amplio = !medidas.grande && ancho > 500
 
     /** El crédito de la ilustración va arriba, en el lado que queda lejos del micrófono. */
-    val creditoALaDerecha = ancho < ANCHO_MESA / 2 && (x + ancho / 2 - ANCHO_MESA / 2).let { if (abajo) it > 1 else it < -1 }
+    val creditoALaDerecha = !medidas.enColumna && ancho < ANCHO_MESA / 2 && (x + ancho / 2 - ANCHO_MESA / 2).let { if (abajo) it > 1 else it < -1 }
 
     /** El que tiene el micrófono encima. */
     val centrado = !medidas.grande && medidas.tope > 0 && abs(x + ancho / 2 - ANCHO_MESA / 2) < 1
@@ -148,7 +167,9 @@ fun sitios(n: Int, disposicion: Disposicion = Disposicion.FILAS): List<Sitio> = 
     Disposicion.FILAS -> enFilas(n)
     Disposicion.ABAJO -> haciaAbajo(n)
     Disposicion.VERTICAL -> List(n) { recto(it, n, 0f, if (it == 0) 643f else 0f, 800f, abajo = it == 0, EN_VERTICAL) }
-    Disposicion.LADO -> List(n) { recto(it, n, 643f * it, 0f, 637f, abajo = true, DE_LADO) }
+    Disposicion.LADO -> ((ANCHO_MESA - RENDIJA * (n - 1)) / n).let { ancho ->
+        List(n) { recto(it, n, (ancho + RENDIJA) * it, 0f, ancho, abajo = true, if (n == 2) DE_LADO else enColumna(n)) }
+    }
 }
 
 private fun recto(jugador: Int, jugadores: Int, x: Float, y: Float, ancho: Float, abajo: Boolean, medidas: Medidas) =

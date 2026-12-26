@@ -73,6 +73,8 @@ class TitulosTest {
     @Test fun quienCaeSueltaLaCorona() {
         val vm = app.mesa(partida(4).tomar(2, Titulo.MONARCA, 0))
         vm.tocar(2, VIDA, -40)
+        nodo("Jugador 3 tiene: monarca").assertIsDisplayed()
+        app.pierde("Jugador 3")
         for (i in listOf(1, 2, 4)) nodo("Pasar a Jugador $i: monarca").assertIsDisplayed()
         noEsta("Jugador 3 tiene: monarca")
         noEsta("Pasar a Jugador 3: monarca")
@@ -134,10 +136,13 @@ class TitulosTest {
         app.elegir("A cada rival", "Jugador 1")
         app.tocarEn("Tú ganas 2")
         vm.tocar(1, VIDA, -40)
+        app.onNodeWithText("Cada rival pierde").assertIsDisplayed()
+        app.pierde("Jugador 2")
         app.onNodeWithText("El rival pierde").assertIsDisplayed()
         noEsta("Tú ganas 2")
         nodo("Tú ganas 1").assertIsSelected()
         vm.tocar(2, VIDA, -40)
+        app.pierde("Jugador 3")
         app.onNodeWithText("Aplicar").assertDoesNotExist()
         vm.deshacer()
         app.waitForIdle()
@@ -255,7 +260,7 @@ class TitulosTest {
 
     @Test fun laBarraCabeAlAcabar() {
         val p = partida(4, LIBRE, listOf("Maximiliano Jose")).cambiarMomento(0)
-        app.mesa((1..3).fold(p) { p, i -> p.ajustar(i, VIDA, -40, 0) })
+        app.mesa((1..3).fold(p) { p, i -> p.cae(i) })
         val gana = "Gana Maximiliano Jose"
         barra(listOf("Nueva partida"), botones - "Es de día. Pasar a la noche" + "Girar la mesa" + gana)
         enteros(gana)

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.ajustar
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -119,5 +121,20 @@ class NuevaTest {
         app.irANuevaPartida()
         pulsarTexto("Volver")
         app.seVeLaMesa()
+    }
+
+    /** Con la mesa puesta en una fila, cada uno rellena lo suyo en el lugar en el que va a estar. */
+    @Test fun losSitiosVanEnFilaSiLaMesaEstaAsi() {
+        app.mesa(partida(6))
+        repeat(2) { app.girarLaMesa() }
+        app.irANuevaPartida()
+        app.tocarEn("Empieza Jugador 6")
+        val campos = (1..6).map { app.onNodeWithContentDescription("Comandante de Jugador $it").fetchSemanticsNode().boundsInRoot }
+        for ((a, b) in campos.zipWithNext()) assertTrue("$a y $b", a.right < b.left && a.top == b.top)
+        for (texto in listOf("Nombre", "Comandante", "Jugador 6", "Empieza")) {
+            app.onAllNodesWithText(texto, useUnmergedTree = true).fetchSemanticsNodes().forEach { it.seLeeEntero() }
+        }
+        app.tocarEn(app.onNodeWithContentDescription("4 jugadores"))
+        app.onNodeWithContentDescription("Comandante de Jugador 4").assertIsDisplayed()
     }
 }

@@ -38,8 +38,11 @@ data class Ajuste(
 @Serializable
 data class Partida(val config: Config, val cambios: List<Cambio> = emptyList())
 
-/** SIGUE evita la eliminación (Ángel de platino); SALE elimina a quien se rinde o pierde por otra causa. */
-enum class Marca { SIGUE, SALE }
+/**
+ * Lo que dice la mesa de alguien. SIGUE y PIERDE contestan a la pregunta de cuando se queda sin vidas o le llega otro
+ * motivo para perder. SALE elimina a quien se rinde o pierde por otra causa.
+ */
+enum class Marca { SIGUE, PIERDE, SALE }
 
 /** De cuando la app llevaba los turnos. Las partidas de entonces los tienen, y cada uno vaciaba el maná y la tormenta. */
 @Serializable

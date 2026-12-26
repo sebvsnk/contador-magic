@@ -56,10 +56,9 @@ fun iconoDe(contador: Contador, jugador: EstadoJugador): List<Capa> =
 
 /** Los tres puntos, que abren el [Menu]. */
 @Composable
-fun Puntos(reparto: Reparto, nombre: String, fondo: Color, modifier: Modifier, alPulsar: () -> Unit) = Canvas(
+fun Puntos(modifier: Modifier, nombre: String, fondo: Color, radio: Float, alPulsar: () -> Unit) = Canvas(
     modifier
-        .size(reparto.anchoMenu.dp, (reparto.sitio.medidas.altoMuelle - 2 * reparto.relleno).dp)
-        .casilla(fondo, reparto.sitio.medidas.radioFicha)
+        .casilla(fondo, radio)
         .clickable(role = Role.Button, onClick = alPulsar)
         .semantics { contentDescription = "Más contadores para $nombre" },
 ) {
@@ -200,35 +199,52 @@ private fun RowScope.Casilla(
 
 /** El maná por colores: tocar uno lo añade; el «−» de debajo lo gasta. */
 @Composable
-fun ManaFlotante(sitio: Sitio, jugador: EstadoJugador, alCambiar: (Mana, Int) -> Unit, vaciar: () -> Unit, quitar: () -> Unit, cerrar: () -> Unit) {
+fun ManaFlotante(
+    sitio: Sitio,
+    jugador: EstadoJugador,
+    apilado: Boolean,
+    alCambiar: (Mana, Int) -> Unit,
+    vaciar: () -> Unit,
+    quitar: () -> Unit,
+    cerrar: () -> Unit,
+) {
     val radio = sitio.medidas.radioFicha
-    Row(Modifier.fillMaxSize(), Arrangement.spacedBy(HUECO.dp)) {
-        for (color in Mana.entries) {
-            val cuanto = jugador.mana[color.ordinal]
-            val nombre = color.name.lowercase()
-            Column(Modifier.weight(1f), Arrangement.spacedBy(HUECO.dp)) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .casilla(Color(MANAS[color.ordinal].first.let { if (cuanto > 0) it else mezcla(it, PLOMO, 0.35) }), radio, filo = 0.75f)
-                        .clickable(role = Role.Button) { alCambiar(color, 1) }
-                        .semantics { contentDescription = "Añadir maná $nombre: $cuanto" },
-                    Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-                    Alignment.CenterHorizontally,
-                ) {
-                    val simbolo = remember { camino(MANAS[color.ordinal].second) }
-                    Canvas(Modifier.size(28.dp)) { scale(size.width / 32f, Offset.Zero) { drawPath(simbolo, Color(PLOMO)) } }
-                    Linea("$cuanto", cifra(34, 32, PLOMO))
-                }
-                SignoDeVidrio("−", "Gastar maná $nombre", { alCambiar(color, -1) }, Modifier.fillMaxWidth().height(46.dp), radio)
-            }
+    val entre = Arrangement.spacedBy(HUECO.dp)
+    val botones: @Composable (Modifier) -> Unit = { parte ->
+        val hay = jugador.valor(Contador.MANA) > 0
+        BotonDeVidrio(if (hay) "Vaciar" else "Quitar", if (hay) vaciar else quitar, parte, radio, tamano = 17)
+        BotonClaro("Listo", cerrar, parte, radio)
+    }
+    if (apilado) Column(Modifier.fillMaxSize(), entre) {
+        for (tres in Mana.entries.chunked(3)) Row(Modifier.weight(1f), entre) {
+            for (color in tres) UnColor(color, jugador.mana[color.ordinal], true, radio, Modifier.weight(1f)) { alCambiar(color, it) }
         }
-        Column(Modifier.width(if (sitio.medidas.grande) 104.dp else 62.dp), Arrangement.spacedBy(HUECO.dp)) {
-            val hay = jugador.valor(Contador.MANA) > 0
-            val boton = Modifier.fillMaxWidth().weight(1f)
-            BotonDeVidrio(if (hay) "Vaciar" else "Quitar", if (hay) vaciar else quitar, boton, radio, tamano = 17)
-            BotonClaro("Listo", cerrar, boton, radio)
-        }
+        Row(Modifier.height(48.dp), entre) { botones(Modifier.fillMaxHeight().weight(1f)) }
+    } else Row(Modifier.fillMaxSize(), entre) {
+        for (color in Mana.entries) UnColor(color, jugador.mana[color.ordinal], false, radio, Modifier.weight(1f)) { alCambiar(color, it) }
+        Column(Modifier.width(if (sitio.medidas.grande) 104.dp else 62.dp), entre) { botones(Modifier.fillMaxWidth().weight(1f)) }
+    }
+}
+
+/** Si es [bajo], el símbolo va al lado del número, y no encima. */
+@Composable
+private fun UnColor(color: Mana, cuanto: Int, bajo: Boolean, radio: Float, modifier: Modifier, alCambiar: (Int) -> Unit) {
+    val nombre = color.name.lowercase()
+    val (fondo, trazo) = MANAS[color.ordinal]
+    val simbolo = remember { camino(trazo) }
+    val dentro: @Composable () -> Unit = {
+        Canvas(Modifier.size(if (bajo) 20.dp else 28.dp)) { scale(size.width / 32f, Offset.Zero) { drawPath(simbolo, Color(PLOMO)) } }
+        Linea("$cuanto", if (bajo) cifra(30, 30, PLOMO) else cifra(34, 32, PLOMO))
+    }
+    Column(modifier, Arrangement.spacedBy(HUECO.dp)) {
+        val casilla = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .casilla(Color(if (cuanto > 0) fondo else mezcla(fondo, PLOMO, 0.35)), radio, filo = 0.75f)
+            .clickable(role = Role.Button) { alCambiar(1) }
+            .semantics { contentDescription = "Añadir maná $nombre: $cuanto" }
+        if (bajo) Row(casilla, Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { dentro() }
+        else Column(casilla, Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { dentro() }
+        SignoDeVidrio("−", "Gastar maná $nombre", { alCambiar(-1) }, Modifier.fillMaxWidth().height(if (bajo) 40.dp else 46.dp), radio)
     }
 }

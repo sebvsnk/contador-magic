@@ -15,6 +15,6 @@ fun encuadre(s: Sitio, ancho: Int, alto: Int): Encuadre {
     val m = s.medidas
     val anchoFinal = maxOf(maxOf(s.medio, s.ancho - s.medio) * 2 + if (m.grande) 0f else SOBRA, m.altoArte * forma)
     val altoFinal = anchoFinal / forma
-    val y = (m.cara - CARA * altoFinal).coerceAtMost(0f).coerceAtLeast(m.altoArte - altoFinal)
+    val y = (m.cara - CARA * altoFinal).coerceAtLeast(m.altoArte - altoFinal).coerceAtMost(0f)
     return Encuadre(s.medio - anchoFinal / 2, y, anchoFinal, altoFinal)
 }

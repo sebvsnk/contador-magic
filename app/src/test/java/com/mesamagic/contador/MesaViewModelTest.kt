@@ -15,6 +15,7 @@ import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.BRAWL
 import com.mesamagic.contador.juego.Formato.MODERN
 import com.mesamagic.contador.juego.Jugador
+import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Reciente
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
@@ -136,7 +137,7 @@ class MesaViewModelTest {
         vm.empezar()
         assertFalse(vm.ui.value.confirmar)
         assertFalse("Una partida sin tocar no sustituye a la anterior", vm.ui.value.hayAnterior)
-        repeat(vm.partida.config.jugadores.size - 1) { vm.tocar(it, VIDA, -40) }
+        repeat(vm.partida.config.jugadores.size - 1) { vm.tocar(it, VIDA, -40); vm.marcar(it, Marca.PIERDE) }
         vm.empezar()
         assertFalse(vm.ui.value.confirmar)
         assertTrue(vm.ui.value.hayAnterior)
@@ -326,6 +327,39 @@ class MesaViewModelTest {
         assertEquals(1, red.pedidas.size)
     }
 
+    @Test fun losMazosGuardadosSalenAlTocarElCampo() = runTest {
+        val vm = vm()
+        vm.buscarComandante(0)
+        assertNull("Todavía no hay nada que enseñar", vm.ui.value.busqueda)
+        vm.guardarMazo(Reciente("Vito"), true)
+        vm.guardarMazo(Reciente("Ondra", arte(1)), true)
+        advanceUntilIdle()
+        val otra = vm()
+        assertEquals("También tras cerrar la app", listOf(Reciente("Ondra", arte(1)), Reciente("Vito")), otra.ui.value.mazos)
+        otra.buscarComandante(1)
+        assertEquals("Aunque no se haya jugado con ninguno", Fase.RECIENTES, otra.ui.value.busqueda!!.fase)
+        otra.elegir(1, otra.ui.value.mazos[0])
+        assertEquals(Jugador("", "Ondra", arte(1)), otra.jugador(1))
+        otra.guardarMazo(Reciente("vito"), false)
+        advanceUntilIdle()
+        assertEquals(listOf("Ondra"), vm().ui.value.mazos.map { it.comandante })
+    }
+
+    @Test fun laXQuitaElComandanteYVuelvenLosMazos() = runTest {
+        almacen.guardarMazos(listOf(Reciente("Vito")))
+        val vm = vm()
+        vm.elegir(0, Candidato("Ondra", arte(1)))
+        vm.borrarComandante(0)
+        assertEquals(Jugador(), vm.jugador(0))
+        assertNull("Sin estar en el campo no se abre nada", vm.ui.value.busqueda)
+        vm.escribirComandante(0, "ondra")
+        vm.borrarComandante(0)
+        advanceUntilIdle()
+        assertEquals(Jugador(), vm.jugador(0))
+        assertEquals(Fase.RECIENTES, vm.ui.value.busqueda!!.fase)
+        assertEquals("Lo que se iba a buscar ya no hace falta", emptyList<String>(), red.pedidas)
+    }
+
     @Test fun losRecientesSalenTambienSinIlustraciones() = runTest {
         almacen.guardarRecientes(listOf(Reciente("Ondra", arte(1))))
         val vm = vm()
@@ -422,7 +456,12 @@ class MesaViewModelTest {
         vm.empezar()
         vm.girarMesa()
         advanceUntilIdle()
-        assertEquals(false to false, vm().ui.value.mesas())
+        assertEquals("Hacia abajo, de izquierda a derecha", false to true, vm().ui.value.mesas())
+        assertTrue(vm().ui.value.enUnaFila)
+        vm.girarMesa()
+        advanceUntilIdle()
+        assertEquals("Y otra vez enfrentados", false to false, vm().ui.value.mesas())
+        assertFalse(vm().ui.value.enUnaFila)
     }
 
     @Test fun enFormatosSinComandanteNoQuedaIlustracion() = runTest {

@@ -81,7 +81,7 @@ class ExtrasTest {
     }
 
     @Test fun elVenenoElegidoTambienElimina() =
-        assertEquals(Causa.VENENO, mesa().elegir(0, VENENO, 0).ajustar(0, VENENO, 9, 0).jugador(0).causa)
+        assertEquals(Causa.VENENO, mesa().elegir(0, VENENO, 0).ajustar(0, VENENO, 9, 0).jugador(0).motivo)
 
     @Test fun elManaVaPorColoresYEmpiezaACero() {
         val p = mesa().elegir(0, MANA, 0)

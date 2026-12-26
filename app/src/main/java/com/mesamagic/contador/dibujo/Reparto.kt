@@ -10,38 +10,90 @@ enum class Hoja { EDITOR, MENU, MANA, CADA_RIVAL }
 /** Dónde se escriben las vidas: la altura de su centro y el tamaño de la letra. */
 data class Numero(val y: Float, val cuerpo: Int)
 
+/** Dónde va cada cosa en un panel. */
+interface Reparto {
+    val sitio: Sitio
+
+    /** Entre el borde del muelle y sus casillas, y entre una casilla y otra. */
+    val relleno: Float
+    val hueco: Float
+    val muelle: Caja
+
+    /** Las del muelle, por orden: el daño de cada rival, el impuesto y los [enMuelle] contadores elegidos que caben. */
+    val casillas: List<Caja>
+    val puntos: Caja
+    val enMuelle: Int
+
+    /** Los elegidos que no caben en el muelle van junto al nombre y, si aún quedan, en una cinta entre − y +. */
+    val enNombre: Int
+    val enCinta: Int
+    val nombre: Caja
+    fun burbuja(k: Int): Caja
+    fun cinta(k: Int): Caja
+    fun cintaALaVista(dados: Boolean): Boolean
+
+    /** El monarca y la iniciativa. */
+    fun marca(k: Int): Caja
+    val menos: Caja
+    val mas: Caja
+
+    /** Columnas del menú de los tres puntos. */
+    val columnas: Int
+
+    /** Las hojas son demasiado estrechas para ponerlo todo seguido: va en varias filas. */
+    val apilado: Boolean
+
+    /** Dónde se abre [hoja]. En la del menú caben [opciones] y «Cerrar». */
+    fun hoja(hoja: Hoja, opciones: Int = 0): Caja
+
+    /** Alto de la zona que suma y resta, por encima de lo que haya abierto. */
+    fun zona(tapa: Caja?): Float
+
+    /** [tapa] es la hoja que cubre el nombre, y [dados], si el resultado de una tirada asoma en el centro de la mesa. */
+    fun numero(vida: String, tapa: Caja?, dados: Boolean): Numero
+}
+
+/** Con [editando] hay abierta una hoja de las que dejan el nombre a la vista. */
+fun Reparto(
+    sitio: Sitio,
+    elegidos: Int,
+    marcas: Int = 0,
+    conDano: Boolean = true,
+    conImpuesto: Boolean = true,
+    editando: Boolean = false,
+): Reparto =
+    if (sitio.medidas.enColumna) Columna(sitio, elegidos, marcas, conDano, conImpuesto, editando)
+    else Franjas(sitio, elegidos, marcas, conDano, conImpuesto)
+
 /** Entre las burbujas de la fila del nombre. */
 private const val HUECO_NOMBRE = 6f
 private const val HUECO_CINTA = 4f
 
 /** Lo que suben y bajan las cifras de Grenze desde el centro de su línea, en proporción a su tamaño. */
 const val SUBE = 0.265f
-private const val BAJA = 0.395f
+const val BAJA = 0.395f
 
 /** Hasta dónde llega el resultado de un dado cuando la isla está arriba. */
-private const val BAJO_EL_DADO = 228f
+const val BAJO_EL_DADO = 228f
 
 /** Lo que mide de ancho cada carácter de Grenze, en proporción a su tamaño. */
-private fun ancho(vida: String) = vida.sumOf { if (it.isDigit()) 0.504 else 0.606 }
+fun ancho(vida: String) = vida.sumOf { if (it.isDigit()) 0.504 else 0.606 }
 
-/**
- * Dónde va cada cosa en un panel. Los contadores elegidos se reparten, por orden, entre el muelle, la fila del nombre y,
- * si aún quedan, una cinta entre − y +.
- */
-class Reparto(
-    val sitio: Sitio,
+/** En los paneles anchos. El muelle es de una sola fila, y lo que no cabe se reparte por encima. */
+class Franjas(
+    override val sitio: Sitio,
     elegidos: Int,
     private val marcas: Int = 0,
     conDano: Boolean = true,
     conImpuesto: Boolean = true,
-) {
+) : Reparto {
     private val m = sitio.medidas
     private val estrecho = !m.grande && !sitio.amplio
     private val rivales = if (conDano) sitio.jugadores - 1 else 0
     private val fijas = if (conImpuesto) 1 else 0
 
-    val relleno = if (estrecho) 5f else 6f
-    val hueco = if (estrecho) 3f else 4f
+    override val relleno = if (estrecho) 5f else 6f
+    override val hueco = if (estrecho) 3f else 4f
     val anchoFicha = if (m.grande) (if (elegidos > 8) 58f else 72f) else if (sitio.amplio) 60f else 45f
     val anchoMenu = if (m.grande) 72f else if (sitio.amplio) 60f else 44f
 
@@ -49,8 +101,8 @@ class Reparto(
     private val paso = anchoFicha + hueco
     private val libre = tramo.ancho - 2 * relleno - anchoMenu - if (rivales > 0) SEPARACION + hueco else 0f
 
-    /** Cuántos contadores elegidos caben en el muelle, dejando a los rivales su ancho mínimo. */
-    val enMuelle: Int = run {
+    /** Los que caben dejando a los rivales su ancho mínimo. */
+    override val enMuelle: Int = run {
         val minimo = if (m.grande) 124f else if (sitio.amplio) 62f else 44f
         floor((libre - rivales * (minimo + hueco) - fijas * paso) / paso).toInt().coerceIn(0, elegidos)
     }
@@ -63,7 +115,7 @@ class Reparto(
     }
 
     /** Sin casillas de daño, solo tan ancho como lo que lleva. */
-    val muelle: Caja = if (rivales > 0) tramo else {
+    override val muelle: Caja = if (rivales > 0) tramo else {
         val ancho = 2 * relleno + (fijas + enMuelle) * paso + anchoMenu
         tramo.copy(x = tramo.x + round((tramo.ancho - ancho) / 2), ancho = ancho)
     }
@@ -81,49 +133,56 @@ class Reparto(
         Caja(x, muelle.y + relleno, ancho, muelle.alto - 2 * relleno)
     }
 
-    val enNombre: Int = (elegidos - enMuelle).let { minOf(it, if (m.grande) 4 else maxOf(2, it - 5)) }
-    val enCinta: Int = elegidos - enMuelle - enNombre
+    override val casillas: List<Caja> = run {
+        var x = contadores.x
+        List(rivales + fijas + enMuelle) { k ->
+            if (rivales > 0 && k == rivales) x += SEPARACION + hueco
+            contadores.copy(x = x, ancho = if (k < rivales) anchoRival else anchoFicha).also { x += it.ancho + hueco }
+        }
+    }
+    override val puntos = contadores.copy(x = muelle.derecha - relleno - anchoMenu, ancho = anchoMenu)
+
+    override val enNombre: Int = (elegidos - enMuelle).let { minOf(it, if (m.grande) 4 else maxOf(2, it - 5)) }
+    override val enCinta: Int = elegidos - enMuelle - enNombre
 
     private val fila = sitio.tramo(m.yNombre, m.altoNombre, 12f, 0f)
     private val anchoBurbuja = if (m.grande) 84f else 58f
     private val ladoMarca = m.altoNombre
 
-    val nombre: Caja = fila.copy(
+    override val nombre: Caja = fila.copy(
         ancho = fila.ancho - enNombre * (anchoBurbuja + HUECO_NOMBRE) - marcas * (ladoMarca + HUECO_NOMBRE),
     )
 
-    /** Los contadores que van junto al nombre. */
-    fun burbuja(k: Int) =
+    override fun burbuja(k: Int) =
         fila.copy(x = nombre.derecha + HUECO_NOMBRE + k * (anchoBurbuja + HUECO_NOMBRE), ancho = anchoBurbuja)
 
-    /** El monarca y la iniciativa, al final de la fila. */
-    fun marca(k: Int) =
+    /** Al final de la fila. */
+    override fun marca(k: Int) =
         fila.copy(x = fila.derecha - (marcas - k) * (ladoMarca + HUECO_NOMBRE) + HUECO_NOMBRE, ancho = ladoMarca)
 
     private val signos = m.ySigno to m.ySigno + m.ladoSigno
-    val menos = Caja(sitio.izquierda(signos.first, signos.second) + m.margenSigno, m.ySigno, m.ladoSigno, m.ladoSigno)
-    val mas = menos.copy(x = sitio.derecha(signos.first, signos.second) - m.margenSigno - m.ladoSigno)
+    override val menos = Caja(sitio.izquierda(signos.first, signos.second) + m.margenSigno, m.ySigno, m.ladoSigno, m.ladoSigno)
+    override val mas = menos.copy(x = sitio.derecha(signos.first, signos.second) - m.margenSigno - m.ladoSigno)
 
     private val desdeCinta = menos.derecha + HUECO_NOMBRE
     private val hastaCinta = mas.x - HUECO_NOMBRE
     private val anchoCinta = if (enCinta == 0) 0f else
         minOf(58f, floor((hastaCinta - desdeCinta + HUECO_CINTA) / enCinta) - HUECO_CINTA)
 
-    fun cinta(k: Int): Caja {
+    override fun cinta(k: Int): Caja {
         val total = enCinta * (anchoCinta + HUECO_CINTA) - HUECO_CINTA
         val x = round((desdeCinta + hastaCinta - total) / 2)
         return Caja(x + k * (anchoCinta + HUECO_CINTA), m.ySigno, anchoCinta, 46f)
     }
 
     /** Con todos hacia abajo, al del centro el dado le deja tan poco alto que las vidas ocupan también el de la cinta. */
-    fun cintaALaVista(dados: Boolean) = !(m.justo && sitio.centrado && dados)
+    override fun cintaALaVista(dados: Boolean) = !(m.justo && sitio.centrado && dados)
 
-    /** Columnas del menú de los tres puntos. */
-    val columnas = if (estrecho) 5 else 7
+    override val apilado = false
+    override val columnas = if (estrecho) 5 else 7
     private fun filas(opciones: Int) = opciones / columnas + 1
 
-    /** Dónde se abre [hoja]. En la del menú caben [opciones] y «Cerrar». */
-    fun hoja(hoja: Hoja, opciones: Int = 0): Caja {
+    override fun hoja(hoja: Hoja, opciones: Int): Caja {
         val alto = when (hoja) {
             Hoja.EDITOR -> m.altoMuelle
             Hoja.MENU -> filas(opciones).let { 12 + it * (if (m.grande) 72f else 60f) + (it - 1) * hueco }
@@ -138,11 +197,9 @@ class Reparto(
         return sitio.tramo(m.alto - m.margen - alto, alto, 22f, 24f - m.margen, maximo)
     }
 
-    /** Alto de la zona que suma y resta, por encima de lo que haya abierto. */
-    fun zona(tapa: Caja?): Float = if (tapa == null) m.zona else tapa.y - 6
+    override fun zona(tapa: Caja?): Float = if (tapa == null) m.zona else tapa.y - 6
 
-    /** [tapa] es la hoja que cubre el nombre, y [dados], si el resultado de una tirada asoma en el centro de la mesa. */
-    fun numero(vida: String, tapa: Caja?, dados: Boolean): Numero {
+    override fun numero(vida: String, tapa: Caja?, dados: Boolean): Numero {
         if (m.justo) return ajustado(vida, tapa, dados)
         val largo = vida.length > 2
         val dos = { corto: Int, mucho: Int -> if (largo) mucho else corto }

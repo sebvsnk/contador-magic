@@ -6,6 +6,9 @@ import com.mesamagic.contador.cartas.Ilustraciones
 import com.mesamagic.contador.cartas.MIN_LETRAS
 import com.mesamagic.contador.cartas.Scryfall
 import com.mesamagic.contador.cartas.palabras
+import com.mesamagic.contador.dibujo.Disposicion
+import com.mesamagic.contador.dibujo.disposicion
+import com.mesamagic.contador.dibujo.siguiente
 import com.mesamagic.contador.guardado.Ajustes
 import com.mesamagic.contador.guardado.Almacen
 import com.mesamagic.contador.juego.Azar
@@ -21,6 +24,7 @@ import com.mesamagic.contador.juego.Titulo
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.cambiarMomento
 import com.mesamagic.contador.juego.con
+import com.mesamagic.contador.juego.conMazo
 import com.mesamagic.contador.juego.deshacer
 import com.mesamagic.contador.juego.elegir
 import com.mesamagic.contador.juego.empezada
@@ -28,6 +32,7 @@ import com.mesamagic.contador.juego.estado
 import com.mesamagic.contador.juego.marcar
 import com.mesamagic.contador.juego.moler
 import com.mesamagic.contador.juego.quitar
+import com.mesamagic.contador.juego.sinMazo
 import com.mesamagic.contador.juego.quitarACadaRival
 import com.mesamagic.contador.juego.tieneComandante
 import com.mesamagic.contador.juego.tirar
@@ -64,7 +69,7 @@ data class Borrador(
     val empieza: Int? = null,
 )
 
-/** Con [RECIENTES] no se busca: se enseñan los jugados hace poco. */
+/** Con [RECIENTES] no se busca: se enseñan los mazos guardados y los jugados hace poco. */
 enum class Fase { RECIENTES, BUSCANDO, HECHA, SIN_RED }
 
 /** Los comandantes que casan con lo que ha escrito [jugador]. Mientras busca, siguen los de antes. */
@@ -85,8 +90,10 @@ data class Ui(
     val ilustraciones: Boolean = true,
     val vertical: Boolean = true,
     val haciaAbajo: Boolean = false,
+    val enUnaFila: Boolean = false,
     val busqueda: Busqueda? = null,
     val recientes: List<Reciente> = emptyList(),
+    val mazos: List<Reciente> = emptyList(),
 )
 
 /** [disco] debe ejecutar de una en una: el orden entre guardar y archivar importa. */
@@ -121,7 +128,9 @@ class MesaViewModel(
                 ilustraciones = ajustes.ilustraciones,
                 vertical = ajustes.vertical,
                 haciaAbajo = ajustes.haciaAbajo,
+                enUnaFila = ajustes.enUnaFila,
                 recientes = almacen.leerRecientes(),
+                mazos = almacen.leerMazos(),
             ),
         )
         ui = _ui.asStateFlow()
@@ -178,14 +187,17 @@ class MesaViewModel(
         buscarComandante(jugador)
     }
 
-    /** Busca lo que hay escrito en su campo. Si ya ha elegido carta o casi no ha escrito, enseña los jugados hace poco. */
+    /** Busca lo que hay escrito en su campo. Si ya ha elegido carta o casi no ha escrito, enseña los mazos y los jugados hace poco. */
     fun buscarComandante(jugador: Int) {
         buscando?.cancel()
         val suyo = _ui.value.borrador.jugadores[jugador]
         val texto = suyo.comandante
         val poco = suyo.arte != null || palabras(texto).length < MIN_LETRAS
         if (poco || !_ui.value.ilustraciones) {
-            _ui.update { it.copy(busqueda = if (poco && it.recientes.isNotEmpty()) Busqueda(jugador, texto, Fase.RECIENTES) else null) }
+            _ui.update {
+                val hay = it.mazos.isNotEmpty() || it.recientes.isNotEmpty()
+                it.copy(busqueda = if (poco && hay) Busqueda(jugador, texto, Fase.RECIENTES) else null)
+            }
             return
         }
         _ui.update {
@@ -215,6 +227,19 @@ class MesaViewModel(
         dejarDeBuscar()
     }
 
+    /** Quita también su ilustración. Si estaba eligiendo, vuelve a tener delante los mazos. */
+    fun borrarComandante(jugador: Int) {
+        poner(jugador, _ui.value.borrador.jugadores[jugador].copy(comandante = "", arte = null))
+        if (_ui.value.busqueda?.jugador == jugador) buscarComandante(jugador)
+    }
+
+    /** Lo pone entre los mazos guardados o, si no [si], lo quita. */
+    fun guardarMazo(mazo: Reciente, si: Boolean) {
+        _ui.update { it.copy(mazos = if (si) it.mazos.conMazo(mazo) else it.mazos.sinMazo(mazo.comandante)) }
+        val mazos = _ui.value.mazos
+        enDisco { almacen.guardarMazos(mazos) }
+    }
+
     fun dejarDeBuscar() {
         buscando?.cancel()
         _ui.update { it.copy(busqueda = null) }
@@ -226,17 +251,19 @@ class MesaViewModel(
         guardarAjustes()
     }
 
-    /**
-     * La mesa de dos pasa de vertical a tener a los dos de lado a lado; la de más, de dos filas enfrentadas a mirar todos
-     * hacia abajo. O al revés.
-     */
+    /** Pasa a la siguiente manera de poner la mesa. La de dos y la de más se recuerdan por separado. */
     fun girarMesa() {
-        _ui.update { if (it.partida?.config?.jugadores?.size == 2) it.copy(vertical = !it.vertical) else it.copy(haciaAbajo = !it.haciaAbajo) }
+        val n = _ui.value.partida?.config?.jugadores?.size ?: return
+        _ui.update {
+            val nueva = disposicion(n, it.vertical, it.haciaAbajo, it.enUnaFila).siguiente(n)
+            if (n == 2) it.copy(vertical = nueva == Disposicion.VERTICAL)
+            else it.copy(haciaAbajo = nueva.unSentido, enUnaFila = nueva == Disposicion.LADO)
+        }
         guardarAjustes()
     }
 
     private fun guardarAjustes() {
-        val ajustes = _ui.value.run { Ajustes(ilustraciones, vertical, haciaAbajo) }
+        val ajustes = _ui.value.run { Ajustes(ilustraciones, vertical, haciaAbajo, enUnaFila) }
         enDisco { almacen.guardarAjustes(ajustes) }
     }
 

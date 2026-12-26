@@ -101,6 +101,7 @@ class SinTurnosTest {
     @Test fun siCaeElMonarcaLaCoronaQuedaLibre() {
         val vm = app.mesa(partida(4).tomar(2, Titulo.MONARCA, 0))
         vm.tocar(2, VIDA, -40)
+        app.pierde("Jugador 3")
         for (i in listOf(1, 2, 4)) nodo("Pasar a Jugador $i: monarca").assertIsDisplayed()
         app.tocarEn("Pasar a Jugador 4: monarca")
         nodo("Jugador 4 tiene: monarca").assertIsDisplayed()

@@ -11,6 +11,7 @@ private val SIN_MANA = Mana.entries.map { 0 }
 /**
  * [lanzamientos] son las veces que se ha pagado impuesto; [dano], el recibido de cada comandante; [mana], el que
  * flota de cada [Mana]. [elegidos] son los contadores de los tres puntos que tiene a la vista, por orden de llegada.
+ * [motivo] es lo que le haría perder, lo haya dicho ya la mesa o no.
  */
 data class EstadoJugador(
     val vida: Int,
@@ -20,11 +21,21 @@ data class EstadoJugador(
     val dano: List<Int>,
     val grieta: Int,
     val marca: Marca?,
-    val causa: Causa?,
+    val motivo: Causa?,
     val elegidos: List<Contador>,
     val mana: List<Int>,
     private val recursos: Map<Contador, Int>,
 ) {
+    /** Por qué está eliminado, si lo está. La app no elimina a nadie por su cuenta: hay cartas que lo impiden. */
+    val causa: Causa? get() = when (marca) {
+        Marca.SALE -> Causa.SALE
+        Marca.PIERDE -> motivo
+        Marca.SIGUE, null -> null
+    }
+
+    /** Hay que preguntarle si sigue en juego o ha perdido. Hasta que se conteste, sigue. */
+    val duda: Boolean get() = marca == null && motivo != null
+
     /** El del maná sin [origen] es el total. */
     fun valor(contador: Contador, origen: Int? = null): Int = when (contador) {
         Contador.VIDA -> vida
@@ -47,10 +58,11 @@ data class Estado(
     val momento: Momento?,
 ) {
     private val enPie get() = jugadores.indices.filter { jugadores[it].causa == null }
-    val terminada: Boolean get() = enPie.size <= 1
+    /** Al último en pie puede faltarle contestar si sigue: hasta entonces no ha ganado. */
+    val terminada: Boolean get() = enPie.size <= 1 && enPie.none { jugadores[it].duda }
 
     /** Nulo mientras se juega, y también si han caído todos. */
-    val ganador: Int? get() = enPie.singleOrNull()
+    val ganador: Int? get() = enPie.singleOrNull()?.takeIf { terminada }
 
     /** Quienes siguen en juego, sin contar a [de]. */
     fun rivales(de: Int): List<Int> = enPie - de
@@ -83,7 +95,11 @@ internal data class Cuenta(
     val titulos: Map<Titulo, Int> = emptyMap(),
     val momento: Momento? = null,
 ) {
-    fun con(cambio: Cambio): Cuenta = when (cambio) {
+    fun con(cambio: Cambio): Cuenta = tras(cambio).let { despues ->
+        despues.copy(jugadores = despues.jugadores.mapIndexed { i, n -> n.sinLoContestado(jugadores[i]) })
+    }
+
+    private fun tras(cambio: Cambio): Cuenta = when (cambio) {
         is Ajuste -> cambiar(cambio.jugador) { it.con(cambio) }
         is Turno -> copy(jugadores = jugadores.map { it.copy(mana = SIN_MANA, recursos = it.recursos - Contador.TORMENTA) })
         is Molida -> cambiar(cambio.jugador) {
@@ -105,7 +121,7 @@ internal data class Cuenta(
         val calculados = jugadores.map { n ->
             EstadoJugador(
                 n.vida, n.veneno, n.radiacion, n.lanzamientos, n.dano,
-                grieta(n.vida, config.vidas), n.marca, n.causa(), n.elegidos, n.mana, n.recursos,
+                grieta(n.vida, config.vidas), n.marca, n.motivo(), n.elegidos, n.mana, n.recursos,
             )
         }
         return Estado(calculados, titulos.mapValues { (_, quien) -> quien.takeIf { calculados[it].causa == null } }, momento)
@@ -138,9 +154,11 @@ private fun Numeros.sumar(a: Ajuste) = when (a.contador) {
 
 private fun List<Int>.sumar(a: Ajuste) = mapIndexed { i, n -> if (i == a.origen) n + a.cantidad else n }
 
-private fun Numeros.causa(): Causa? = when {
-    marca == Marca.SALE -> Causa.SALE
-    marca == Marca.SIGUE -> null
+/** Lo que se contestó vale mientras dure el motivo: a quien se recupera se le vuelve a preguntar si cae otra vez. */
+private fun Numeros.sinLoContestado(antes: Numeros): Numeros =
+    if (marca != Marca.SALE && antes.motivo() != null && motivo() == null) copy(marca = null) else this
+
+private fun Numeros.motivo(): Causa? = when {
     vida <= 0 -> Causa.SIN_VIDAS
     veneno >= VENENO_MORTAL -> Causa.VENENO
     dano.any { it >= COMANDANTE_MORTAL } -> Causa.COMANDANTE

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
+import com.mesamagic.contador.juego.Contador.COMANDANTE
 import com.mesamagic.contador.juego.Contador.RADIACION
 import com.mesamagic.contador.juego.Contador.VENENO
 import com.mesamagic.contador.juego.Contador.VIDA
@@ -112,15 +113,66 @@ class FichasTest {
         app.onAllNodesWithContentDescription("Añadir uno").assertCountEquals(2)
     }
 
+    /** Quien se queda sin vidas no cae solo: se le pregunta en su panel, donde estaban los contadores. */
+    @Test fun sinVidasSePregunta() {
+        app.mesa(partida().ajustar(0, VIDA, -39, 0))
+        noEsta("Jugador 1 ha perdido")
+        app.tocarEn("Restar 1 vida a Jugador 1")
+        ver("Nombre de Jugador 1. ¿Sigue en juego?")
+        ver("Jugador 1 sigue en juego")
+        noEsta("Más contadores para Jugador 1")
+        app.tocarEn("Jugador 1 ha perdido")
+        ver("Nombre de Jugador 1. Eliminado sin vidas")
+        noEsta("Jugador 1 ha perdido")
+        ver("Más contadores para Jugador 1")
+        app.tocarEn("Deshacer")
+        ver("Jugador 1 ha perdido")
+        app.tocarEn("Jugador 1 sigue en juego")
+        ver("Nombre de Jugador 1. Sigue en juego")
+        app.tocarEn("Restar 1 vida a Jugador 1")
+        noEsta("Jugador 1 ha perdido")
+        app.vidas(1, "−1")
+    }
+
+    @Test fun siSeCorrigenLasVidasLaPreguntaSeVa() {
+        app.mesa(partida().ajustar(2, VIDA, -40, 0))
+        ver("Jugador 3 ha perdido")
+        app.tocarEn("Sumar 1 vida a Jugador 3")
+        noEsta("Jugador 3 ha perdido")
+        ver("Más contadores para Jugador 3")
+    }
+
+    @Test fun conVenenoODanoDeComandanteTambienSePregunta() {
+        app.mesa(partida().ajustar(1, VENENO, 10, 0).ajustar(3, COMANDANTE, 21, 0, 0))
+        app.tocarEn("Jugador 2 ha perdido")
+        ver("Nombre de Jugador 2. Eliminado por veneno")
+        app.tocarEn("Jugador 4 ha perdido")
+        ver("Nombre de Jugador 4. Eliminado por comandante")
+    }
+
+    /** Quien está apuntando un golpe no puede encontrarse otra cosa debajo del dedo. */
+    @Test fun laPreguntaEsperaAQueSeCierreLoAbierto() {
+        val vm = app.mesa(partida().ajustar(0, VIDA, -38, 0))
+        app.tocarEn("Daño de comandante de Jugador 2 a Jugador 1: 0")
+        repeat(4) { app.tocarEn("Añadir uno") }
+        app.vidas(1, "−2")
+        assertEquals(4, vm.ui.value.partida!!.estado().jugadores[0].dano[1])
+        noEsta("Jugador 1 ha perdido")
+        app.tocarEn("Nombre de Jugador 1. ¿Sigue en juego?")
+        ver("Jugador 1 ha perdido")
+    }
+
     @Test fun laPreguntaDeEliminadoSeVaSiElJugadorRevive() {
         val vm = app.mesa(partida().ajustar(0, VIDA, -39, 0))
         app.tocarEn("Restar 1 vida a Jugador 1")
+        app.pierde("Jugador 1")
         app.tocarEn("Nombre de Jugador 1. Eliminado sin vidas")
         texto("Sigue en juego").assertIsDisplayed()
-        vm.deshacer()
+        repeat(2) { vm.deshacer() }
         app.waitForIdle()
         texto("Sigue en juego").assertDoesNotExist()
         app.tocarEn("Restar 1 vida a Jugador 1")
+        app.pierde("Jugador 1")
         ver("Nombre de Jugador 1. Eliminado sin vidas")
         texto("Sigue en juego").assertDoesNotExist()
     }
@@ -140,12 +192,12 @@ class FichasTest {
     }
 
     @Test fun eliminadoYSigueEnJuego() {
-        app.mesa(partida().ajustar(2, VIDA, -40, 0))
+        app.mesa(partida().cae(2))
         app.pulsar("Nombre de Jugador 3. Eliminado sin vidas")
         pulsarTexto("Sigue en juego")
         noEsta("Nombre de Jugador 3. Eliminado sin vidas")
         pulsarTexto("Sigue en juego")
-        pulsarTexto("Vuelve a contar")
+        pulsarTexto("Ha perdido")
         ver("Nombre de Jugador 3. Eliminado sin vidas")
     }
 
@@ -155,15 +207,21 @@ class FichasTest {
             .performTouchInput { down(center); advanceEventTime(600); up() }
         pulsarTexto("Sale de la partida")
         ver("Nombre de Jugador 3. Eliminado porque sale")
+        app.pulsar("Nombre de Jugador 3. Eliminado porque sale")
+        pulsarTexto("Vuelve a contar")
+        ver("Nombre de Jugador 3")
     }
 
     @Test fun finDePartida() {
         app.mesa(partida(2).ajustar(0, VIDA, -39, 0))
         app.tocarEn("Restar 1 vida a Jugador 1")
+        texto("Gana la partida").assertDoesNotExist()
+        app.pierde("Jugador 1")
         texto("Gana la partida").assertIsDisplayed()
         ver("Gana Jugador 2")
         texto("Nueva partida").assertIsDisplayed()
         repeat(4) { app.tocarEn("Restar 1 vida a Jugador 2", mantener = true) }
+        app.pierde("Jugador 2")
         ver("Nadie queda en pie")
     }
 

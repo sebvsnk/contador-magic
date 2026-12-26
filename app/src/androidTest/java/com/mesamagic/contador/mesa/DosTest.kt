@@ -77,7 +77,7 @@ class DosTest {
 
     /** Al apagarse, el número se dibuja aparte, y lo que sale de su caja se corta. */
     @Test fun elNumeroDeQuienCaeSeVeEntero() {
-        app.mesa(partida(2).ajustar(0, VIDA, -40, 0))
+        app.mesa(partida(2).cae(0))
         app.girarLaMesa()
         app.vidas(1, "0")
         app.waitForIdle()

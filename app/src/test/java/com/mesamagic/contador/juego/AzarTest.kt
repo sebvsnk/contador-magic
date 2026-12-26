@@ -22,11 +22,11 @@ class AzarTest {
     @Test fun seSorteaEntreTodosLosQueSiguen() {
         val p = mesa(6, empieza = 3)
         assertEquals("También quien empieza", listOf(0, 1, 2, 3, 4, 5), p.salen(Azar.JUGADOR))
-        assertEquals(listOf(0, 2, 3, 4), p.ajustar(1, VIDA, -40, 0).marcar(5, Marca.SALE, 0).salen(Azar.JUGADOR))
+        assertEquals(listOf(0, 2, 3, 4), p.cae(1).marcar(5, Marca.SALE, 0).salen(Azar.JUGADOR))
     }
 
     @Test fun siNoQuedaNadieNoPasaNada() {
-        val p = mesa(2).ajustar(0, VIDA, -40, 0).ajustar(1, VIDA, -40, 0)
+        val p = mesa(2).cae(0).cae(1)
         assertEquals(p, p.tirar(Azar.JUGADOR))
         assertEquals(emptyList<Int>(), p.estado().posibles(Azar.JUGADOR))
     }

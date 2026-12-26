@@ -52,7 +52,7 @@ private const val VELO_SORTEO = 0.7f
 @Composable
 fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende: Boolean, uiArbitro: UiArbitro, arbitro: ArbitroViewModel) {
     val estado = remember(partida) { partida.estado() }
-    val disposicion = disposicion(estado.jugadores.size, ui.vertical, ui.haciaAbajo)
+    val disposicion = disposicion(estado.jugadores.size, ui.vertical, ui.haciaAbajo, ui.enUnaFila)
     val sitios = remember(estado.jugadores.size, disposicion) { sitios(estado.jugadores.size, disposicion) }
     val avisos = avisos(partida, vm)
     // Cada jugador tiene lo suyo abierto. Nadie más se lo cierra: los toques que siguieran caerían en otro contador.
@@ -75,27 +75,37 @@ fun Mesa(partida: Partida, ui: Ui, vm: MesaViewModel, galeria: Galeria, enciende
             estampa(sitio, estado.jugadores[i], velos[i], enciende, cuadro)
         }
     }
-    Box(Modifier.enZona(todaLaMesa(disposicion)).background(SUELO))
+    val mesa = todaLaMesa(disposicion)
+    val ganador = estado.ganador
+    val victoria = key(partida.config) { victoria(ganador) }
+    var yGanador = 0f
+    Box(Modifier.enZona(mesa).background(SUELO))
     val formato = partida.config.formato
     for (estampa in estampas) key(estampa.sitio.jugador) {
         val sitio = estampa.sitio
         val i = sitio.jugador
         val jugador = estado.jugadores[i]
         val marcas = if (jugador.causa == null) estado.titulos.size else 0
-        val reparto = remember(sitio, jugador.elegidos.size, marcas, formato) {
-            Reparto(sitio, jugador.elegidos.size, marcas, Contador.COMANDANTE in formato.fijos, Contador.IMPUESTO in formato.fijos)
-        }
         val suyo = abiertos[i]
         val abierto = suyo?.takeIf { it.tieneSentido(i, estado) }
+        val editando = abierto?.hoja == Hoja.EDITOR || abierto == null && jugador.duda
+        val reparto = remember(sitio, jugador.elegidos.size, marcas, formato, editando) {
+            Reparto(
+                sitio, jugador.elegidos.size, marcas, Contador.COMANDANTE in formato.fijos, Contador.IMPUESTO in formato.fijos, editando,
+            )
+        }
         // Se quita, no solo se esconde: si no, volvería a salir más adelante sin que nadie la pidiera.
         if (suyo != abierto) SideEffect { abiertos.remove(i) }
         val abrir: (Abierto?) -> Unit = { que -> if (que == null) abiertos.remove(i) else abiertos[i] = que }
         val tapa = abierto?.hoja?.takeIf { it != Hoja.EDITOR }?.let { reparto.hoja(it, opciones(formato, estado, i).size) }
+        val numero = reparto.numero(signo(jugador.vida), tapa, tirando)
+        if (i == ganador) yGanador = numero.y
         Panel(
-            estampa, jugador, reparto, reparto.numero(signo(jugador.vida), tapa, tirando), reparto.zona(tapa),
-            signos = tapa == null, partida.config.nombre(i), avisos[i], { vm.tocar(i, Contador.VIDA, it) },
+            estampa, jugador, reparto, numero, reparto.zona(tapa), signos = tapa == null, partida.config.nombre(i), avisos[i],
+            gana = i == ganador, victoria, { vm.tocar(i, Contador.VIDA, it) },
         ) { Fichas(estampa.cristal, reparto, partida, estado, abierto, tapa, tirando, abrir, vm) }
     }
+    if (ganador != null) Cristales(sitios.first { it.jugador == ganador }, yGanador, mesa, victoria)
     val zona = remember(disposicion) { alrededor(isla(disposicion, dados = true), microfono(disposicion)) }
     val fondo = remember(zona, estampas, velos) { copiarCentro(zona, estampas, velos) }
     val cristal = remember(fondo) { Cristal(fondo, girado = false) { Color.Transparent } }

@@ -27,6 +27,9 @@ class MovimientoTest {
         app.mainClock.autoAdvance = false
         app.pulsar("Restar 1 vida a Jugador 2")
         app.mainClock.advanceTimeBy(100)
+        app.onNodeWithTag("esquirlas2").assertDoesNotExist()
+        app.pulsar("Jugador 2 ha perdido")
+        app.mainClock.advanceTimeBy(100)
         app.vidas(2, "0")
         app.onNodeWithTag("esquirlas2").assertExists()
         app.pulsar("Sumar 1 vida a Jugador 1")
@@ -39,7 +42,7 @@ class MovimientoTest {
 
     @Test fun nadaSeAnimaAlAbrirUnaPartidaGuardada() {
         app.mainClock.autoAdvance = false
-        app.mesa(partida(4).ajustar(1, VIDA, -40, 0).ajustar(2, VIDA, -36, 0))
+        app.mesa(partida(4).cae(1).ajustar(2, VIDA, -36, 0))
         app.mainClock.advanceTimeByFrame()
         app.onNodeWithTag("esquirlas2").assertDoesNotExist()
         // La ventana acaba de abrirse: hasta que no se ha dibujado una vez no se puede fotografiar.

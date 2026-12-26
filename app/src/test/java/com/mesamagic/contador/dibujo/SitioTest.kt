@@ -46,6 +46,32 @@ class SitioTest {
         }
     }
 
+    /** De tres en adelante, además, todos en una sola fila. */
+    @Test fun tambienTodosDeIzquierdaADerecha() {
+        assertEquals(List(4) { LADO }, (3..6).map { disposicion(it, vertical = true, haciaAbajo = true, enUnaFila = true) })
+        assertEquals("Enfrentados no hay una sola fila", FILAS, disposicion(4, vertical = true, haciaAbajo = false, enUnaFila = true))
+        assertEquals("La de dos va por su cuenta", VERTICAL, disposicion(2, vertical = true, haciaAbajo = true, enUnaFila = true))
+    }
+
+    @Test fun alGirarSePasaPorTodas() {
+        assertEquals(listOf(ABAJO, LADO, FILAS), listOf(FILAS, ABAJO, LADO).map { it.siguiente(3) })
+        assertEquals(listOf(LADO, VERTICAL), listOf(VERTICAL, LADO).map { it.siguiente(2) })
+    }
+
+    @Test fun deIzquierdaADerechaPorOrden() {
+        for (n in 3..6) {
+            val s = sitios(n, LADO)
+            assertEquals("Con $n", List(n) { it }, s.sortedBy { it.x }.map { it.jugador })
+            assertTrue("Nadie está girado", s.all { it.abajo && it.y == 0f && it.medidas.alto == ALTO_MESA && it.jugadores == n })
+            assertEquals(0f, s.first().x, 0.01f)
+            assertEquals(ANCHO_MESA, s.last().run { x + ancho }, 0.01f)
+            for ((a, b) in s.zipWithNext()) {
+                assertEquals("Entre dos, con $n", 6f, b.x - a.x - a.ancho, 0.01f)
+                assertEquals("Todos igual de anchos", a.ancho, b.ancho, 0.01f)
+            }
+        }
+    }
+
     private val Sitio.centro get() = x + ancho / 2
 
     /** Al cambiar de una a otra nadie se va a otro lado de la mesa. */

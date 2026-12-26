@@ -58,7 +58,7 @@ class AbajoTest {
         app.vidas(1, "41")
         app.toque(80, 500)
         app.vidas(2, "39")
-        app.girarLaMesa()
+        repeat(2) { app.girarLaMesa() }
         app.toque(560, 150)
         app.vidas(3, "40")
     }
@@ -72,9 +72,9 @@ class AbajoTest {
         for (i in 1..6) assertTrue("Jugador $i", x("menos$i") < x("mas$i"))
     }
 
-    @Test fun losBotonesDeLaIslaCabenEnLasDosVistas() {
+    @Test fun losBotonesDeLaIslaCabenEnTodasLasVistas() {
         app.mesa(partida(4, LIBRE).ajustar(1, RADIACION, 13, 0).cambiarMomento(1))
-        for (vuelta in 1..2) {
+        for (vuelta in 1..3) {
             app.waitForIdle()
             val botones = listOf(
                 "Deshacer", "Historial", "Girar la mesa", "Es de día. Pasar a la noche", "Moneda y dados",

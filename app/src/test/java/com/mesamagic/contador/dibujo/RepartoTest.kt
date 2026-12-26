@@ -11,7 +11,7 @@ import org.junit.Test
 /** Los valores salen de ejecutar la maqueta aprobada. */
 class RepartoTest {
     private fun reparto(n: Int, jugador: Int, elegidos: Int, d: Disposicion = FILAS, marcas: Int = 0) =
-        Reparto(sitios(n, d)[jugador - 1], elegidos, marcas)
+        Franjas(sitios(n, d)[jugador - 1], elegidos, marcas)
 
     private fun Reparto.dondeVan() = listOf(enMuelle, enNombre, enCinta)
     private fun Caja.enteros() = listOf(x, y, ancho, alto).map { it.toInt() }
@@ -59,7 +59,7 @@ class RepartoTest {
     }
 
     @Test fun enfrentadosLaCintaNoSeQuita() =
-        assertTrue((3..6).flatMap { sitios(it) }.all { Reparto(it, 9).cintaALaVista(dados = true) })
+        assertTrue((3..6).flatMap { sitios(it) }.all { Franjas(it, 9).cintaALaVista(dados = true) })
 
     @Test fun lasHojas() {
         assertEquals(listOf(24, 316, 410, 72), reparto(6, 2, 0).hoja(Hoja.EDITOR).enteros())
@@ -102,7 +102,7 @@ class RepartoTest {
         val encima = listOf(isla(ABAJO, dados = false), microfono(ABAJO))
         for (s in haciaAbajo) for (vida in listOf("0", "40", "100", "−100", "1000")) for (elegidos in listOf(0, 9)) {
             val caso = "$vida de ${s.jugador + 1} de ${s.jugadores} con $elegidos"
-            val r = Reparto(s, elegidos)
+            val r = Franjas(s, elegidos)
             val cifras = cifras(s, r.numero(vida, null, dados = false), vida)
             val cajas = listOf(r.menos, r.mas, r.nombre, r.muelle) + List(r.enCinta, r::cinta)
             for (c in cajas.map { it.copy(x = it.x + s.x, y = it.y + s.y) }) {
@@ -117,7 +117,7 @@ class RepartoTest {
 
     @Test fun haciaAbajoLasVidasSeVenGrandes() {
         for (s in haciaAbajo) {
-            val r = Reparto(s, 0)
+            val r = Franjas(s, 0)
             assertEquals(216, r.numero("40", null, dados = false).cuerpo)
             assertTrue("${r.numero("100", null, dados = false)}", r.numero("100", null, dados = false).cuerpo >= 180)
         }
@@ -127,7 +127,7 @@ class RepartoTest {
     @Test fun haciaAbajoElDadoNoTapaLasVidas() {
         val dado = Caja(530f, 0f, 220f, 225f)
         for (s in haciaAbajo) for (vida in listOf("40", "100", "−100")) for (elegidos in listOf(0, 9)) {
-            val r = Reparto(s, elegidos)
+            val r = Franjas(s, elegidos)
             val n = r.numero(vida, null, dados = true)
             val cifras = cifras(s, n, vida)
             assertTrue("$cifras de ${s.jugador + 1} de ${s.jugadores}", !cifras.pisa(dado))
@@ -145,7 +145,7 @@ class RepartoTest {
     @Test fun haciaAbajoLasVidasSeVenEntreElDadoYUnaHoja() {
         for (s in haciaAbajo.filter { it.centrado }) for (hoja in Hoja.entries - Hoja.EDITOR) {
             if (hoja == Hoja.MENU && s.jugadores == 6) continue
-            val r = Reparto(s, 9)
+            val r = Franjas(s, 9)
             val tapa = r.hoja(hoja, 13)
             val n = r.numero("40", tapa, dados = true)
             assertTrue("$n con $hoja y ${s.jugadores}", n.y - 0.265f * n.cuerpo >= 225 && n.y + 0.395f * n.cuerpo <= tapa.y && n.cuerpo >= 70)
@@ -154,7 +154,7 @@ class RepartoTest {
 
     @Test fun haciaAbajoLasVidasSeVenSobreCadaHoja() {
         for (s in haciaAbajo) for (hoja in Hoja.entries - Hoja.EDITOR) for (vida in listOf("40", "−100")) {
-            val r = Reparto(s, 0)
+            val r = Franjas(s, 0)
             val tapa = r.hoja(hoja, 13)
             val n = r.numero(vida, tapa, dados = false)
             val cifras = cifras(s, n, vida)
@@ -165,7 +165,7 @@ class RepartoTest {
 
     @Test fun nadaSeSaleDelPanelNiSePisa() {
         for (s in todos) for (elegidos in 0..9) for (marcas in 0..2) for (dano in listOf(true, false)) {
-            val r = Reparto(s, elegidos, marcas, dano, dano)
+            val r = Franjas(s, elegidos, marcas, dano, dano)
             val caso = "Jugador ${s.jugador + 1} de ${s.jugadores}, ${s.medidas.alto}, $elegidos contadores y $marcas marcas"
             assertEquals(caso, elegidos, r.dondeVan().sum())
             val cajas = listOf(r.muelle, r.nombre, r.menos, r.mas) + List(r.enNombre, r::burbuja) + List(marcas, r::marca) +
@@ -183,7 +183,7 @@ class RepartoTest {
             assertTrue("$caso: del nombre se lee algo", r.nombre.ancho >= 80)
             // Lo de dentro del muelle cabe a lo ancho.
             val rivales = if (dano) s.jugadores - 1 else 0
-            val dentro = rivales * (r.anchoRival + r.hueco) + (if (dano) Reparto.SEPARACION + r.hueco else 0f) +
+            val dentro = rivales * (r.anchoRival + r.hueco) + (if (dano) Franjas.SEPARACION + r.hueco else 0f) +
                 (r.enMuelle + if (dano) 1 else 0) * (r.anchoFicha + r.hueco) + r.anchoMenu + 2 * r.relleno
             assertTrue("$caso: $dentro en ${r.muelle.ancho}", dentro <= r.muelle.ancho + 0.01f)
             if (dano) assertTrue("$caso: se acierta con el dedo", r.anchoRival >= 40)
@@ -193,7 +193,7 @@ class RepartoTest {
     /** En el centro del muelle, haya los que haya. Cuando no caben ahí, tan a la derecha como dejan los tres puntos. */
     @Test fun losContadoresVanCentrados() {
         for (s in todos) for (elegidos in 0..9) for (dano in listOf(true, false)) {
-            val r = Reparto(s, elegidos, conDano = dano, conImpuesto = dano)
+            val r = Franjas(s, elegidos, conDano = dano, conImpuesto = dano)
             val caso = "Jugador ${s.jugador + 1} de ${s.jugadores}, ${s.medidas.alto}, $elegidos contadores, daño $dano"
             val c = r.contadores
             // Sin ninguno, el muelle es solo los tres puntos: no hay nada que centrar.
@@ -214,14 +214,14 @@ class RepartoTest {
 
     @Test fun lasHojasNoSeSalen() {
         for (s in todos) for (hoja in Hoja.entries) {
-            val c = Reparto(s, 0).hoja(hoja, 13)
+            val c = Franjas(s, 0).hoja(hoja, 13)
             assertTrue("$hoja de ${s.jugador + 1} de ${s.jugadores}", c.x >= s.izquierda(c.y + 23, c.abajo - 15) && c.derecha <= s.derecha(c.y + 23, c.abajo - 15))
             assertTrue("$hoja mide ${c.ancho}", c.ancho >= 350)
         }
     }
 
     @Test fun sinDanoNiImpuestoElMuelleSoloOcupaLoQueLleva() {
-        fun muelle(elegidos: Int) = Reparto(sitios(6)[1], elegidos, conDano = false, conImpuesto = false)
+        fun muelle(elegidos: Int) = Franjas(sitios(6)[1], elegidos, conDano = false, conImpuesto = false)
         assertEquals("Los tres puntos solos", 54f, muelle(0).muelle.ancho)
         muelle(7).run { assertEquals(listOf(7, 0, 0), dondeVan()) }
         muelle(3).run { assertEquals("Centrado", sitio.medio(350f), muelle.x + muelle.ancho / 2, 1f) }

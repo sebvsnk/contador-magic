@@ -81,7 +81,9 @@ Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mí
 - Cada panel tiene su campo de nombre, opcional, de hasta 16 letras. Sin nombre es «Jugador 1», «Jugador 2»…
 - En Commander y Brawl hay un segundo campo, también opcional, para el comandante. Va debajo del nombre, dentro del mismo panel.
 - Al escribir el comandante, la columna izquierda enseña los candidatos de Scryfall con su miniatura. Se toca el propio y su nombre pasa al campo. No se elige ninguno por su cuenta, tampoco si solo hay uno.
-- Al tocar el campo, antes de escribir, salen los 12 últimos comandantes jugados, dos por fila y con su ilustración. Uno se pone con un toque, también si ya había otro. Se apuntan al empezar cada partida, y la primera vez salen de las dos partidas guardadas.
+- Una **X** en el campo del comandante borra el nombre y su ilustración. Solo sale si hay algo escrito.
+- **Mazos guardados.** Cada comandante de la lista tiene una estrella, también los que salen al escribir. Al tocarla, su mazo queda guardado, y al tocar cualquier campo de comandante sale el primero, por orden alfabético. Otro toque en la estrella lo quita. Mientras la lista está abierta nada cambia de sitio, y así se puede corregir un toque sin querer. Se guardan aparte: ni cambian al empezar partidas ni hay límite.
+- Al tocar el campo, antes de escribir, salen los mazos guardados y, debajo, los 12 últimos comandantes jugados, dos por fila y con su ilustración. Uno se pone con un toque, también si ya había otro. Se apuntan al empezar cada partida, y la primera vez salen de las dos partidas guardadas.
 - Sin elegir carta vale lo escrito, sin ilustración. Si después se cambia el nombre, la ilustración se quita.
 - Bajo «Vidas iniciales», **«Ilustraciones: Sí / No»** las quita o las devuelve. Cambia la mesa al momento, también con una partida en curso, y se recuerda.
 - Aquí está también el botón **«Ajustes»**, junto a «Volver».
@@ -102,16 +104,17 @@ Solo en Commander y Brawl, que son los formatos con campo de comandante.
 
 ### Sitios
 
-- **Con tres jugadores o más**, los paneles se reparten en dos filas, con el jugador 1 abajo a la derecha. También hay dos mesas:
+- **Con tres jugadores o más**, los paneles se reparten en dos filas, con el jugador 1 abajo a la derecha. También hay tres mesas:
   - **Enfrentados**, la de siempre: los de arriba están girados 180°.
   - **Todos hacia abajo:** nadie está girado y cada uno sigue en su mismo lugar. La isla va arriba del todo, porque en el centro taparía los contadores de la fila de arriba. Esa fila es más alta en lo que ocupa la isla, y las vidas se ven igual de grandes en las dos, algo más pequeñas que con los paneles enfrentados.
-  - Con tres o seis jugadores, el dado se para encima del panel de arriba en el centro. Mientras los dados están abiertos, sus vidas bajan y se hacen más pequeñas, y si tiene contadores entre − y +, esperan a que se cierren.
+  - **De izquierda a derecha:** todos en una sola fila, del derecho y por orden, el jugador 1 a la izquierda. Los paneles son altos y estrechos. Las vidas acaban todas a la misma altura, los signos van debajo y el muelle crece hacia arriba, con todos los contadores en filas. Desde cuatro jugadores, las hojas que en los demás paneles son una tira van en varias filas. «Nueva partida» pone también los sitios en fila, para que cada uno rellene lo suyo en el lugar en el que va a estar.
+  - Con tres o seis jugadores en dos filas hacia abajo, el dado se para encima del panel de arriba en el centro. Mientras los dados están abiertos, sus vidas bajan y se hacen más pequeñas, y si tiene contadores entre − y +, esperan a que se cierren.
 - **Con dos jugadores hay dos mesas**, y las vidas van en el centro de la ilustración:
   - **Vertical**, la de siempre: cada uno ocupa un extremo corto de la tablet, frente a frente, y ve su ilustración casi entera.
   - **De izquierda a derecha**, con la tablet en horizontal: los dos del mismo lado, el jugador 1 a la izquierda y la isla arriba.
   - En las dos, el jugador 1 está a la izquierda de la tablet.
   - «Nueva partida» y el historial siguen siempre en horizontal.
-- **«Girar la mesa»**, un botón de la isla junto al micrófono, pasa de una mesa a la otra. Dibuja cómo quedará. La app recuerda la última de dos jugadores y, aparte, la última de tres o más. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde.
+- **«Girar la mesa»**, un botón de la isla junto al micrófono, pasa de una mesa a la siguiente: con tres o más, enfrentados, todos hacia abajo y de izquierda a derecha. Dibuja cómo quedará. La app recuerda la última de dos jugadores y, aparte, la última de tres o más. Estuvo en los tres puntos, pero allí no se encontraba. Girar la tablet no cambia la mesa: tumbada, el sensor se confunde.
 - Al crear la partida se toca un panel, fuera de sus campos, para marcar quién empieza. Si no se marca ninguno, **la app lo sortea**. En la mesa sale con el nombre en crema y «Empieza» debajo, hasta el primer cambio.
 - **La app no lleva los turnos ni las rondas.** Al principio los llevaba, con un botón «Pasar turno». Se quitó porque en una mesa de verdad nadie lo pulsa, y en cuanto alguien se olvida todo lo que depende de él está mal.
 - Las partidas guardadas con turnos se abren igual y con los mismos números. Los turnos no salen en el historial, y «Deshacer» se los salta.
@@ -197,10 +200,13 @@ La regla 729.1 dice que, al empezar su fase principal, quien tenga radiación mu
 
 ### Perder y ganar
 
-- Se elimina a quien tenga 0 vidas o menos, 10 de veneno, o 21 de daño de un mismo comandante si el formato lo cuenta.
-- El cristal se rompe, el panel queda gris y debajo del nombre dice «Eliminado» y por qué.
-- Al tocar el nombre se puede elegir **«Sigue en juego»**, para cartas como Ángel de platino. Se anula eligiendo «Vuelve a contar».
+- Con 0 vidas o menos, 10 de veneno, o 21 de daño de un mismo comandante si el formato lo cuenta, **la app pregunta antes de eliminar**. La placa del nombre dice «¿Sigue en juego?» y donde estaban los contadores salen «Sigue en juego», para cartas como Ángel de platino, y «Ha perdido».
+- Hasta que se contesta, esa persona sigue contando como en juego. Si tiene algo abierto, la pregunta espera a que lo cierre, y se pueden corregir las vidas sin contestar.
+- Lo contestado se olvida si se recupera, y si vuelve a caer se pregunta otra vez. Se puede deshacer y queda en el historial.
+- Al contestar «Ha perdido», el cristal se rompe, el panel queda gris y debajo del nombre dice «Eliminado» y por qué.
+- Al tocar después el nombre se puede cambiar la respuesta.
 - Al mantener pulsado el nombre se puede elegir **«Sale de la partida»**, para quien se rinde o pierde por otra causa, como quedarse sin cartas.
+- **Victoria.** Al quedar uno solo, de detrás de sus vidas sale una luz dorada, encima se lee «Victoria» y saltan cristales de los colores de todos por la mesa, que caen hacia esa persona. Después vuelven sus vidas y le queda el marco dorado. Al abrir una partida ya ganada no se repite. Si caen los dos últimos a la vez, no gana nadie hasta que contesten los dos.
 - Cuando solo queda uno, la isla dice «Gana» y su nombre, y «Nueva partida» sale en dorado junto a los dados.
 - El cristal se agrieta con el 30 % de las vidas iniciales o menos, y más con el 15 %.
 
@@ -291,6 +297,7 @@ La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vid
 | Ganar vida | Un destello cruza el cristal | 0,62 s |
 | Entrar en peligro | La grieta se dibuja | 0,42 s |
 | Quedar eliminado | El cristal estalla y cae | 0,62 s |
+| Ganar la partida | Luz, letrero y cristales por toda la mesa | 4,6 s |
 | Abrir el árbitro | Se abre desde el micrófono | 0,52 s |
 | Cerrar el árbitro | Vuelve al micrófono | 0,28 s |
 | Veredicto | Aparece paso a paso | 0,22 s por paso |
@@ -349,7 +356,7 @@ Ninguna animación bloquea los toques. Si la tablet tiene las animaciones desact
 Por orden de utilidad para vuestro grupo:
 
 1. **Dos comandantes por jugador**, con su daño por separado.
-2. **Mazos guardados** por jugador: el árbitro sabría qué cartas puede haber en la mesa y las reconocería mejor. Ya tienes el de Y'shtola en texto.
+2. **Lista de cartas de cada mazo guardado**: el árbitro sabría qué cartas puede haber en la mesa y las reconocería mejor. Ya tienes el de Y'shtola en texto.
 3. **Foto de la carta** en lugar de decir su nombre.
 4. **Estadísticas**: quién gana, con qué mazo y cuánto duran las partidas.
 
@@ -383,6 +390,8 @@ Sobre el árbitro sin IA, aprobado el 23 de diciembre de 2026 con la maqueta (pa
 Sobre «Preguntar a Claude» y los comandantes recientes, pedidos el 23 de diciembre de 2026 después de probar la app. Anthropic no permite que otra app use la sesión o la suscripción de una persona, así que el botón le pasa la pregunta a la app oficial y la respuesta se lee allí. Sale solo cuando el árbitro no tiene respuesta segura. No hay una forma documentada de abrir un chat con la pregunta puesta: se comparte como texto y además se copia, por si hay que pegarla.
 
 Sobre los dados en 3D, aprobado el 23 de diciembre de 2026 con [su maqueta](https://claude.ai/artifact/4M88oZ2vH8wAxRHJ1jLrYE): de las dos caídas, la persona eligió «Rueda por la mesa».
+
+Sobre la victoria, la pregunta al quedarse sin vidas, la vista de izquierda a derecha, la X y los mazos, pedidos el 26 de diciembre de 2026 después de probar la app. Sin haberlo hablado: que se pregunte también con 10 de veneno y 21 de un comandante; que la respuesta se olvide al recuperarse; que se llegue a la vista de izquierda a derecha con el mismo botón de girar; que los mazos sean los del grupo, guardados con una estrella y reconocidos por su comandante, y no una lista de mazos conocidos que traiga la app; y cómo es la animación.
 
 ## 13. Lo que no está comprobado
 

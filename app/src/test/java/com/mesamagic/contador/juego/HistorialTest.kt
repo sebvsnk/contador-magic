@@ -29,6 +29,7 @@ class HistorialTest {
             texto(mesa().ajustar(0, IMPUESTO, 1, 0)),
         )
         assertEquals("Jugador 1 sale de la partida", mesa().marcar(0, Marca.SALE, 0).ultima().texto)
+        assertEquals("Jugador 1 pierde la partida", mesa().marcar(0, Marca.PIERDE, 0).ultima().texto)
         assertEquals("Jugador 1 sigue en juego", mesa().marcar(0, Marca.SIGUE, 0).ultima().texto)
     }
 

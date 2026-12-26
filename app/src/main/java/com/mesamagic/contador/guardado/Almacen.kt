@@ -21,10 +21,15 @@ private data class Sobre(val version: Int, val partida: Partida)
 
 /**
  * Lo que se elige una vez y vale para todas las partidas. [vertical]: cómo se pone la mesa de dos jugadores.
- * [haciaAbajo]: si en la de más miran todos hacia el mismo lado.
+ * [haciaAbajo]: si en la de más miran todos hacia el mismo lado, y [enUnaFila], si además van todos en una sola fila.
  */
 @Serializable
-data class Ajustes(val ilustraciones: Boolean = true, val vertical: Boolean = true, val haciaAbajo: Boolean = false)
+data class Ajustes(
+    val ilustraciones: Boolean = true,
+    val vertical: Boolean = true,
+    val haciaAbajo: Boolean = false,
+    val enUnaFila: Boolean = false,
+)
 
 /** La partida en curso y la anterior, cada una en su archivo. Debe usarse desde un solo hilo. */
 class Almacen(private val carpeta: File) {
@@ -32,6 +37,7 @@ class Almacen(private val carpeta: File) {
     private val anterior = File(carpeta, "anterior.json")
     private val ajustes = File(carpeta, "ajustes.json")
     private val recientes = File(carpeta, "recientes.json")
+    private val mazos = File(carpeta, "mazos.json")
 
     /** Solo existe a mitad de un intercambio: la partida que va a pasar a ser la anterior. */
     private val cambio = File(carpeta, "cambio.json")
@@ -72,6 +78,18 @@ class Almacen(private val carpeta: File) {
 
     fun guardarRecientes(r: List<Reciente>) = escribir(recientes, Json.encodeToString(r))
 
+    /** Los han guardado a propósito: si el archivo no se entiende, se aparta en vez de escribir encima. */
+    fun leerMazos(): List<Reciente> = try {
+        if (mazos.exists()) Json.decodeFromString(mazos.readText()) else emptyList()
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: IllegalArgumentException) {
+        apartar(mazos)
+        emptyList()
+    }
+
+    fun guardarMazos(m: List<Reciente>) = escribir(mazos, Json.encodeToString(m))
+
     fun hayAnterior(): Boolean = anterior.exists()
 
     /** Intercambia las dos partidas y devuelve la recuperada. En todo momento las dos están enteras en el disco. */
@@ -107,10 +125,12 @@ class Almacen(private val carpeta: File) {
             // Calcularla entera descarta también las que están bien escritas pero son imposibles.
             sobre.partida.also { it.estado(); it.historial() }
         } catch (_: RuntimeException) {
-            mover(archivo, File(carpeta, "${archivo.nameWithoutExtension}-rota.json"))
+            apartar(archivo)
             null
         }
     }
+
+    private fun apartar(archivo: File) = mover(archivo, File(carpeta, "${archivo.nameWithoutExtension}-rota.json"))
 
     private fun Partida.texto() = Json.encodeToString(Sobre(VERSION, this))
 

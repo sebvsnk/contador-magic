@@ -22,6 +22,7 @@ import com.mesamagic.contador.juego.Azar
 import com.mesamagic.contador.juego.Contador.RADIACION
 import com.mesamagic.contador.juego.Contador.VIDA
 import com.mesamagic.contador.juego.Formato.LIBRE
+import com.mesamagic.contador.juego.Marca
 import com.mesamagic.contador.juego.Tirada
 import com.mesamagic.contador.juego.ajustar
 import com.mesamagic.contador.juego.estado
@@ -124,6 +125,7 @@ class TirarTest {
         abrir()
         texto("Jugador al azar").assertIsDisplayed()
         vm.tocar(2, VIDA, -40)
+        vm.marcar(2, Marca.PIERDE)
         texto("Jugador al azar").assertDoesNotExist()
         texto("Moneda").assertIsDisplayed()
     }

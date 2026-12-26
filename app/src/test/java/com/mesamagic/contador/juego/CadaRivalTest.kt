@@ -19,7 +19,7 @@ class CadaRivalTest {
     }
 
     @Test fun losEliminadosNiPierdenNiCuentan() {
-        val p = mesa().ajustar(3, VIDA, -40, 0).quitarACadaRival(0, 2, LO_DE_TODOS, 1)
+        val p = mesa().cae(3).quitarACadaRival(0, 2, LO_DE_TODOS, 1)
         assertEquals(listOf(44, 38, 38, 0), p.vidas)
         val angel = mesa().ajustar(3, VIDA, -40, 0).marcar(3, Marca.SIGUE, 1).quitarACadaRival(0, 2, LO_DE_TODOS, 2)
         assertEquals("Quien sigue en juego a 0 sí pierde", listOf(46, 38, 38, -2), angel.vidas)
@@ -31,15 +31,15 @@ class CadaRivalTest {
     }
 
     @Test fun sinRivalesOEliminadoNoPasaNada() {
-        val sola = mesa(2).ajustar(1, VIDA, -40, 0)
+        val sola = mesa(2).cae(1)
         assertEquals(sola, sola.quitarACadaRival(0, 3, NADA, 1))
-        val caido = mesa().ajustar(1, VIDA, -40, 0)
+        val caido = mesa().cae(1)
         assertEquals(caido, caido.quitarACadaRival(1, 3, NADA, 1))
         assertThrows(IllegalArgumentException::class.java) { mesa().quitarACadaRival(1, 0, NADA, 1) }
     }
 
     @Test fun avisaEnTodosLosPanelesUnRato() {
-        val p = mesa().ajustar(3, VIDA, -40, 0).quitarACadaRival(0, 3, LO_DE_TODOS, 9000)
+        val p = mesa().cae(3).quitarACadaRival(0, 3, LO_DE_TODOS, 9000)
         assertEquals(listOf(6, -3, -3, null), List(4) { p.aviso(it, 9100) })
         assertEquals(List(4) { null }, List(4) { p.aviso(it, 9000 + AGRUPAR_MS) })
         assertNull("Sin ganar nada", mesa().quitarACadaRival(0, 3, NADA, 0).aviso(0, 100))
@@ -81,7 +81,9 @@ class CadaRivalTest {
     }
 
     @Test fun puedeAcabarLaPartida() {
-        val p = mesa().quitarACadaRival(2, 40, NADA, 0)
+        val sinContestar = mesa().quitarACadaRival(2, 40, NADA, 0)
+        assertEquals("A cada uno se le pregunta", listOf(true, true, false, true), sinContestar.estado().jugadores.map { it.duda })
+        val p = listOf(0, 1, 3).fold(sinContestar) { q, i -> q.marcar(i, Marca.PIERDE, 1) }
         assertEquals(2, p.estado().ganador)
         assertEquals(emptyList<Int>(), p.estado().rivales(2))
     }

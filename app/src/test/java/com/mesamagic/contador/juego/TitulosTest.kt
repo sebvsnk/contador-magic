@@ -9,7 +9,6 @@ import org.junit.Test
 
 class TitulosTest {
     private fun Partida.titulo(cual: Titulo) = estado().titulos[cual]
-    private fun Partida.cae(jugador: Int, hora: Long = 0) = ajustar(jugador, VIDA, -40, hora)
 
     @Test fun alEmpezarNoLosTieneNadie() {
         assertEquals(emptyMap<Titulo, Int>(), mesa().estado().titulos)
