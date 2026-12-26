@@ -7,6 +7,7 @@ Todo lo demás está probado en un emulador con la misma pantalla. Esto solo se 
 - [ ] **Versión de Android** (Ajustes › Información del software): 13 o posterior. Anótala.
 - [ ] **Bloqueador automático:** si hubo que desactivarlo para instalar, vuelve a estar activado.
 - [ ] La app ocupa toda la pantalla, sin barras de Android ni franjas.
+- [ ] **Escena inicial:** las vidrieras giran y se acercan sin tirones, y «Empezar» lleva a «Nueva partida». Con una partida a medias, «Seguir la partida» vuelve a la mesa.
 - [ ] En «Nueva partida», al escribir un nombre de los de abajo con el teclado de Samsung, el campo se ve entero.
 - [ ] En «Nueva partida», al escribir un comandante con el teclado de Samsung, se ven al menos tres cartas de la lista.
 - [ ] En «Nueva partida», al tocar «Comandante» salen los jugados hace poco, y uno se pone con un toque.

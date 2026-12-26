@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mesamagic.contador.ANCHO
 import com.mesamagic.contador.App
+import com.mesamagic.contador.Inicio
 import com.mesamagic.contador.MesaViewModel
 import com.mesamagic.contador.arbitro.Arbitro
 import com.mesamagic.contador.arbitro.ArbitroViewModel
@@ -101,8 +102,12 @@ class ArbitroDePrueba(descargado: Boolean = true) {
     }
 }
 
-/** Abre la app con [partida] ya guardada, o sin ninguna. Nunca sale a internet. */
-fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba(), arbitro: ArbitroDePrueba = ArbitroDePrueba()): MesaViewModel {
+/** Lo que necesita la app para abrirse con [partida] ya guardada, o sin ninguna. Nunca sale a internet. */
+fun montar(
+    partida: Partida?,
+    red: RedFalsa = redDePrueba(),
+    arbitro: ArbitroDePrueba = ArbitroDePrueba(),
+): Pair<MesaViewModel, ArbitroViewModel> {
     val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
     val carpeta = File(cache, "prueba-${System.nanoTime()}").apply { mkdirs() }
     val almacen = Almacen(carpeta)
@@ -112,7 +117,20 @@ fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba()
         Scryfall(red, Dispatchers.IO, SystemClock::elapsedRealtime),
         Ilustraciones(File(carpeta, "elegidas"), File(carpeta, "vistas"), red, Dispatchers.IO),
     )
-    setContent { App(vm, arbitro.vm) }
+    return vm to arbitro.vm
+}
+
+/** Abre la app pasada la portada: en la mesa si hay [partida], y si no, en «Nueva partida». */
+fun ComposeContentTestRule.mesa(partida: Partida?, red: RedFalsa = redDePrueba(), arbitro: ArbitroDePrueba = ArbitroDePrueba()): MesaViewModel {
+    val (vm, vmArbitro) = montar(partida, red, arbitro)
+    setContent { App(vm, vmArbitro) }
+    return vm
+}
+
+/** Abre la app desde el principio. */
+fun ComposeContentTestRule.portada(partida: Partida?): MesaViewModel {
+    val (vm, arbitro) = montar(partida)
+    setContent { Inicio(vm, arbitro) }
     return vm
 }
 

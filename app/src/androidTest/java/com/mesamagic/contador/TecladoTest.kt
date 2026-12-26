@@ -13,6 +13,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -30,6 +31,8 @@ class TecladoTest {
     }
 
     @get:Rule(order = 1) val app = createAndroidComposeRule<MainActivity>()
+
+    @Before fun pasarLaPortada() = app.onNodeWithText("Empezar").performTouchInput { click() }.let {}
 
     private fun teclado(): Int = ViewCompat.getRootWindowInsets(app.activity.window.decorView)!!
         .getInsets(WindowInsetsCompat.Type.ime()).bottom

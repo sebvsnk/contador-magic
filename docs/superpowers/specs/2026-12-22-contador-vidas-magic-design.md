@@ -76,6 +76,15 @@ La primera versión de esta especificación elegía la segunda. Se cambió el 23
 
 Las vidas iniciales se pueden cambiar de 5 en 5 en cualquier formato, con un mínimo de 5. En todos los formatos hay, además, contadores de recursos: ver «Tres puntos».
 
+### Escena inicial
+
+- Sale cada vez que se abre la app: un rosetón de vidriera que llena la pantalla y, en su centro, el botón **«Empezar»**, que lleva a «Nueva partida».
+- Con una partida a medias sale también **«Seguir la partida»**, que va directo a la mesa. «Empezar» no la pierde: en «Nueva partida» está «Volver».
+- Si Android cierra la app por falta de memoria a media partida, al volver sale la mesa, no esta escena.
+- Son cinco rosetones: dragones, serpientes de mar, bosque, grifos y cuervos. Giran sin parar mientras se acercan, y cada 9 segundos uno da paso al siguiente. No tienen arriba ni abajo, así que se ven bien desde cualquier lado de la mesa.
+- Al tocar un botón se pasa a través del rosetón. La mesa se prepara después, a oscuras, para que la escena no se quede congelada al tocar. Con las animaciones de Android quitadas, sale solo el primero, quieto.
+- Las imágenes se han creado para esta app con la inteligencia artificial de Codex, y van dentro del APK: se ven sin internet.
+
 ### Nueva partida
 
 - Cada panel tiene su campo de nombre, opcional, de hasta 16 letras. Sin nombre es «Jugador 1», «Jugador 2»…
@@ -298,6 +307,8 @@ La referencia exacta es `docs/maqueta/Main.dc.html`: colores, formas de cada vid
 | Entrar en peligro | La grieta se dibuja | 0,42 s |
 | Quedar eliminado | El cristal estalla y cae | 0,62 s |
 | Ganar la partida | Luz, letrero y cristales por toda la mesa | 4,6 s |
+| Escena inicial | El rosetón da una vuelta en 100 s y se acerca un 40 %; al cambiar, el nuevo aparece encima | 9 s cada uno, 1,8 s de relevo |
+| Salir de la escena inicial | Se cruza el rosetón, que crece hasta quedar a oscuras, y aparece lo que hay detrás | 0,5 s y 0,25 s |
 | Abrir el árbitro | Se abre desde el micrófono | 0,52 s |
 | Cerrar el árbitro | Vuelve al micrófono | 0,28 s |
 | Veredicto | Aparece paso a paso | 0,22 s por paso |
@@ -392,6 +403,8 @@ Sobre «Preguntar a Claude» y los comandantes recientes, pedidos el 23 de dicie
 Sobre los dados en 3D, aprobado el 23 de diciembre de 2026 con [su maqueta](https://claude.ai/artifact/4M88oZ2vH8wAxRHJ1jLrYE): de las dos caídas, la persona eligió «Rueda por la mesa».
 
 Sobre la victoria, la pregunta al quedarse sin vidas, la vista de izquierda a derecha, la X y los mazos, pedidos el 26 de diciembre de 2026 después de probar la app. Sin haberlo hablado: que se pregunte también con 10 de veneno y 21 de un comandante; que la respuesta se olvide al recuperarse; que se llegue a la vista de izquierda a derecha con el mismo botón de girar; que los mazos sean los del grupo, guardados con una estrella y reconocidos por su comandante, y no una lista de mazos conocidos que traiga la app; y cómo es la animación.
+
+Sobre la escena inicial, pedida el 26 de diciembre de 2026, con el botón en el centro, la imagen que se acerca y rota, y las imágenes hechas por Codex. Sin haberlo hablado: que sea un rosetón, que rotar sea a la vez girar y turnarse, los cinco motivos, que salga cada vez que se abre la app y «Seguir la partida».
 
 ## 13. Lo que no está comprobado
 

@@ -16,6 +16,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 
 ## Qué hace
 
+- **Una escena inicial** con vidrieras que giran y se acercan, y el botón «Empezar». Si hay una partida a medias, también «Seguir la partida».
 - **Cada jugador ve su panel derecho.** Los de enfrente salen girados hacia su sitio, y varias personas pueden tocar a la vez.
 - **O todos mirando hacia abajo:** de tres a seis jugadores, un botón a la vista, junto al micrófono, pone todos los paneles del derecho, para quien juega del mismo lado o con la tablet de pie. Con otro toque quedan **en una sola fila, de izquierda a derecha**.
 - **Dos mesas para dos jugadores:** en vertical, frente a frente, o los dos del mismo lado, de izquierda a derecha. Se cambia de una a otra con el mismo botón.
@@ -34,7 +35,7 @@ Con dos jugadores, la mesa se pone en vertical, frente a frente, o en horizontal
 - **Ilustración del comandante** en el panel de cada jugador, en Commander y Brawl. Se elige al escribir su nombre, y se puede quitar. Sin conexión, el contador funciona igual.
 - **Mazos guardados:** la estrella de un comandante guarda su mazo, y después se asigna a cualquiera con un toque, sin escribir. También salen los jugados hace poco.
 - **Árbitro por voz, sin IA y sin internet.** Se toca el micrófono, se pregunta en español y contesta con las reglas en las que se basa. Si no lo sabe, lo dice.
-- **Guarda la partida tras cada cambio.** Si la app se cierra, sigue donde estaba. También conserva la partida anterior.
+- **Guarda la partida tras cada cambio.** Si la app se cierra, se retoma con «Seguir la partida». También conserva la partida anterior.
 
 | Formato | Vidas | Siempre a la vista | Contadores en los tres puntos |
 | --- | --- | --- | --- |
@@ -90,7 +91,7 @@ Kotlin y Jetpack Compose, en un solo módulo:
 | [`guardado`](app/src/main/java/com/mesamagic/contador/guardado) | La partida en curso y la anterior |
 | [`cartas`](app/src/main/java/com/mesamagic/contador/cartas) | Buscar comandantes en Scryfall y guardar sus ilustraciones |
 | [`arbitro`](app/src/main/java/com/mesamagic/contador/arbitro) | Entender la pregunta, reglamento, cartas, dictado y descargas. Sus respuestas están en [`resources/arbitro`](app/src/main/resources/arbitro) |
-| [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Mesa, nueva partida, historial y hoja del árbitro |
+| [`mesa`](app/src/main/java/com/mesamagic/contador/mesa) | Escena inicial, mesa, nueva partida, historial y hoja del árbitro |
 | [`dibujo`](app/src/main/java/com/mesamagic/contador/dibujo) | Vidrieras, dados, iconos y colores |
 
 - `./gradlew testDebugUnitTest` ejecuta las pruebas que no necesitan tablet. Las que usan el reglamento y las cartas de verdad se saltan si no están en `datos/`, como `reglas.txt` y `cartas.json.gz` (el `AtomicCards.json.gz` de MTGJSON).
@@ -101,5 +102,6 @@ Kotlin y Jetpack Compose, en un solo módulo:
 - Proyecto de aficionados, sin relación con Wizards of the Coast ni aprobado por ellos. Magic: The Gathering es una marca de Wizards of the Coast LLC.
 - Las cartas y sus ilustraciones vienen de [Scryfall](https://scryfall.com) mientras se usa la app, que nombra a cada artista. Son de Wizards of the Coast y de sus autores. En este repositorio solo aparecen las de las capturas de la mesa. Las pruebas usan cartas inventadas.
 - El árbitro descarga en la tablet el [reglamento de Wizards of the Coast](https://magic.wizards.com/en/rules) y los datos de cartas de [MTGJSON](https://mtgjson.com), con licencia MIT. Ninguno de los dos está en este repositorio: las respuestas son texto propio que cita los números de las reglas.
+- Las vidrieras de la escena inicial son imágenes originales, creadas para esta app con inteligencia artificial (Codex, de OpenAI).
 - Tipografías [Grenze Gotisch](docs/licencias/OFL-grenze-gotisch.txt) y [Alegreya Sans](docs/licencias/OFL-alegreya-sans.txt), con licencia SIL Open Font License.
 - El código no tiene todavía una licencia que permita reutilizarlo.
